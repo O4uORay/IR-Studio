@@ -1,14 +1,14 @@
 # 更新记录 / Changelog
 
-## 1.0.0 · 本地发行候选 / Local release candidate
+## v1.0.0
 
-### R2 · Windows 与组件
+### Windows 与组件
 
 - 安装或修复前、便携版首次运行时，先阅读随附的 Windows 组件条件。不同意即可退出。可在「状态与关于」重新阅读。仅本机保留本次选择。
 - 从作者发布的 U²-NetP 小模型独立转换。提供[来源与重建说明](tools/cutout/rebuild/U2NetP-来源与复核.md)，保留原有抠图、蒙版和画笔操作。
 - 无封面的本地歌曲直接使用默认图案。外部客户端以字母和名称识别，连接方式不变。
 
-### R2 · Windows and components
+### Windows and components
 
 - Review the Windows component terms before setup or repair, or at first portable launch. Decline to exit. A local record keeps the decision. Reopen the terms from About.
 - The bundled cutout model is independently converted from the U²-NetP authors' checkpoint. See [the conversion record](tools/cutout/rebuild/provenance.json).

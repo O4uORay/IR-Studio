@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [User guide](docs/USER-GUIDE.en.md) · [Changelog](CHANGELOG.md) · [Build instructions](docs/BUILD.en.md)
 
-**Windows x64　/　1.0.0 release candidate　/　English and Simplified Chinese**
+**Windows x64　/　v1.0.0　/　English and Simplified Chinese**
 
 Organize photos, videos and local music. Add tags and notes, or take a frame from a video and keep working on it. External files stay outside the library by default. Collect a file to find it later by tag or favorite.
 

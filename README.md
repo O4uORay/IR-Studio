@@ -2,7 +2,7 @@
 
 [English](README.en.md)　·　[中文手册](docs/USER-GUIDE.zh-CN.md)　·　[更新记录](CHANGELOG.md)　·　[构建指南](docs/BUILD.md)
 
-**Windows x64　/　1.0.0 发行候选　/　简体中文、English**
+**Windows x64　/　v1.0.0　/　简体中文、English**
 
 用 IR Studio 整理照片、视频和音乐，给收藏加上标签和笔记，或从一段视频里截一帧继续画。双击打开外部文件时，默认只浏览。把它收进素材库后，才能在工作台里按标签或收藏查找。
 
