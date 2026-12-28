@@ -57,7 +57,7 @@ git diff --check
 git status --short
 ```
 
-Run these commands from a Git checkout. The first command inspects tracked and non-ignored untracked files on disk. `--json` includes file hashes and locations. Keep detailed reports outside the repository. Nothing is staged or sent. Review repository history, binary assets, signing, dependencies and distribution permissions separately. Never upload the profile or a populated preview directory. See [third-party components](../THIRD-PARTY-NOTICES.md).
+Run these commands from a Git checkout. The first command inspects tracked and non-ignored untracked files on disk. `--json` includes file hashes and locations. Keep detailed reports outside the repository. Nothing is staged or sent. Review repository history, binary assets, signing, dependencies and distribution permissions separately. Never upload the profile or a populated preview directory. See [third-party components](THIRD-PARTY-NOTICES.md).
 
 
 ## Viewer checks
