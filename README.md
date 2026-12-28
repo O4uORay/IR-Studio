@@ -13,7 +13,7 @@
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>下载安装版</strong></a> ·
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>下载便携版</strong></a> ·
   <a href="README.en.md">English</a>
-  <!-- IR_WEBSITE_SLOT · 互动官网 -->
+  · <a href="https://o4uoray.github.io/IR-Studio/">互动官网</a>
 </p>
 
 ![Mellow 柔光下的 IR Studio 素材库与瀑布流画廊](docs/images/gallery-zh.jpg)

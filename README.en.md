@@ -13,7 +13,7 @@
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>Installer (.exe)</strong></a> ·
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>Portable (.zip)</strong></a> ·
   <a href="README.md">简体中文</a>
-  <!-- IR_WEBSITE_SLOT · Window Seat Interactive -->
+  · <a href="https://o4uoray.github.io/IR-Studio/">Window Seat Interactive</a>
 </p>
 
 ![The IR Studio library in Mellow with its masonry gallery](docs/images/gallery-en.jpg)
