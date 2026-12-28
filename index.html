@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ede8fd">
+  <title>IR Studio · Window Seat Interactive</title>
+  <meta name="description" content="IR Studio · 个人素材管理与创作工作台。Every inspiration deserves a place to stay.">
+  <link rel="icon" href="media/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="book.css">
+  <script src="config.js"></script>
+  <!-- LOCAL_PREVIEW -->
+  <script defer src="icons.js"></script>
+  <script defer src="gallery.js"></script>
+  <script defer src="book.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header id="nav">
+    <button class="brand" data-act="top" aria-label="IR Studio"><img src="media/mark.svg" alt="" width="38" height="35">IR Studio</button>
+    <nav class="navigation">
+      <button data-act="enter" data-copy="studio"></button>
+      <button data-act="gallery" data-copy="gallery"></button>
+      <button data-act="cinema" data-copy="cinema"></button>
+    </nav>
+    <div class="utilities">
+      <button data-act="lang" id="lang" class="plain"></button>
+      <button data-act="github" class="plain gh" aria-label="GitHub"><span data-icon="github"></span></button>
+      <button data-act="download" class="pill small"><span data-icon="Download"></span><span data-copy="download"></span></button>
+      <button class="plain burger" data-act="menu" data-label="menu" aria-expanded="false"><span data-icon="Menu"></span></button>
+    </div>
+  </header>
+  <main>
+    <div id="journey">
+      <section id="atelier" aria-label="Window Seat Interactive">
+        <div class="pastel"></div><div class="dusk"></div><div class="moonlight"></div>
+        <div class="studio-shadow"></div><div class="dust"></div>
+        <div id="still"><img src="media/desk-fallback.webp" alt=""></div>
+        <canvas id="scene" data-label="scene" role="img"></canvas>
+        <div id="pins"></div>
+        <div class="tint"></div>
+        <div class="welcome">
+          <button class="eyeline" data-act="replay" data-label="replay"><i class="concentric"></i>Window Seat Interactive<span data-icon="RotateCcw"></span></button>
+          <h1>IR Studio<span class="shine" aria-hidden="true">✦<i>✦</i></span></h1>
+          <h2 data-copy="subtitle"></h2>
+          <p data-copy="slogan"></p>
+          <div class="actions">
+            <button class="pill primary" data-act="enter"><span data-copy="enter"></span><span data-icon="ArrowRight"></span></button>
+            <button class="pill glass" data-act="film0"><span class="solid" data-icon="Play"></span><span data-copy="trailer"></span></button>
+          </div>
+        </div>
+        <div class="hints"><span data-icon="MoveHorizontal"></span><span data-copy="hint"></span></div>
+        <div class="dock">
+          <button data-act="music"><span data-icon="Disc3"></span><b data-copy="vinyl"></b></button>
+          <button data-act="gallery"><span data-icon="Monitor"></span><b data-copy="gallery"></b></button>
+          <button data-act="book"><span data-icon="BookOpen"></span><b data-copy="book"></b></button>
+          <button data-act="cat"><span data-icon="cat"></span><b data-copy="cat"></b></button>
+          <button data-act="lamp"><span data-icon="lamp"></span><b data-copy="light"></b></button>
+        </div>
+        <button class="down" data-act="down"><span data-icon="ChevronDown"></span><span data-copy="scroll"></span></button>
+        <div class="corner">
+          <button data-act="reset" class="tool reset" data-label="reset"><span data-icon="RotateCcw"></span></button>
+          <button data-act="lamp" class="tool lamp" data-label="light"></button>
+          <button data-act="motion" class="tool" data-label="motion"></button>
+        </div>
+        <div id="listen">
+          <button class="back glass pill" data-act="back"><span data-icon="ArrowLeft"></span><span data-copy="back"></span></button>
+          <div class="player">
+            <button class="sleeve" data-act="play"><img alt="" id="art" src="media/rail.webp"><span class="sleeve-tag"></span></button>
+            <div class="console">
+              <div class="song-line"><strong class="song"></strong><span class="eq"></span></div>
+              <div class="artist">IR Studio · <span data-copy="score"></span></div>
+              <input id="time" type="range" min="0" max="50" step="0.01" value="0" data-label="seek">
+              <div class="clock"><span id="elapsed">0:00</span><span id="duration">0:50</span></div>
+              <div class="transport">
+                <button class="plain" data-act="repeat" data-label="loop"><span data-icon="Repeat1"></span></button>
+                <button class="plain" data-act="prev" data-label="prev"><span data-icon="SkipBack"></span></button>
+                <button class="mainplay" data-act="play"></button>
+                <button class="plain" data-act="next" data-label="next"><span data-icon="SkipForward"></span></button>
+                <button class="plain" data-act="mute" data-label="mute"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button id="skip" class="glass" data-act="skip"><span data-copy="skip"></span><span data-icon="ArrowRight"></span></button>
+      </section>
+    </div>
+    <section id="workspace"></section>
+    <section id="cinema">
+      <div class="film-title"><i></i><h2 data-copy="cinema"></h2><i></i></div>
+      <div class="films">
+        <button data-act="film0" class="film">
+          <span class="poster"><img loading="lazy" src="media/studio.webp" alt=""><span class="movieplay"></span><time>0:50</time></span>
+          <span class="film-line"><strong>Window Seat</strong><span data-copy="trailer"></span></span>
+        </button>
+        <button data-act="film1" class="film">
+          <span class="poster"><img loading="lazy" src="media/gallery.webp" alt=""><span class="movieplay"></span><time>0:50</time></span>
+          <span class="film-line"><strong>Sunbound</strong><span data-copy="feature"></span></span>
+        </button>
+      </div>
+    </section>
+    <section id="download">
+      <div class="final-mark"><img loading="lazy" src="media/mark.svg" alt=""></div>
+      <h2>IR Studio</h2>
+      <p data-copy="slogan"></p>
+      <div class="actions">
+        <button class="pill primary" data-act="get"><span data-icon="windows"></span><span data-copy="windows"></span></button>
+        <button class="pill glass" data-act="github"><span data-icon="github"></span>GitHub</button>
+      </div>
+      <div class="versions">Windows 10 / 11 x64 · v1.0.0 · Source Available</div>
+      <p id="release-note"></p>
+      <nav class="endlinks"><button data-act="film0" data-copy="watch"></button><button data-act="film1" data-copy="feature"></button><a id="contact" data-copy="contact"></a></nav>
+      <small>Designed &amp; Developed by Ray.</small>
+    </section>
+  </main>
+  <div class="mini">
+    <button class="mini-disc" data-act="music" data-label="vinyl"><span></span></button>
+    <button class="minititle" data-act="music"><b class="song"></b><span data-copy="score"></span></button>
+    <button class="plain" data-act="play"></button>
+  </div>
+  <audio id="sound" preload="none"></audio>
+  <div role="status" id="toast"></div>
+  <dialog id="viewer"><div id="content"></div><button class="close tool" data-act="dismiss" data-label="close"><span data-icon="X"></span></button></dialog>
+  <noscript>请启用 JavaScript 体验 IR Studio。Please enable JavaScript to visit Window Seat.</noscript>
+</body></html>

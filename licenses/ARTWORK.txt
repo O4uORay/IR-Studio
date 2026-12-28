@@ -1,0 +1,11 @@
+IR Studio · Window Seat Interactive
+Designed & Developed by Ray
+Contact: O4uO127@gmail.com
+
+The IR identity, illustrations, animation stills, soundtracks and interface captures are presented as part of this product exhibit. No standalone redistribution license is granted for the brand or media. Rights in third-party materials remain with their respective owners.
+
+Window Seat and Sunbound are original IR Studio projects. The music was created with Sound for these projects. Visual production includes Blender, original illustration assets and AI-assisted artwork. The three-dimensional desktop is an interactive adaptation of the film set. The workspace gallery presents actual IR Studio captures with a demonstration library.
+
+Three.js is used under the MIT license. Icons include Lucide under the ISC license and its included Feather notice. See the accompanying files.
+
+IR Studio 软件的源码可见许可不自动适用于本站的品牌、插画、配乐和宣传片。仅用于本项目展示。第三方组件遵循各自许可。
