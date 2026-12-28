@@ -35,7 +35,7 @@ internal static class Entry
         }
         if(args is ["--snap",..] or ["--resident"])
         {
-            if (PreviewChannelGuard.IsPreviewChannelBuild)
+            if (PreviewChannelGuard.RequiresBinding)
             {
                 if (!App.TryResolvePreviewData(out var preview) || preview == null) return;
                 IRSnap.InterfaceLanguage.Initialize(preview.DataDirectory);
@@ -80,6 +80,13 @@ internal static class Entry
             {
                 if (IR.Distribution.WindowsComponentTerms.Accepted(file)) return true;
                 if (!IR.Distribution.ComponentAgreement.AskAtStartup(english)) return false;
+#if IR_OFFICIAL
+                if (System.IO.Path.GetFileName(binding.MarkerPath)==PreviewChannelGuard.PortableFile)
+                {
+                    System.IO.Directory.CreateDirectory(binding.DataDirectory);
+                    PreviewChannelGuard.ReadBinding(home,false);
+                }
+#endif
                 if (!IR.Distribution.WindowsComponentTerms.Remember(file,false))
                     System.Windows.MessageBox.Show(english
                         ? "Your choice could not be saved. IR Studio will ask again on the next launch."

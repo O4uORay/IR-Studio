@@ -20,6 +20,16 @@ internal sealed record PreviewChannelResolution(
 
 internal static class PreviewChannelGuard
 {
+#if IR_OFFICIAL && (IR_PREVIEW_CHANNEL || !IR_DISTRIBUTION)
+#error Conflicting release channel
+#endif
+#if IR_OFFICIAL
+    internal const string InstalledFile = ".ir-studio-install";
+    internal const string PortableFile = "IR.Portable.ini";
+    internal static bool RequiresBinding => true;
+#else
+    internal static bool RequiresBinding => IsPreviewChannelBuild;
+#endif
     internal const string MarkerFileName = ".ir-studio-preview-data";
     internal const string MarkerHeader = "IR_STUDIO_PREVIEW_DATA_V1";
     private static readonly byte[] SqliteMagic = Encoding.ASCII.GetBytes("SQLite format 3\0");
@@ -40,6 +50,12 @@ internal static class PreviewChannelGuard
         if (binding == null) return null;
         string dataDir = binding.DataDirectory, webViewDir = binding.WebViewUserDataDirectory;
         var dbPath = Path.Combine(dataDir, "ri.db");
+#if IR_OFFICIAL
+        bool fresh = Path.GetFileName(binding.MarkerPath) == PortableFile && !File.Exists(dbPath)
+            && Directory.Exists(dataDir) && !Directory.EnumerateFileSystemEntries(dataDir).Any(p=>!Path.GetFileName(p).StartsWith(".ir-component-terms-",StringComparison.Ordinal));
+        if (!fresh)
+        {
+#endif
         if (!File.Exists(dbPath))
         {
             throw new PreviewChannelException(
@@ -48,6 +64,9 @@ internal static class PreviewChannelGuard
 
         EnsureNotReparsePoint(dbPath, "应用数据库文件");
         ValidateSqliteHeader(dbPath);
+#if IR_OFFICIAL
+        }
+#endif
         EnsureDirectoryWritable(dataDir, "应用数据目录");
 
         try
@@ -80,11 +99,21 @@ internal static class PreviewChannelGuard
             throw new PreviewChannelException("无法确定程序所在目录，应用已安全停止启动。");
 
         var baseDir = Path.GetFullPath(applicationBaseDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+#if IR_OFFICIAL
+        bool setup = File.Exists(Path.Combine(baseDir, ".ir-setup.json"));
+        if (setup == File.Exists(Path.Combine(baseDir, PortableFile)) ||
+            setup != File.Exists(Path.Combine(baseDir, InstalledFile)))
+            throw new PreviewChannelException("安装信息不完整，请修复安装或完整解压便携包。Repair installation or extract the complete portable ZIP.");
+        var markerPath = Path.Combine(baseDir, setup ? InstalledFile : PortableFile);
+#else
         var markerPath = Path.Combine(baseDir, MarkerFileName);
+#endif
         var markerExists = File.Exists(markerPath);
 
+#if !IR_OFFICIAL
         if (!isPreviewBuild && !markerExists)
             return null;
+#endif
 
         if (!markerExists)
         {
@@ -113,8 +142,13 @@ internal static class PreviewChannelGuard
             .ToArray();
 
         const string installedHeader = "IR_STUDIO_SETUP_V1";
+#if IR_OFFICIAL
+        bool installed = setup && nonEmpty.Length == 4 && nonEmpty[0] == installedHeader;
+        if (setup ? !installed : !nonEmpty.SequenceEqual(new[]{"IR_PORTABLE_V1","DATA_DIR=Data",@"WEBVIEW_DIR=Data\WebView2Profile"}))
+#else
         bool installed = isPreviewBuild && nonEmpty.Length == 4 && nonEmpty[0] == installedHeader;
         if (!installed && (nonEmpty.Length < 2 || !string.Equals(nonEmpty[0], MarkerHeader, StringComparison.Ordinal)))
+#endif
         {
             throw new PreviewChannelException(
                 $"程序隔离标记文件（{MarkerFileName}）格式损坏或版本不匹配。\n" +
@@ -189,6 +223,10 @@ internal static class PreviewChannelGuard
                 "应用数据目录与系统其他资料库目录重叠。\n为保护其他资料，程序已安全停止启动。");
         }
 
+#if IR_OFFICIAL
+        if (!installed && !Directory.Exists(dataDir))
+            return new PreviewChannelResolution(dataDir, webViewDir, markerPath);
+#endif
         if (!Directory.Exists(dataDir))
         {
             throw new PreviewChannelException(

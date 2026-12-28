@@ -183,8 +183,15 @@ namespace IR.Setup
     internal sealed class Installer
     {
         const string Ledger=".ir-setup.json";
-        const string Marker=".ir-studio-preview-data";
+        const string Marker=".ir-studio-install";
         internal bool LinkWarning {get;private set;}
+        internal static bool DesktopRoot(string path, string desktop) {
+            if (string.IsNullOrWhiteSpace(desktop)) return false;
+            string normalized=path.TrimEnd('\\','/');
+            if (Files.Same(normalized,desktop.TrimEnd('\\','/'))) return true;
+            string common=Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory);
+            return !string.IsNullOrEmpty(common) && Files.Same(normalized,common.TrimEnd('\\','/'));
+        }
         internal static string HomeUnder(string parent) {
             var leaf=Path.GetFileName(parent.TrimEnd('\\','/'));
             if(string.Equals(leaf,"IR Studio",StringComparison.OrdinalIgnoreCase) ||
@@ -277,6 +284,7 @@ namespace IR.Setup
             if(remove && (old==null || old.Removed))throw new IOException("owner");
             if(!remove && old!=null && !old.Removed && (!Files.Same(old.Data,p.Data)||!Files.Same(old.Cache,p.Cache)))
                 throw new IOException("existing");
+            if(old==null && DesktopRoot(p.Home,shell.Desktop))throw new IOException("desktop");
             if(old==null && !Files.Empty(p.Home))throw new IOException("occupied");
             var registered=shell.Registered();
             if(!remove && !string.IsNullOrWhiteSpace(registered)&&!Files.Same(registered,p.Home))throw new IOException("registered");

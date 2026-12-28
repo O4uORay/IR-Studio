@@ -4,6 +4,7 @@ param(
     [string]$Inputs = $env:IRReleaseInputs,
     [string]$PackageFeed = $env:IRNugetFeed,
     [string]$Store = $env:IRPnpmStore,
+    [switch]$Official,
     [switch]$Offline
 )
 $ErrorActionPreference='Stop'
@@ -94,7 +95,9 @@ try{
 }finally{Pop-Location}
 $env:IR_STUDIO_PUBLISH_TEST_MODE = [string]$env:IR_STUDIO_PUBLISH_TEST_MODE
 $testMode=$env:IR_STUDIO_PUBLISH_TEST_MODE -or $env:IR_STUDIO_PUBLISH_TEST_OUTPUT
-$common=@('-c','Release','-p:IRPreviewChannel=true','-p:UseSharedCompilation=false',
+if($Official -and $Task -ne 'Publish'){throw 'Official requires Publish'}
+$preview=if($Official){'false'}else{'true'}
+$common=@('-c','Release',"-p:IRPreviewChannel=$preview","-p:IROfficial=$($Official.IsPresent)",'-p:IRCompactResources=true' ,'-p:UseSharedCompilation=false',
     '-p:IncludeSourceRevisionInInformationalVersion=false',
     "-p:ArtifactsPath=$work/dotnet-build","-p:IRWebHtmlPath=$work/web/index.html","-p:IRViewerHtmlPath=$work/viewer/index.html",'-warnaserror')+$feed
 if($Offline){$common+='-p:NuGetAudit=false'}
@@ -118,6 +121,13 @@ Invoke-Tool 'dotnet' (@('publish',"$root/src/RI.DesktopHost/RI.DesktopHost.cspro
     '-p:IncludeNativeLibrariesForSelfExtract=true','-p:EnableSingleFileAnalyzer=false','-p:DebugType=None',
     '-p:DebugSymbols=false','-p:AllowedReferenceRelatedFileExtensions=.pdb','-o',$stage)+$common)
 & "$root/scripts/Prepare-IRRelease.ps1" -Directory $stage
+if($Official){
+    & "$root/scripts/Assert-IRRelease.ps1" -Directory $stage -RequireCutout -RequireOfficial
+    $target=Join-Path $work 'official'
+    [IO.Directory]::Move($stage,$target)
+    Write-Host "OFFICIAL_CORE=$target"
+    return
+}
 if($testMode){
     # Retire only the previous package files in this explicitly marked, owned
     # smoke directory. Never mirror a directory with user content.

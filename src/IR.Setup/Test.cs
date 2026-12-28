@@ -39,7 +39,7 @@ internal class Test
         var stop=CancellationToken.None;
         engine.Apply(plan,false,stop,tick);
         var ledger=Path.Combine(home,".ir-setup.json");
-        var marker=Path.Combine(home,".ir-studio-preview-data");
+        var marker=Path.Combine(home,".ir-studio-install");
         var old=Installer.Inspect(home);
         void LegacyPath(string from,string to){
             File.Move(Path.Combine(home,from),Path.Combine(home,to));
@@ -130,6 +130,8 @@ internal class Test
         var engine=new Installer(shell);
         Action<int> tick=i=>{};
         var p=new Plan{Home=Path.Combine(test,"全新安装 IR"),Data=Path.Combine(test,"个人资料 01"),Cache=Path.Combine(test,"自选缓存 空格"),English=true};
+        Check(Installer.DesktopRoot(shell.Desktop+"\\",shell.Desktop),"desktop selection recognized");
+        Reject(()=>engine.Validate(new Plan{Home=shell.Desktop,Data=Path.Combine(shell.Desktop,"Data"),Cache=Path.Combine(shell.Desktop,"Cache")},false),"manual desktop root refused before writing");
         var cache=p.Cache; p.Cache=p.Data;
         Reject(()=>engine.Validate(p,false),"overlap");
         p.Cache=cache;
@@ -218,7 +220,7 @@ internal class Test
         var link=Path.Combine(shell.Desktop,"IR Studio.lnk");
         Check(last==100&&File.Exists(exe)&&File.Exists(link)&&File.Exists(Path.Combine(shell.Menu,"IR Studio.lnk")),"install and both shortcuts");
         bool Hidden(string file)=>File.GetAttributes(file).HasFlag(FileAttributes.Hidden);
-        Check(Hidden(Path.Combine(h,".ir-setup.json"))&&Hidden(Path.Combine(h,".ir-studio-preview-data")),"both control files hidden");
+        Check(Hidden(Path.Combine(h,".ir-setup.json"))&&Hidden(Path.Combine(h,".ir-studio-install")),"both control files hidden");
         Check(Directory.GetFiles(h,"*.txt").Length==0&&Directory.GetFiles(Path.Combine(h,"Licenses"),"*.txt").Length==ExpectedNotices && ExpectedNotices>=17,"complete notice inventory");
         Check(new[]{"zh-CN","en"}.All(langCode=>new FileInfo(Path.Combine(h,"Help","USER-GUIDE."+langCode+".md")).Length>20000),"both complete user guides installed");
         Check(File.Exists(Path.Combine(h,"Uninstall.exe"))&&Installer.RemovalName(Installer.Inspect(h))=="Uninstall.exe","uninstall target");

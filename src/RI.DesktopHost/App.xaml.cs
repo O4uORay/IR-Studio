@@ -19,7 +19,7 @@ public partial class App : System.Windows.Application
 #else
             isolatedDirectory = GetIsolatedTestDirectory(e.Args);
 #endif
-            if (isolatedDirectory is null && (PreviewChannelGuard.IsPreviewChannelBuild || string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("RI_DATA_DIR"))))
+            if (isolatedDirectory is null && (PreviewChannelGuard.RequiresBinding || string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("RI_DATA_DIR"))))
             {
                 if (!TryResolvePreviewData(out previewResolution))
                 {

@@ -30,6 +30,8 @@
     <IRReleaseInputs Condition="'$(IRReleaseInputs)' == ''">$(MSBuildThisFileDirectory)..\..\.local\inputs</IRReleaseInputs>
     <IRWebHtmlPath Condition="'$(IRWebHtmlPath)' == ''">..\RI.Web\dist\index.html</IRWebHtmlPath>
     <DefineConstants Condition="'$(IRDistribution)' == 'true'">$(DefineConstants);IR_DISTRIBUTION</DefineConstants>
+    <DefineConstants Condition="'$(IROfficial)' == 'true'">$(DefineConstants);IR_OFFICIAL</DefineConstants>
+    <IRPreviewChannel Condition="'$(IROfficial)' == 'true' And '$(IRPreviewChannel)' == ''">false</IRPreviewChannel>
     <IRPreviewChannel Condition="'$(IRPreviewChannel)' == ''">true</IRPreviewChannel>
     <DefineConstants Condition="'$(IRPreviewChannel)' == 'true'">$(DefineConstants);IR_PREVIEW_CHANNEL</DefineConstants>
   </PropertyGroup>

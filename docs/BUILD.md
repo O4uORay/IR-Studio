@@ -49,7 +49,7 @@ Windows 包带 .NET 运行库，需系统具备 WebView2 Runtime。运行桌面�
 
 应用版本与署名来自 RI.DesktopHost.csproj。about 页面从当前运行的宿主读取产品版本。手册的中英文截图按 eng/guide.json 核验并嵌入应用，只从应用的私有本地来源提供。作者、隐私与组件声明集中在 Licenses 文件夹中。安装版根目录的 Uninstall.exe 可安全卸载，安装记录和资料绑定文件默认隐藏。
 
-新配置默认浅色 Mellow 和 0.5x 轻弹。程序目录可写时媒体缓存优先使用 Cache，隔离测试始终使用测试资料目录。正常退出后，下次启动保留使用者的设置。若工作台无法打开，可在便携版 PreviewData/Diagnostics-v1 中查找已有的 IR-Report-*.zip，核对后再手动发送。不要打包整个资料目录。
+新配置默认浅色 Mellow 和 0.5x 轻弹。程序目录可写时媒体缓存优先使用 Cache，隔离测试始终使用测试资料目录。正常退出后，下次启动保留使用者的设置。若工作台无法打开，可在正式便携版 Data/Diagnostics-v1 中查找已有的 IR-Report-*.zip，核对后再手动发送。不要打包整个资料目录。
 
 ## 窗口入口
 
@@ -82,3 +82,9 @@ $viewer = Join-Path $PWD "release\$id\IR.exe"
 ## 从作者权重复建 U²-NetP
 
 [转换记录、工具和步骤](../tools/cutout/rebuild/U2NetP-来源与复核.md)列出来源和摘要。请用仓库外的独立 Python 环境与输入目录。按说明从原作者检查点生成推理文件并运行 --check。当前构建只接受 eng/inputs.json 中的结果。Python 与转换依赖不随桌面应用提供。
+
+## 正式通道 / Official channel
+
+默认本地发布只用于预览。正式构建使用 ./scripts/Build-Local.ps1 -Task Publish -Official，按上文提供受控输入。只将输出的 OFFICIAL_CORE 传给 src/IR.Setup/Build.ps1。安装包必须校验预览关闭、资料保护开启。安装绑定缺失时，退出程序，使用同一正式安装包选择原安装路径修复。请勿自行创建绑定文件、删除资料或复制数据库。
+
+For official releases use the command above with the documented inputs. Setup accepts only the protected production channel. Repair a missing installation binding using the same installer and original location. Do not create binding files by hand. Portable ZIPs contain a complete core and IR.Portable.ini, with no database. After approval the application initializes Data beside the executable.

@@ -122,7 +122,11 @@ namespace IR.Setup
             browse.Click+=(s,e)=>{
                 using(var dialog=new System.Windows.Forms.FolderBrowserDialog{Description=label,ShowNewFolderButton=true}){
                     dialog.SelectedPath=Directory.Exists(text.Text)?text.Text:"";
-                    if(dialog.ShowDialog()==System.Windows.Forms.DialogResult.OK)text.Text=program?Installer.HomeUnder(dialog.SelectedPath):dialog.SelectedPath;
+                    if(dialog.ShowDialog()==System.Windows.Forms.DialogResult.OK){
+                        if(!program)text.Text=dialog.SelectedPath;
+                        else if(Installer.DesktopRoot(dialog.SelectedPath,shell.Desktop))text.Text=DefaultHome;
+                        else text.Text=Installer.HomeUnder(dialog.SelectedPath);
+                    }
                 }
             };
             grid.Children.Add(browse);
@@ -290,6 +294,7 @@ namespace IR.Setup
             switch(error.Message){
                 case "running":reason=T("请先退出正在运行的 IR Studio，然后重试。","Exit IR Studio and try again.");break;
                 case "link":reason=T("同名快捷方式已存在。请取消创建该快捷方式或更换名称后重试。","An unrelated shortcut already exists. Clear that shortcut option or rename the existing link.");break;
+                case "desktop":reason=T("请使用独立安装目录。勾选「创建桌面快捷方式」即可从桌面启动。","Choose a separate installation folder and select Desktop shortcut.");break;
                 case "occupied":reason=T("目录中已有其他文件。请为 IR 选择独立的空文件夹。","Choose separate empty folders. Existing files will be left alone.");break;
                 case "overlap":reason=T("程序、资料与缓存目录相互重叠，请改用独立目录。","Choose non-overlapping locations for the program, data and cache.");break;
                 case "registered":reason=T("检测到已安装的版本。请重开安装程序并使用原路径。","An installation already exists. Reopen setup and use its location.");break;

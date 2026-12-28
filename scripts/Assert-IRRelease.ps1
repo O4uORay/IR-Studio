@@ -6,6 +6,7 @@
 param(
     [Parameter(Mandatory)][string]$Directory,
     [switch]$RequireCutout,
+    [switch]$RequireOfficial,
     [switch]$AllowTestMarker
 )
 $ErrorActionPreference = 'Stop'
@@ -126,6 +127,22 @@ function Test-IRAssemblyResources([IO.BinaryReader]$Bundle, $Entry) {
             $md = [Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
             $actual = $md.GetString($md.GetAssemblyDefinition().Name) + '.dll'
             if ($actual -ne $Entry.Name) { throw "Unexpected assembly identity: $actual" }
+            if ($RequireOfficial -and $actual -eq 'IR.dll') {
+                $channel = @{}
+                foreach ($handle in $md.MethodDefinitions) {
+                    $method = $md.GetMethodDefinition($handle)
+                    $name = $md.GetString($method.Name)
+                    if ($name -notin 'get_IsPreviewChannelBuild','get_RequiresBinding') { continue }
+                    $owner = $md.GetTypeDefinition($method.GetDeclaringType())
+                    if ($md.GetString($owner.Name) -ne 'PreviewChannelGuard') { continue }
+                    $body = [Reflection.Metadata.PEReaderExtensions]::GetMethodBody($pe,$method.RelativeVirtualAddress)
+                    $channel[$name] = [Convert]::ToHexString($body.GetILBytes())
+                }
+                # Release IL must return false for preview and true for mandatory binding.
+                if ($channel['get_IsPreviewChannelBuild'] -ne '162A' -or $channel['get_RequiresBinding'] -ne '172A') {
+                    throw 'Official package requires the production channel and mandatory storage binding.'
+                }
+            }
             $webFound = $false
             $viewerFound = $false
             $verified = @{}

@@ -6,7 +6,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $Program=(Get-Item -LiteralPath $Program).FullName
 $root=(Get-Item -LiteralPath "$PSScriptRoot/../..").FullName
-& "$root/scripts/Assert-IRRelease.ps1" -Directory $Program -RequireCutout
+& "$root/scripts/Assert-IRRelease.ps1" -Directory $Program -RequireCutout -RequireOfficial
 $Output=[IO.Path]::GetFullPath($Output)
 if(Test-Path -LiteralPath $Output){throw 'Choose a new output directory.'}
 $null=New-Item -Type Directory -Path $Output
