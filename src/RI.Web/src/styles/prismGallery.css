@@ -1,0 +1,178 @@
+/* Keep the artwork and columns on one shared surface, like the artist track list. */
+.cs-track-list {
+  container: media-list / inline-size;
+  --list-columns: 38px 48px minmax(0, 1fr) 120px 65px 84px 30px;
+  --list-inset: 12px;
+  --list-paper: var(--surface-panel);
+  --list-ink: color-mix(in srgb, var(--text-primary) 82%, transparent);
+  --list-emphasis: color-mix(in srgb, var(--accent) 45%, var(--text-primary));
+}
+
+.cs-track-list[data-list-kind="audio"] {
+  --list-columns: 38px 48px minmax(0, 1.32fr) minmax(0, 1fr) minmax(0, 1fr) 72px 65px 84px 30px;
+}
+
+/* Mellow's drawer opacity is user-controlled and can be zero. Keep labels legible over artwork. */
+[data-skin="mellow"][data-theme="light"] .cs-track-list { --list-paper: #fdfdff; }
+[data-skin="mellow"][data-theme="dark"] .cs-track-list { --list-paper: #141626; }
+.has-custom-bg .cs-track-list {
+  background: color-mix(in srgb, var(--list-paper) 88%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.cs-track-list.cs-virtual-list :is(.cs-list-header, .cs-list-row) {
+  position: absolute;
+  inset: 0 var(--list-inset) auto;
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--list-columns);
+  gap: 12px;
+  padding: 0 10px;
+  border: 0;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-base);
+}
+
+.cs-track-list .cs-list-header {
+  box-shadow: inset 0 -1px var(--border-subtle);
+}
+
+.cs-track-list.cs-virtual-list .cs-list-header, .cs-track-list :is(.cs-list-index, .cs-list-artist, .cs-list-album, .cs-list-format, .cs-list-meta, .cs-list-sub, .cs-list-compact) {
+  font-size: var(--text-sm);
+  color: var(--list-ink);
+}
+
+.cs-track-list .cs-list-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  color: var(--list-ink);
+  font: inherit;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.cs-track-list .cs-list-header button[data-sort="size"] { justify-self: end; }
+.cs-track-list .cs-list-header button > svg { opacity: .53; }
+.cs-track-list .cs-list-header button:is(:hover, .is-sorted) { color: var(--list-emphasis); }
+.cs-track-list .cs-list-header button:is(:hover, .is-sorted) > svg { opacity: 1; }
+
+.cs-track-list.cs-virtual-list .cs-list-row {
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: background-color calc(125ms * var(--motion-scale, 1)) ease;
+}
+
+.cs-track-list.cs-virtual-list .cs-list-row:hover {
+  background: color-mix(in srgb, var(--surface-panel) 45%, var(--surface-hover));
+}
+.cs-track-list.cs-virtual-list .cs-list-row.is-playing {
+  background: var(--accent-soft);
+}
+
+.cs-track-list.cs-virtual-list .cs-list-row.selected {
+  background-color: var(--list-paper);
+  background-image: linear-gradient(var(--accent-soft), var(--accent-soft));
+  box-shadow: inset 3px 0 var(--accent);
+}
+.cs-track-list .cs-list-row.is-playing :is(.cs-list-name strong, .cs-list-index) {
+  color: var(--list-emphasis);
+  font-weight: 600;
+}
+
+.cs-track-list .cs-list-index, .cs-track-list .cs-list-format { text-align: center; }
+.cs-track-list .cs-list-index { display: grid; place-items: center; }
+.cs-track-list .cs-list-row:not(.is-playing) .cs-list-index { font-size: 11px; }
+.cs-track-list .cs-list-detail { text-align: right; }
+.cs-track-list :is(.cs-list-artist, .cs-list-album, .cs-list-meta, .cs-list-format, .cs-list-compact) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.cs-track-list .cs-list-row .cs-list-thumb {
+  width: 48px;
+  height: 40px;
+  border: none;
+  border-radius: 7px;
+  box-shadow: 0 1px 3px #0001;
+}
+.cs-track-list .cs-list-thumb.is-audio { width: 40px; }
+.cs-track-list .cs-list-thumb:not(:hover) .cs-list-play:not(:focus-visible) { opacity: 0; }
+.cs-track-list .cs-list-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #12152399;
+  cursor: pointer;
+  transition: opacity calc(120ms * var(--motion-scale, 1)) ease;
+}
+.cs-track-list .cs-list-play:focus-visible { outline-offset: -2px; }
+.cs-track-list .cs-list-meter {
+  display: flex;
+  gap: 2px;
+  height: 15px;
+  align-items: end;
+  color: var(--list-emphasis);
+}
+.cs-track-list .cs-list-meter i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: cs-eq-dance 780ms ease-in-out infinite;
+}
+.cs-track-list .cs-list-meter i:nth-child(2) { animation-delay: -310ms; }
+.cs-track-list .cs-list-meter i:nth-child(3) { animation-delay: -180ms; }
+.cs-track-list .cs-list-meter i:nth-child(4) { animation-delay: -520ms; }
+.cs-track-list[data-motion-off] .cs-list-meter i { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-track-list .cs-list-meter i { animation-play-state: paused; }
+}
+
+.cs-track-list .cs-list-compact { display: none; }
+@container media-list (width > 850px) {
+  .cs-track-list[data-list-kind="audio"] .cs-list-sub { display: none; }
+}
+@container media-list (max-width: 850px) {
+  .cs-track-list.cs-virtual-list :is(.cs-list-header, .cs-list-row) {
+    grid-template-columns: 34px 48px minmax(0, 1fr) 108px 50px 80px 28px;
+    inset-inline: 4px;
+    gap: 8px;
+  }
+  .cs-track-list :is(.cs-list-artist, .cs-list-album) { display: none; }
+}
+@container media-list (max-width: 565px) {
+  .cs-track-list.cs-virtual-list :is(.cs-list-header, .cs-list-row) {
+    grid-template-columns: 48px minmax(0, 1fr) 106px 75px 28px;
+    padding-inline: 4px;
+  }
+  .cs-track-list :is(.cs-list-index, .cs-list-format) { display: none; }
+  .cs-track-list .is-playing .cs-list-index {
+    display: grid;
+    position: absolute;
+    left: 40px;
+    bottom: 5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--list-paper);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .cs-track-list .cs-list-meter { height: 10px; gap: 1px; }
+}
+@container media-list (max-width: 423px) {
+  .cs-track-list.cs-virtual-list :is(.cs-list-header, .cs-list-row) {
+    grid-template-columns: 48px minmax(0, 1fr) 28px;
+  }
+  .cs-track-list :is(.cs-list-detail, .cs-list-size, .cs-list-sub),
+  .cs-track-list .cs-list-header [data-sort="size"] { display: none; }
+  .cs-track-list .cs-list-compact { display: block; }
+}

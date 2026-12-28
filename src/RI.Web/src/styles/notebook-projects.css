@@ -1,0 +1,44 @@
+.ir-writing-transfer{
+  --paper:#202323;--ink:#eff0eb;--faded:#b9bdb8;--hair:#ffffff20;--accent-ink:#93c3aa;
+  box-sizing:border-box;color-scheme:dark;margin:auto;width:min(416px,94vw);
+  max-height:min(660px,92vh);overflow:auto;border-radius:16px;
+  border:1px solid var(--hair);background:var(--paper);color:var(--ink);
+  box-shadow:0 22px 66px #0006;padding:20px;font:inherit;font-size:13px;
+}
+:root[data-theme=light] .ir-writing-transfer{--paper:#fffcf6;--ink:#2d2922;--faded:#6d695f;--hair:#382f2226;--accent-ink:#306a51;color-scheme:light}
+.ir-writing-transfer::backdrop{background:#10151682}
+.ir-writing-transfer :is(header,footer,label,button,.ir-writing-scopes){display:flex;align-items:center;gap:8px}
+.ir-writing-transfer header>svg{color:var(--accent-ink)}
+.ir-writing-transfer h2{margin:0;line-height:1.4;font-size:16px;font-weight:600}
+.ir-writing-transfer code{font-size:12px;color:var(--faded)}
+.ir-writing-transfer button,.ir-writing-transfer select{
+  font:inherit;color:inherit;outline-offset:2px;background:transparent;border:1px solid var(--hair);border-radius:8px;
+  min-height:32px;padding:5px 12px;cursor:pointer;justify-content:center
+}
+.ir-writing-transfer button:not(:disabled):hover{background:var(--hair)}
+.ir-writing-transfer header button{padding:6px;border:none;margin-left:auto}
+.ir-writing-transfer section{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;margin:15px 0 18px}
+.ir-writing-transfer label{cursor:pointer}
+.ir-writing-transfer input{accent-color:var(--accent-ink);margin:0;width:15px;height:15px;flex:none}
+.ir-writing-transfer strong{font-size:13px;line-height:1.5;font-weight:550}
+.ir-writing-transfer .ir-writing-title{overflow-wrap:anywhere}
+.ir-writing-transfer small{font-size:12px;line-height:1.65;color:var(--faded)}
+.ir-writing-transfer p[role=alert]{color:#eb765c;overflow-wrap:anywhere}
+.ir-writing-transfer footer{justify-content:flex-end;padding-top:14px;border-top:1px solid var(--hair)}
+.ir-writing-transfer button:disabled{opacity:.45;cursor:default}
+.ir-writing-transfer button.ir-writing-confirm,.ir-writing-transfer button.ir-writing-confirm:not(:disabled):hover{color:var(--paper);background:var(--ink)}
+.ir-writing-transfer button.ir-writing-confirm:not(:disabled):hover{filter:brightness(.92)}
+.ir-writing-scopes{padding:3px;gap:2px;border:1px solid var(--hair);border-radius:10px}
+.ir-writing-scopes button{flex:1;white-space:nowrap;border:none;min-height:29px;padding:3px 6px;color:var(--faded)}
+.ir-writing-scopes button[aria-pressed=true]{background:color-mix(in srgb,var(--accent-ink) 15%,transparent);color:var(--accent-ink);font-weight:600}
+.ir-writing-list{max-height:min(242px,30vh);overflow:auto;overscroll-behavior:contain}
+.ir-writing-list label{padding:9px 4px;border-bottom:1px solid var(--hair);cursor:default}
+.ir-writing-list label:has(input){cursor:pointer}
+.ir-writing-list label:has(input):hover{background:var(--hair)}
+.ir-writing-list span,.ir-writing-list small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ir-writing-list span{flex:1}
+.ir-writing-list small{max-width:32%}
+.bk-grid article footer:has([data-book-export]) time{margin-right:3px}
+.bk-grid article footer:has([data-book-export]){flex-wrap:nowrap}
+.bk-grid article footer:has([data-book-export]) button{padding:4px}
+

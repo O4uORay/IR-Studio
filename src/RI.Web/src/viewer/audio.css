@@ -1,0 +1,81 @@
+/* The same disc, lyrics and transport work in a narrow floating player and a wide stage. */
+.ir-stage{
+ --record:min(46vh,55vw,310px);
+ position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ padding:14px 24px 20px;color:var(--iv-ink);background:linear-gradient(color-mix(in srgb,var(--iv-solid) 54%,transparent),color-mix(in srgb,var(--iv-solid) 76%,transparent)),var(--iv-mist);
+ font-family:var(--iv-font);overflow:hidden;isolation:isolate
+}
+.cs-sv-root[data-iv-layout=floating] .ir-stage{padding-top:64px}
+.ir-stage :is(button,input){font:inherit;color:inherit}
+.ir-stage button{
+ border:none;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+ min-width:31px;height:31px;border-radius:16px;padding:5px 7px
+}
+.ir-stage button:enabled:hover,.ir-stage button[aria-pressed=true]{background:var(--iv-hover);color:var(--iv-accent)}
+.ir-stage button:disabled{opacity:.38}
+.ir-stage button svg{width:17px;height:17px;stroke-width:1.7;flex:none}
+.ir-stage-head,.ir-stage-extra,.ir-stage-controls{display:flex;align-items:center;gap:5px;flex:none}
+.ir-stage-head{width:min(100%,510px);height:32px}
+.ir-stage-head>span{font-size:10px;letter-spacing:.12em;font-weight:700;border:1px solid var(--iv-line);padding:3px 9px;border-radius:7px;color:var(--iv-muted);margin-right:auto}
+.ir-stage-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;margin:auto;flex:1;min-height:0;min-width:0;gap:clamp(8px,2vh,21px)}
+.ir-stage-record{aspect-ratio:1;max-width:var(--record);max-height:calc(100% - 130px);height:var(--record);display:grid;place-items:center;position:relative}
+.ir-stage-record::before{content:'';position:absolute;inset:5%;background:var(--iv-accent);opacity:.2;filter:blur(32px);border-radius:50%}
+.ir-stage .ir-stage-record .cs-vinyl-disc{
+ width:100%;height:100%;display:grid;box-sizing:border-box;aspect-ratio:1;
+ box-shadow:inset 0 0 0 2px #0b0a0c,0 12px 26px #12244b26,0 2px 6px #1e1a3624
+}
+.ir-stage-record .cs-vinyl-disc .cs-vinyl-label{width:52%;height:52%;background:var(--iv-mist),var(--iv-accent)}
+.ir-stage-record .cs-vinyl-disc.no-cover .cs-vinyl-label{background:linear-gradient(145deg,#ead2c9 8%,#f3ab82 40%,#cc5d5c 85%)}
+.ir-stage-record .cs-vinyl-placeholder{color:white;opacity:.9;transform:translateY(-15%)}
+.ir-stage-record .cs-vinyl-disc .cs-vinyl-spindle{width:5%;height:5%}
+.ir-stage-meta{display:grid;min-width:0;text-align:center;max-width:90%;gap:4px}
+.ir-stage-meta strong,.ir-stage-meta span,.ir-stage-line span,.ir-stage-line small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ir-stage-line>span,.ir-stage-line>small{flex:none;line-height:1.35}
+.ir-stage-meta strong{font-size:clamp(16px,3vh,24px);font-weight:650;letter-spacing:-.03em}
+.ir-stage-meta span,.ir-stage-line small{font-size:12px;color:var(--iv-muted)}
+.ir-stage button.ir-stage-line{max-width:min(98%,650px);display:flex;flex-direction:column;color:var(--iv-accent);padding:3px 14px;min-height:48px;height:auto;gap:3px;flex:none;line-height:1.32;font-size:14px;font-weight:500}
+.ir-stage-progress{width:min(100%,490px);display:flex;align-items:center;gap:10px;font-size:11px;color:var(--iv-muted);font-variant-numeric:tabular-nums;flex:none;padding:11px 0}
+.ir-stage input[type=range]{height:4px;accent-color:var(--iv-accent);min-width:20px;flex:1;cursor:pointer}
+.ir-stage-controls{gap:clamp(9px,4vw,24px)}
+.ir-stage-controls>button{width:36px;height:36px;border-radius:50%}
+.ir-stage-controls>button svg{width:20px;height:20px}
+.ir-stage-controls button.ir-stage-play,.ir-stage-controls button.ir-stage-play:hover{width:55px;height:55px;background:var(--iv-accent);color:var(--iv-solid);box-shadow:0 8px 20px #1c264c21}
+.ir-stage-play svg{fill:currentColor}
+.ir-stage-extra{margin-top:15px;gap:9px;color:var(--iv-muted)}
+.ir-stage-extra input{max-width:125px}
+.ir-stage-drawer{z-index:2;position:absolute;inset:64px 14px 14px;display:flex;flex-direction:column;gap:10px;background:var(--iv-solid);border-radius:18px;border:var(--iv-stroke);padding:14px;box-shadow:var(--iv-shadow)}
+.ir-stage-drawer header{display:flex;align-items:center;gap:8px}
+.ir-stage-drawer strong{flex:1}
+.ir-stage-drawer input[type=search]{border:none;border-radius:10px;background:var(--iv-hover);padding:9px 12px}
+.ir-stage-list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.ir-stage-list>div{display:flex;align-items:center;gap:2px;padding:5px 6px;color:var(--iv-muted);border-radius:9px}
+.ir-stage-list>div>button:first-of-type{flex:1;justify-content:flex-start;min-width:0;overflow:hidden;white-space:nowrap}
+.ir-stage-list>div>button>span{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.ir-stage-list>div>button:not(:first-of-type){width:24px;min-width:24px}
+.ir-stage-list>div svg{flex:none;max-width:15px}
+.ir-stage-list [data-current=true]{color:var(--iv-accent);background:var(--iv-hover)}
+.ir-stage-list button.ir-lyric-line{width:100%;height:auto;display:flex;flex-direction:column;gap:4px;margin:4px 0;padding:14px 8px;border-radius:8px}
+.ir-lyric-line strong{font-size:16px}
+.ir-lyric-line span{opacity:.78}
+.ir-stage[data-mini=true]{padding:62px 15px 8px;display:grid;gap:3px 12px;grid-template-columns:65px minmax(0,1fr) 30px;grid-template-rows:40px 18px 42px}
+.ir-stage[data-mini=true] .ir-stage-head{grid-column:3;grid-row:1;justify-content:flex-end}
+.ir-stage[data-mini=true] .ir-stage-hero{display:contents}
+.ir-stage[data-mini=true] .ir-stage-record{grid-area:1/1/4/2;width:64px;height:64px;max-height:none;max-width:100%}
+.ir-stage[data-mini=true] .ir-stage-meta{grid-column:2;grid-row:1;text-align:left;gap:1px}
+.ir-stage[data-mini=true] .ir-stage-meta strong{font-size:14px}
+.ir-stage[data-mini=true] .ir-stage-progress{grid-column:2/4;grid-row:2;padding:0}
+.ir-stage[data-mini=true] .ir-stage-controls{grid-column:2/4;grid-row:3;gap:6px;justify-content:center}
+.ir-stage[data-mini=true] .ir-stage-controls button{width:32px;height:32px}
+.ir-stage[data-mini=true] .ir-stage-controls button svg{width:15px;height:15px}
+@media (max-height:440px){
+ .ir-stage:not([data-mini=true]) .ir-stage-record,.ir-stage:not([data-mini=true]) .ir-stage-line{display:none}
+ .ir-stage-extra{margin:4px 0}
+ .ir-stage-controls button.ir-stage-play{width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){.ir-stage .cs-vinyl-disc .cs-vinyl-rotor{animation:none}}
+
+.ir-stage-list>div.ir-stage-spacer{padding:0;margin:0;pointer-events:none}
+.ir-stage-list>[data-queue-index]{box-sizing:border-box}
+
+.cs-sv-root[data-iv-tone=dark] .ir-stage{background:linear-gradient(145deg,color-mix(in srgb,var(--iv-solid) 80%,#101216),var(--iv-solid))}
+.cs-sv-root[data-iv-tone=light][data-iv-skin=mellow] .ir-stage{background:var(--iv-mist)}

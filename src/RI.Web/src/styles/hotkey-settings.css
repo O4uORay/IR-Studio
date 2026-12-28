@@ -1,0 +1,64 @@
+.cs-hotkey-panel {
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.cs-hotkey-header,
+.cs-hotkey-row,
+.cs-hotkey-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-hotkey-header, .cs-hotkey-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.cs-hotkey-header p, .cs-hotkey-feedback {
+  margin: 6px 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.cs-hotkey-feedback {
+  min-height: 1.3em;
+  color: var(--text-secondary);
+}
+
+.cs-hotkey-group h3 {
+  margin: 12px 0 4px;
+  font-size: var(--text-sm);
+}
+
+.cs-hotkey-row {
+  min-height: 32px;
+  padding: 4px 0;
+  border-top: 1px solid var(--island-border-subtle);
+  font-size: var(--text-xs);
+}
+
+.cs-hotkey-buttons {
+  flex-wrap: wrap;
+}
+
+.cs-hotkey-buttons button {
+  min-height: 26px;
+  padding: 2px 7px;
+}
+
+.cs-hotkey-recorder {
+  min-width: 90px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-hotkey-recorder[data-hotkey-recorder] {
+  outline: 1px solid var(--accent);
+}
+
+.cs-hotkey-hint {
+  display: block;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}

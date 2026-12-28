@@ -1,0 +1,12 @@
+IR Studio
+Designed & Developed by Ray
+Copyright © 2026 Ray
+
+Official project / 官方项目
+https://github.com/O4uORay/IR-Studio
+
+Contact the author / 联系作者
+O4uO127@gmail.com
+
+See THIRD-PARTY-NOTICES.txt and the component notices for third-party credits.
+第三方声明见 THIRD-PARTY-NOTICES.txt 和各组件随附的许可与致谢。

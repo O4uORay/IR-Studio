@@ -1,0 +1,36 @@
+.ir-dedupe {
+  margin:auto; padding:0; color:var(--text-primary); background:var(--glass-surface-elevated);
+  border:1px solid var(--border-strong); border-radius:var(--radius-lg);
+  width:min(1100px,94vw); overflow:visible; font:var(--text-base)/1.5 var(--font-ui);
+}
+.ir-dedupe::backdrop { background:var(--surface-scrim) }
+.ir-dedupe > section { border-radius:inherit;overflow:hidden;backdrop-filter:blur(28px); height:min(84vh,840px); display:flex; flex-direction:column }
+.ir-dedupe :is(header,nav,footer,.dd-row) { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:14px 20px }
+.ir-dedupe :is(header,footer) { background:var(--surface-panel) }
+.ir-dedupe h2 { font-size:var(--text-lg); margin:0; font-weight:600 }
+.ir-dedupe :is(h2,footer span) { flex:1 }
+.ir-dedupe > section :is(button,label) { display:inline-flex; gap:6px; align-items:center; cursor:pointer }
+.ir-dedupe > section button { background:var(--surface-hover); border:1px solid var(--border-subtle); color:inherit;
+  border-radius:var(--radius-md); padding:6px 10px; font-size:var(--text-sm); box-shadow:none }
+.ir-dedupe > section button:hover { border-color:var(--ir-accent-border); background:var(--ir-accent-soft) }
+.ir-dedupe > section button.dd-primary { background:var(--ir-accent-gradient); color:var(--ir-accent-ink); font-weight:600 }
+.ir-dedupe > section button:disabled { opacity:.45; cursor:default }
+.ir-dedupe input { accent-color:var(--ir-accent-start) }
+.ir-dedupe main { overflow:auto; padding:0 20px 20px; flex:1; min-height:0 }
+.ir-dedupe article { border-top:1px solid var(--border-strong); padding:6px 0 16px }
+.ir-dedupe .dd-row { padding:6px 0; font-size:var(--text-sm); justify-content:space-between }
+.ir-dedupe .dd-grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)) }
+.ir-dedupe .dd-grid>div { background:var(--surface-panel); padding:10px; border-radius:var(--radius-md); min-width:0 }
+.ir-dedupe .dd-grid>.dd-keep { background:var(--ir-accent-soft); border:1px solid var(--ir-accent-border) }
+.ir-dedupe figure { margin:0; min-width:0; flex:1 }
+.ir-dedupe img { width:100%; height:clamp(140px,23vh,240px); object-fit:contain; background:var(--surface-media); border-radius:var(--radius-sm) }
+.ir-dedupe figcaption { color:var(--text-secondary); font-size:var(--text-sm); font-variant-numeric:tabular-nums; user-select:text }
+.ir-dedupe strong { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--text-primary); padding:4px 0 }
+.ir-dedupe .dd-hd { display:flex; gap:12px }
+.ir-dedupe .dd-hd img { height:calc(100% - 74px) }
+.ir-dedupe textarea { width:100%; height:60%; background:var(--surface-input); color:inherit; margin:12px 0; white-space:pre; user-select:text }
+.ir-dedupe .dd-row b { max-width:55%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+
+.ir-dedupe figure{cursor:zoom-in}
+.ir-dedupe .dd-feedback{position:absolute;left:50%;bottom:54px;z-index:1;transform:translateX(-50%);padding:9px 16px;border-radius:8px;border:1px solid var(--border-strong);background:var(--popover-surface,var(--surface-elevated));box-shadow:var(--shadow-md);font-size:var(--text-sm)}
+.ir-dedupe .dd-feedback button{background:none;border:0;color:var(--ir-accent-start);margin-left:8px;cursor:pointer}

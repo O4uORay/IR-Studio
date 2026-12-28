@@ -1,0 +1,358 @@
+{
+  "recorded": "2026-12-28",
+  "artifact": "IR Studio U²-NetP FP32 CPU inference model",
+  "purpose": "Build provenance. No weights, model data, dataset records, installation paths or third-party program source in this record.",
+  "paper": "https://doi.org/10.1016/j.patcog.2020.107404",
+  "source": {
+    "input_name": "u2netp.pth",
+    "source_author": "Xuebin Qin et al.",
+    "project": "https://github.com/xuebinqin/U-2-Net",
+    "download": "https://drive.google.com/file/d/1rbSTGKAE-MTxBYHd-51l2hMOQPT_7EPy/view?usp=sharing",
+    "download_id": "1rbSTGKAE-MTxBYHd-51l2hMOQPT_7EPy",
+    "bytes": 4683258,
+    "sha256_observed": "E7567CDE013FB64813973CE6E1ECC25A80C05C3CA7ADBC5A54F3C3D90991B854",
+    "historical_md5_for_identification_only": "e4f636406ca4e2af789941e7f139ee2e",
+    "historical_md5_reference": {
+      "url": "https://raw.githubusercontent.com/danielgatis/rembg/1ab362eb3860d7785d46d19a5a2cd09e21e9d921/rembg/detect.py",
+      "bytes": 5031,
+      "sha256": "4B6C7B7A86946321AE6723B5995510A3BD48933BC27E25F95DD801E6F73B6599"
+    },
+    "readme_link_at_author_statement": {
+      "line": 112,
+      "url": "https://raw.githubusercontent.com/xuebinqin/U-2-Net/d9b090276dd7606276b44446ed9a1653d489db8d/README.md",
+      "bytes": 12470,
+      "sha256": "5B69E8644977E45C9C10900A7F53A92C9438DD05690496CA380D181CDB52867B"
+    },
+    "readme_link_at_architecture_revision": {
+      "line": 144,
+      "url": "https://raw.githubusercontent.com/xuebinqin/U-2-Net/1948f813aa3be6da6162f8a408518c926f4f223f/README.md",
+      "bytes": 14447,
+      "sha256": "B1413C3FC2DD5A3E33DA8427BABC96095FBD7DF10A446B0EC5B154E04DB1C093"
+    },
+    "architecture_reference": {
+      "compact_class_line": 423,
+      "url": "https://raw.githubusercontent.com/xuebinqin/U-2-Net/1948f813aa3be6da6162f8a408518c926f4f223f/model/u2net.py",
+      "bytes": 14719,
+      "sha256": "96DD7A19C7DE4F13520CCFC1075DED3350FF4946493BE3561B9918A46218F415"
+    },
+    "architecture_at_author_statement": {
+      "url": "https://raw.githubusercontent.com/xuebinqin/U-2-Net/d9b090276dd7606276b44446ed9a1653d489db8d/model/u2net.py",
+      "bytes": 14719,
+      "sha256": "96DD7A19C7DE4F13520CCFC1075DED3350FF4946493BE3561B9918A46218F415"
+    },
+    "architecture_match": true,
+    "code_handling": "Independent implementation based on the architecture. Source checkpoint read as fixed, hash-pinned tensor data using pickletools.genops. No unpickling, remote code execution, training or external data input."
+  },
+  "licensing": {
+    "upstream": "Apache-2.0",
+    "license_file": {
+      "url": "https://raw.githubusercontent.com/xuebinqin/U-2-Net/1948f813aa3be6da6162f8a408518c926f4f223f/LICENSE",
+      "bytes": 11357,
+      "sha256": "C71D239DF91726FC519C6EB72D318EC65820627232B2F796219E87DCF35D0AB4"
+    },
+    "upstream_license_at_owner_statement": {
+      "url": "https://raw.githubusercontent.com/xuebinqin/U-2-Net/d9b090276dd7606276b44446ed9a1653d489db8d/LICENSE",
+      "bytes": 11357,
+      "sha256": "C71D239DF91726FC519C6EB72D318EC65820627232B2F796219E87DCF35D0AB4"
+    },
+    "notice_filename_scan": {
+      "1948f813aa3be6da6162f8a408518c926f4f223f": {
+        "url": "https://api.github.com/repos/xuebinqin/U-2-Net/git/trees/1948f813aa3be6da6162f8a408518c926f4f223f?recursive=1",
+        "total": 202,
+        "truncated": false,
+        "matched": [
+          "LICENSE"
+        ]
+      },
+      "d9b090276dd7606276b44446ed9a1653d489db8d": {
+        "url": "https://api.github.com/repos/xuebinqin/U-2-Net/git/trees/d9b090276dd7606276b44446ed9a1653d489db8d?recursive=1",
+        "total": 188,
+        "truncated": false,
+        "matched": [
+          "LICENSE"
+        ]
+      }
+    },
+    "author_statement": {
+      "url": "https://github.com/xuebinqin/U-2-Net/issues/208#issuecomment-847883906",
+      "role": "OWNER",
+      "created": "2021-05-25T13:45:40Z"
+    },
+    "training_data_statement": {
+      "url": "https://github.com/xuebinqin/U-2-Net/issues/208#issuecomment-848093240",
+      "role": "OWNER",
+      "created": "2021-05-25T18:00:35Z"
+    },
+    "dataset": {
+      "DUTS": "https://saliencydetection.net/duts/",
+      "ImageNet_access": "https://www.image-net.org/download",
+      "ImageNet_rights": "https://www.image-net.org/about"
+    },
+    "scope": "Author statements apply to weights released by the project. They do not grant image or annotation rights. No training images or annotations were obtained, used or distributed in this conversion.",
+    "limit": "Dataset risk is separate. No express term extending database access restrictions to downstream model weights was identified in the public terms reviewed. This is not a rights warranty.",
+    "unresolved_specific_followup": "https://github.com/xuebinqin/U-2-Net/issues/409"
+  },
+  "build": {
+    "platform": "Windows x86_64",
+    "python": "3.14.7",
+    "exporter": "IR Studio U2NETP conversion 1.0",
+    "transformation": "Independent FP32 inference graph with 112 folded Conv/BatchNorm pairs, fixed input, 7 sigmoid outputs, source metadata and change note. No quantization or retraining.",
+    "code": [
+      {
+        "name": "export_u2netp.py",
+        "sha256": "73957A9DCC350BE337A045410B0F1F07F8ABFF9253296E3EC6FA94E5FE3A52B4"
+      },
+      {
+        "name": "requirements.txt",
+        "sha256": "A1B6A909F0A3540F9AA7947FEBEAC2A540DD3291F4CC51C40FDD573458101B75"
+      }
+    ],
+    "wheels": [
+      {
+        "name": "numpy",
+        "version": "2.5.5",
+        "url": "https://files.pythonhosted.org/packages/74/e2/494516771374b43060c1b778b371cba53d576abd3aee1275eecd73896e3b/numpy-2.5.5-cp314-cp314-win_amd64.whl",
+        "sha256": "20145B11776D2F7570CD61351B156A51D3A341822282095BAA819D87272BC710"
+      },
+      {
+        "name": "onnx",
+        "version": "1.24.0",
+        "url": "https://files.pythonhosted.org/packages/42/77/2f0039edf0a058ae0c7fc4fdb6e1702c816e513fdab689750584c66bbedd/onnx-1.24.0-cp312-abi3-win_amd64.whl",
+        "sha256": "98C0B35D11F6D458467E133C577E8787333035B21CA43F3D8D39324E57EA4802"
+      },
+      {
+        "name": "ml_dtypes",
+        "version": "0.7.0",
+        "url": "https://files.pythonhosted.org/packages/ac/39/9f9ba9765f64465d496370624e3027a6b20bf7cc43989c7007db9c58890b/ml_dtypes-0.7.0-cp314-cp314-win_amd64.whl",
+        "sha256": "306A494AEE4EC6E1FC88CD9D5CE8B84973EDB0F05B884FCF3883CF3D79700BA5"
+      },
+      {
+        "name": "protobuf",
+        "version": "7.36.2",
+        "url": "https://files.pythonhosted.org/packages/8a/55/b77bda4e5e5f5971fb51b07663694690e9afdb9402136c16a522bd621cad/protobuf-7.36.2-cp310-abi3-win_amd64.whl",
+        "sha256": "A300819D441E078A5608C0D3C709796BB548136058FDA017AE51D425B44FD353"
+      },
+      {
+        "name": "typing_extensions",
+        "version": "4.16.0",
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "sha256": "481CAA481374E813C1B176ADA14E97F1F67A4539CE9CFEB3F350D78D6370C2E8"
+      }
+    ],
+    "clean_environment_rebuild_byte_identical": true,
+    "legacy_model_required": false,
+    "production_checks": {
+      "mode": "verified",
+      "source_sha256": "E7567CDE013FB64813973CE6E1ECC25A80C05C3CA7ADBC5A54F3C3D90991B854",
+      "source_tensors": 686,
+      "source_floats": 1136877,
+      "onnx_ir": 6,
+      "onnx_opset": 11,
+      "onnx_nodes": 1055,
+      "onnx_outputs": 7,
+      "onnx_tensors": 238,
+      "onnx_floats": 1125485,
+      "onnx_bytes": 4575318,
+      "onnx_sha256": "8ADC5371EEE513F4E40898A5FBE7FC5E7094E1466BD970A3AE77967A842D5193",
+      "numpy": "2.5.5",
+      "onnx": "1.24.0"
+    },
+    "negative_checks": [
+      {
+        "expected": "wrong source SHA-256",
+        "rejected": true
+      },
+      {
+        "expected": "output differs from the reconstruction",
+        "rejected": true
+      },
+      {
+        "expected": "refuse overwrite",
+        "rejected": true
+      }
+    ],
+    "input": {
+      "name": "input.1",
+      "shape": [
+        1,
+        3,
+        320,
+        320
+      ],
+      "type": "float32"
+    },
+    "output": {
+      "names": [
+        "1959",
+        "1960",
+        "1961",
+        "1962",
+        "1963",
+        "1964",
+        "1965"
+      ],
+      "each_shape_observed": [
+        1,
+        1,
+        320,
+        320
+      ],
+      "type": "float32"
+    },
+    "ops": {
+      "Conv": 119,
+      "Relu": 112,
+      "MaxPool": 33,
+      "Concat": 127,
+      "Shape": 114,
+      "Constant": 266,
+      "Gather": 76,
+      "Unsqueeze": 76,
+      "Slice": 38,
+      "Cast": 38,
+      "Resize": 38,
+      "Add": 11,
+      "Sigmoid": 7
+    }
+  },
+  "comparison_only": {
+    "legacy_model": {
+      "publisher": "rembg Models release, comparison only",
+      "created_at": "2022-11-24T19:22:30Z",
+      "size": 4574861,
+      "name": "u2netp.onnx",
+      "digest": null,
+      "browser_download_url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx",
+      "id": 85857953,
+      "observed_local_sha256": "309C8469258DDA742793DCE0EBEA8E6DD393174F89934733ECC8B14C76F4DDD8",
+      "historical_loader": {
+        "url": "https://raw.githubusercontent.com/danielgatis/rembg/3b18bad8587016011fc1ea27d229213ab173a31b/rembg/detect.py",
+        "bytes": 3830,
+        "sha256": "0E9DBC0292838298901F743662EBF1FC1696CFAFDDE580535648B465AA79457E"
+      }
+    },
+    "legacy_code_license_scope": "https://github.com/danielgatis/rembg/issues/837#issuecomment-5172958667",
+    "method": "Strip only producer_name, producer_version, doc_string, metadata_props and graph.name from each ModelProto before byte comparison.",
+    "identical_after_metadata_removal": true,
+    "normalized_sha256": "9E2398184A37CFD660308191F3375907004104821814E2FE7086BEFE1AEC8E35",
+    "has_external_tensor_payloads": false,
+    "runtime": "onnxruntime 1.32.0 CPU, Python interface. This is a separate inference check, not a build dependency.",
+    "control": "The control graph retained 112 BatchNormalization nodes and ran with graph optimization disabled. It used the original checkpoint and was not a PyTorch execution.",
+    "scope": "Synthetic input arrays only. IR-style input encoding and 320x320 normalization. Excludes file decoding, UI and final resampling. Functional comparison, not quality or speed evidence.",
+    "numerical_note": "The unfused control reached 1.0000001192092896 on one auxiliary output. Range-check allowance was one float32 epsilon. Compared output tensors were not clipped.",
+    "stats": {
+      "cases": 10,
+      "compared_outputs": 70,
+      "candidate_byte_identical_all": true,
+      "nonempty": 6,
+      "unfolded_same_empty_decisions": true,
+      "unfolded_max_abs": 0.00010335445404052734,
+      "unfolded_mean_abs": 9.069337808926187e-07,
+      "unfolded_first_max_abs": 7.128715515136719e-05,
+      "unfolded_first_mean_abs": 7.242163119371981e-07,
+      "unfolded_normalized_threshold_0.5_changes": 1
+    },
+    "cases": [
+      {
+        "id": "uniform_gray",
+        "input_sha256": "AA9582BD682EE31452BEA7C213555002F0DF1A01F29672F887E1818CF915FE70",
+        "new_and_legacy_7_outputs_sha256": "2DEAC9A87BE0EB848C079440691877673A58746BA70C740F82692CAEC5DB96E9",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": false,
+        "control_first_output_max_abs": 3.8743019104003906e-07,
+        "control_max_abs_across_all_outputs": 1.5497207641601562e-06,
+        "control_threshold_crossings_at_0_5": null
+      },
+      {
+        "id": "black",
+        "input_sha256": "EFE79154114490A27E2A79CFED5F5552722388C57FFDE8895BCE9B05E7AA3825",
+        "new_and_legacy_7_outputs_sha256": "F907C5189BD9628764652BD858983089C9D84006170744C1E993A483D7F859D5",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": false,
+        "control_first_output_max_abs": 7.033348083496094e-06,
+        "control_max_abs_across_all_outputs": 2.1904706954956055e-05,
+        "control_threshold_crossings_at_0_5": null
+      },
+      {
+        "id": "circle",
+        "input_sha256": "6CEEED0E71A0D3599B3F0982C0A661738113673129ABF75D3AC0EC6BB159DB80",
+        "new_and_legacy_7_outputs_sha256": "4DA591B39B9F03965A0906BB48B799604ABEC8FE0315CF7C2CE5AA05BFF16C66",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": true,
+        "control_first_output_max_abs": 3.045797348022461e-05,
+        "control_max_abs_across_all_outputs": 0.00010335445404052734,
+        "control_threshold_crossings_at_0_5": 0
+      },
+      {
+        "id": "diagonal",
+        "input_sha256": "273C5FF9D4630F6CFF67B88723132270F5521F424879F67478A46412DDBF157F",
+        "new_and_legacy_7_outputs_sha256": "7CB9112A6C5CE6D0CAB2A61F6D62843FE25A7602377F60FDA2619BC60B088CA6",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": false,
+        "control_first_output_max_abs": 2.9802322387695312e-06,
+        "control_max_abs_across_all_outputs": 5.334615707397461e-06,
+        "control_threshold_crossings_at_0_5": null
+      },
+      {
+        "id": "gradient",
+        "input_sha256": "534D5138E2AC516A30E860F11863D1B5200CC645C128629FDBE121A51125F612",
+        "new_and_legacy_7_outputs_sha256": "8D0AEFCFFADFC3110805A72124B77DCF77AA96F39A18B35137888AD8DD2EF134",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": false,
+        "control_first_output_max_abs": 1.4156103134155273e-05,
+        "control_max_abs_across_all_outputs": 2.664327621459961e-05,
+        "control_threshold_crossings_at_0_5": null
+      },
+      {
+        "id": "twin",
+        "input_sha256": "EDF39199B770E260DCAC31B5EF77F9430F0A6F74B9DA51BE0B144031D5B10C0C",
+        "new_and_legacy_7_outputs_sha256": "CA620BCA373F51A15AAACA418953A0C017D5095B6F4FE58517B7A4B596CEFD51",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": true,
+        "control_first_output_max_abs": 4.0411949157714844e-05,
+        "control_max_abs_across_all_outputs": 8.96453857421875e-05,
+        "control_threshold_crossings_at_0_5": 0
+      },
+      {
+        "id": "fine_edges",
+        "input_sha256": "F5B1933802F444202D9A98D123811201053F309B018D67AB0DFFFF09F296D943",
+        "new_and_legacy_7_outputs_sha256": "11984C9CB80C4A99C5C4248F33EF9B0C16FEBF0DCBCC6EC8C7DE8A468B5B1626",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": true,
+        "control_first_output_max_abs": 7.128715515136719e-05,
+        "control_max_abs_across_all_outputs": 8.875131607055664e-05,
+        "control_threshold_crossings_at_0_5": 0
+      },
+      {
+        "id": "seeded_noise",
+        "input_sha256": "32216E1FFB80F21A04BDA1C32C3DAB74B9784A6AF618DA5126CF2442A64FBAE3",
+        "new_and_legacy_7_outputs_sha256": "616C0C5934D9E61BAFE0F1B1DE2FF852D8829BF2DAF34F18217EECB680291035",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": true,
+        "control_first_output_max_abs": 5.435943603515625e-05,
+        "control_max_abs_across_all_outputs": 9.754300117492676e-05,
+        "control_threshold_crossings_at_0_5": 1
+      },
+      {
+        "id": "partial",
+        "input_sha256": "538D116A85A5FAA65FB4D3FAB466F37B709580AE6F472CC956FAD66E4B76DF6D",
+        "new_and_legacy_7_outputs_sha256": "8307E6323D9B1307FC5C8B214CA72462BDE80C1CD4B73476806C5BFA63BFAF40",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": true,
+        "control_first_output_max_abs": 1.9669532775878906e-05,
+        "control_max_abs_across_all_outputs": 6.532669067382812e-05,
+        "control_threshold_crossings_at_0_5": 0
+      },
+      {
+        "id": "low_contrast",
+        "input_sha256": "B9496FC8FA0B68429D946ED8FEF76E5B95DDF34222767468C13F4ED5F80C1558",
+        "new_and_legacy_7_outputs_sha256": "A562E1FD67A563121F754686C52752C97263DAB2444A1AFBF8DD0D55C6CEEEAD",
+        "new_and_legacy_equal": true,
+        "nonempty_after_normalization": true,
+        "control_first_output_max_abs": 4.6133995056152344e-05,
+        "control_max_abs_across_all_outputs": 8.064508438110352e-05,
+        "control_threshold_crossings_at_0_5": 0
+      }
+    ]
+  }
+}

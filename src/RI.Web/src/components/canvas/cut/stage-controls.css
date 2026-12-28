@@ -1,0 +1,33 @@
+.cut-view[data-cut-tool]{touch-action:none;outline:none;overscroll-behavior:none}
+.cut-view[data-cut-tool="hand"]{cursor:grab}
+.cut-view[data-cut-gesture="pan"]{cursor:grabbing}
+.cut-view[data-cut-tool="zoom"]{cursor:zoom-in}
+.cut-view[data-cut-tool="text"]{cursor:text}
+.cut-view:is([data-cut-tool="anchor"],[data-cut-tool="rect"],[data-cut-tool="roundRect"],[data-cut-tool="ellipse"]){cursor:crosshair}
+.cut-view[data-cut-tool="rotate"]{cursor:grab}
+.cut-view[data-cut-gesture="rotate"]{cursor:grabbing}
+.cut-view[data-cut-gesture="move"]{cursor:move}
+.cut-outline{
+  position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;
+  color:var(--cut-accent,#8fc8ff);pointer-events:none;
+  fill:none;stroke:currentColor;stroke-width:1.15;stroke-linejoin:round
+}
+.cut-outline.is-mask{color:#ffbe65}
+.cut-outline.is-drawing>g{stroke-dasharray:5 3;fill:#87bffc16}
+.cut-outline .cut-grip,.cut-outline .cut-pivot{stroke:#18202a;stroke-width:1;fill:currentColor;pointer-events:all}
+.cut-outline .cut-grip:hover{fill:#fff;stroke:#102030;stroke-width:1.3}
+.cut-outline .cut-pivot{fill:#15191ec0;stroke:currentColor;stroke-width:1.5}
+.cut-outline .cut-pivot:hover{fill:currentColor;stroke:#111}
+.cut-view:is([data-cut-tool="anchor"],[data-cut-tool="rotate"]) .cut-grip{pointer-events:none}
+.cut-transport .cut-fit-reset{font-variant-numeric:tabular-nums;letter-spacing:0}
+.cut-monitor .cut-tool-caption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cut-accent);max-width:45%}
+@container monitor (max-width:450px){.cut-monitor .cut-tool-caption{display:none}}
+
+.cut-view:not([data-cut-tool="anchor"]) .cut-pivot{pointer-events:none}
+.cut-view[data-cut-tool="pen"]{cursor:crosshair}
+.cut-media-state{position:absolute;z-index:12;inset:auto 12px 12px;max-height:80%;overflow:auto;display:grid;justify-content:center;cursor:default}
+.cut-media-state>div{display:flex;align-items:center;gap:12px;padding:7px 10px;background:#191c21ed;border:1px solid #777c82;color:#e1e5ea;border-radius:5px;font-size:12px}
+.cut-media-state [role=alert]{color:#ffc6a4}
+.cut-media-state span{max-width:360px;overflow-wrap:anywhere}
+.ir-cut .cut-monitor .cut-media-state button{background:#404651;color:#d3eaff;flex:none}
+

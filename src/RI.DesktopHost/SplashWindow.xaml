@@ -1,0 +1,108 @@
+<Window x:Class="RI.DesktopHost.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="IR Studio"
+        Width="564" Height="364"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterScreen"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True">
+  <Grid Margin="22" x:Name="RootCardHost" Opacity="1">
+    <Grid.Effect>
+      <DropShadowEffect Color="#283154" BlurRadius="28" ShadowDepth="8" Opacity="0.22" Direction="270" />
+    </Grid.Effect>
+    <!-- Rounded 520x320 card clipped cleanly to 22px radius -->
+    <Border x:Name="CardFrame" Width="520" Height="320" CornerRadius="22" ClipToBounds="True"
+            BorderThickness="0">
+      <Grid x:Name="CardContent">
+        <Grid.Clip>
+          <RectangleGeometry Rect="0,0,520,320" RadiusX="22" RadiusY="22" />
+        </Grid.Clip>
+
+        <!-- Layer 1: Live AE-style Four-Color Gradient bitmap (hardware bilinear scaled) -->
+        <Image x:Name="GradientLayer" Stretch="Fill"
+               RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False" />
+
+        <!-- Fixed ink and moving details share the brand geometry's logical coordinates. -->
+        <Image x:Name="ArtworkLayer" Width="520" Height="320" Stretch="Fill" IsHitTestVisible="False" />
+        <Canvas x:Name="DetailLayer" Width="520" Height="320" IsHitTestVisible="False" />
+        <!-- Layer 2: Subtle static organic grain overlay to eliminate any gradient banding -->
+        <Image x:Name="GrainLayer" Stretch="None" Opacity="0.028" IsHitTestVisible="False" />
+
+        <!-- Layer 3: Centerpiece 06 Logo Morphing Assembly (width 78px ~ 15% of 520px) -->
+        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-32,0,0"
+              Width="78" Height="70.2" RenderTransformOrigin="0.5,0.5">
+          <Grid.RenderTransform>
+            <ScaleTransform x:Name="LogoBreathScale" ScaleX="0.985" ScaleY="0.985" />
+          </Grid.RenderTransform>
+
+          <!-- Part A: Left 'I' pillar + left cat ear, emerging upward-right along its diagonal -->
+          <Canvas Width="78" Height="70.2" x:Name="LeftWingHost" Opacity="0">
+            <Canvas.RenderTransform>
+              <TranslateTransform x:Name="LeftWingTranslate" X="-4" Y="6" />
+            </Canvas.RenderTransform>
+            <Canvas.Clip>
+              <RectangleGeometry x:Name="LeftWingClip" Rect="0,70.2,40.5,0" />
+            </Canvas.Clip>
+            <Viewbox Width="78" Height="70.2" Stretch="Uniform">
+              <Canvas Width="120" Height="108">
+                <Path x:Name="LogoPathLeft" Fill="#161D36" />
+              </Canvas>
+            </Viewbox>
+          </Canvas>
+
+          <!-- Part B: Top cat bridge + Right 'R' bowl & leg, sweeping in to form the cat silhouette -->
+          <Canvas Width="78" Height="70.2" x:Name="RightWingHost" Opacity="0">
+            <Canvas.RenderTransform>
+              <TranslateTransform x:Name="RightWingTranslate" X="5" Y="-3" />
+            </Canvas.RenderTransform>
+            <Canvas.Clip>
+              <RectangleGeometry x:Name="RightWingClip" Rect="40.2,0,0,70.2" />
+            </Canvas.Clip>
+            <Viewbox Width="78" Height="70.2" Stretch="Uniform">
+              <Canvas Width="120" Height="108">
+                <Path x:Name="LogoPathRight" Fill="#161D36" />
+              </Canvas>
+            </Viewbox>
+          </Canvas>
+
+          <!-- Part C: Seamless unified vector once both wings meet (eliminates any subpixel seam) -->
+          <Viewbox x:Name="UnifiedLogoHost" Width="78" Height="70.2" Stretch="Uniform" Opacity="0">
+            <Canvas Width="120" Height="108">
+              <Path x:Name="LogoPathUnified" Fill="#161D36" />
+            </Canvas>
+          </Viewbox>
+        </Grid>
+
+        <!-- Layer 4: Ultra-slim 2.5px progress indicator below the 06 Logo -->
+        <Grid Width="168" Height="2.5" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Margin="0,56,0,0" x:Name="ProgressHost" Opacity="0" ClipToBounds="True">
+          <Border x:Name="ProgressTrack" Background="#78FFFFFF" CornerRadius="1.25" />
+          <Border x:Name="ProgressFill" Background="#1D2644" CornerRadius="1.25" HorizontalAlignment="Stretch"
+                  RenderTransformOrigin="0,0.5">
+            <Border.RenderTransform>
+              <ScaleTransform x:Name="ProgressScale" ScaleX="0.08" />
+            </Border.RenderTransform>
+          </Border>
+          <Border x:Name="ProgressGlow" Width="46" HorizontalAlignment="Left" CornerRadius="1.25" Opacity="0.52">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                <GradientStop Color="#00FFFFFF" Offset="0" />
+                <GradientStop Color="#D8FFFFFF" Offset="0.5" />
+                <GradientStop Color="#00FFFFFF" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+            <Border.RenderTransform>
+              <TranslateTransform x:Name="ProgressSweep" X="-52" />
+            </Border.RenderTransform>
+          </Border>
+        </Grid>
+
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

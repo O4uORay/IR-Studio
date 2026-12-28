@@ -1,0 +1,37 @@
+.ir-prism-editor [hidden][data-editor-export],.ir-prism-editor [hidden][data-prism-cutout]{display:none!important}
+.ir-prism-editor[data-art-return=true]{position:fixed;inset:1.8vh 1vw;margin:auto;width:97vw;max-width:97vw;height:95vh;max-height:95vh;z-index:150}
+.creative-layer-bar,.creative-art-actions,.ir-repair header,.ir-repair footer{display:flex;align-items:center;flex:none;gap:4px}
+.creative-layer-bar{padding:6px 8px;border-bottom:1px solid var(--border-subtle,#8883);font-size:11px}
+.creative-layer-bar>span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.creative-layer-bar>button,.creative-art-actions button,.creative-layer-menu button,.ir-repair button{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:inherit;border:0;font:inherit;padding:4px 7px;gap:4px;min-height:26px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.creative-layer-bar>button,.creative-art-actions button{background:color-mix(in srgb,currentColor 6%,transparent)}
+.creative-layer-bar>button:hover,.creative-layer-menu button:hover,.creative-art-actions button:hover,.ir-repair button:hover{background:color-mix(in srgb,currentColor 13%,transparent)}
+.creative-layer-bar button:disabled,.creative-art-actions button:disabled,.ir-repair button:disabled{opacity:.45;cursor:default}
+.creative-layer-menu{position:fixed;z-index:800;display:grid;gap:1px;padding:5px;width:196px;border-radius:7px;border:1px solid #9098a53d;background:#292a2e;color:#f0f3f6;box-shadow:0 9px 38px #06060855;font-size:12px}
+[data-prism-theme=light] .creative-layer-menu{background:#f5f7f9;color:#24272d}
+.creative-layer-menu button{justify-content:space-between;text-align:left;padding:6px 9px}
+.creative-layer-menu small{opacity:.65}
+.creative-layer-menu button:last-child{color:#ef756e}
+.creative-art-actions{padding:6px 10px;border-top:1px solid var(--border-subtle,#8882);justify-content:flex-end;font-size:12px;color:var(--text-primary)}
+.creative-art-actions>button:first-child{flex:1}
+.creative-frame{position:absolute;z-index:5;outline:1px solid #8dc4fb;cursor:move;touch-action:none;background:transparent;pointer-events:auto}
+.creative-frame b,.creative-frame i{position:absolute;background:#b6daff;border:1px solid #204266;width:9px;height:9px}
+.creative-frame b:nth-child(1){left:-5px;top:-5px;cursor:nwse-resize}
+.creative-frame b:nth-child(2){right:-5px;top:-5px;cursor:nesw-resize}
+.creative-frame b:nth-child(3){right:-5px;bottom:-5px;cursor:nwse-resize}
+.creative-frame b:nth-child(4){left:-5px;bottom:-5px;cursor:nesw-resize}
+.creative-frame i{top:-16px;left:calc(50% - 5px);cursor:grab;border-radius:50%;width:11px;height:11px}
+.ir-repair[open]{display:grid;grid-template-rows:48px minmax(0,1fr) 32px;width:94vw;max-width:94vw;height:90vh;max-height:90vh;margin:auto;padding:0;overflow:hidden;border:1px solid #878d9555;border-radius:10px;font:13px/1.35 var(--font-ui);color:#e4e9f2;background:#202124}
+.ir-repair::backdrop{background:#090a0bc4}
+.ir-repair header,.ir-repair footer{padding-inline:14px}
+.ir-repair header strong{font-size:14px;margin-right:10px}
+.ir-repair header i{flex:1}.ir-repair button svg{width:15px;height:15px}
+.ir-repair button[aria-pressed=true]{background:#41658a7a;color:#abd5ff}
+.ir-repair button[data-paint-apply]{background:#96c7ff;color:#151e2e;font-weight:600;padding:7px 12px}
+.ir-repair input[type=color]{width:24px;height:25px;border:0;background:none;padding:0}
+.ir-repair label{display:flex;align-items:center;gap:7px;margin:0 6px;font-variant-numeric:tabular-nums}
+.ir-repair input[type=range]{width:clamp(72px,10vw,140px);accent-color:#9ed1ff}
+.ir-repair section{display:grid;place-items:center;min-width:0;min-height:0;background:#111215;padding:12px}
+.ir-repair canvas{touch-action:none;cursor:crosshair;max-width:calc(94vw - 32px);max-height:calc(90vh - 108px);background-color:#3c3e44;background-image:conic-gradient(#34363a 25%, transparent 0 50%,#34363a 0 75%,transparent 0);background-size:18px 18px}
+.ir-repair footer{color:#b4bac6;font-size:12px}
+@media(max-width:1120px){.creative-layer-bar>button{padding-inline:4px}.ir-repair header strong{display:none}}

@@ -1,0 +1,13 @@
+.ir-local-diag,.ir-diagnostics-notice{font:inherit;line-height:1.5;color:var(--text-primary);min-width:0;overflow-wrap:anywhere;-webkit-app-region:no-drag}
+.ir-local-diag{padding:14px 0;border-top:1px solid var(--border-subtle)}
+:is(.ir-local-diag,.ir-diagnostics-notice) p{margin:6px 0 10px;font-size:var(--text-sm,13px);color:var(--text-secondary)}
+.ir-diag-record{border-top:1px solid var(--border-subtle)}
+.ir-diag-summary,.ir-diag-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ir-diag-controls{margin:8px 0}
+.ir-diag-summary{justify-content:space-between;width:100%;font:inherit;color:inherit;cursor:pointer;text-align:left;border:0;background:none;padding:10px 0}
+.ir-diag-summary time{font-size:var(--text-xs,12px);color:var(--text-secondary)}
+.ir-diag-summary:hover,.ir-diag-summary[aria-expanded=true]{color:var(--accent)}
+.ir-diag-detail{padding-bottom:8px}
+.ir-diag-detail code,.ir-diag-detail pre{font:12px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.ir-diag-detail pre{padding:10px;max-height:200px;overflow:auto;background:var(--surface-input);border-radius:9px}
+.ir-diagnostics-notice{position:fixed;z-index:1300;inset:auto 20px 30px auto;width:min(355px,calc(100vw - 40px));max-height:calc(100dvh - 100px);overflow:auto;box-sizing:border-box;padding:16px;border:1px solid var(--border-subtle);border-radius:15px;background:var(--surface-elevated,var(--surface-panel));box-shadow:0 8px 28px #10152724}

@@ -1,0 +1,73 @@
+/* One compact control for the Cut inspector and Prism's layer drawer. */
+.font-picker,.fp-pop {
+  --fp-panel:#242629; --fp-ink:#e7e9ed; --fp-text:#e7e9ed; --fp-sub:#a5aab2;
+  --fp-line:#41454b; --fp-well:#17191c; --fp-over:#363a40; --fp-blue:#87c7ff;
+  --fp-chosen:#243d53; --fp-warn:#f4c269;
+  font-size:12px; font-variant-numeric:tabular-nums; min-width:0;
+}
+[data-prism-theme=light] .font-picker,.ir-cut[data-theme=light] .font-picker,.fp-pop[data-font-theme=light]{
+  --fp-panel:#fcfcfd; --fp-ink:#20242b; --fp-text:#20242b; --fp-sub:#575e6b;
+  --fp-line:#c9cdd4; --fp-well:#f0f2f5; --fp-over:#e6ecf3; --fp-blue:#075eaa; --fp-chosen:#dfedfc; --fp-warn:#905303;
+}
+.font-picker,.font-picker *,.fp-pop,.fp-pop *{box-sizing:border-box}
+.font-picker{display:grid;gap:4px;grid-column:1/-1;flex:1 0 auto;width:100%;position:relative;color:var(--fp-ink)}
+.font-picker .fp-field{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:6px;line-height:18px}
+.font-picker .fp-field>span{color:var(--fp-sub);font-weight:400}
+.font-picker button.fp-trigger,.fp-pop button{
+  margin:0;font:inherit;border:0;outline-offset:-2px;cursor:pointer;box-shadow:none;
+  display:flex;align-items:center;justify-content:center;gap:6px;color:var(--fp-text);background:transparent;
+  padding:0;border-radius:3px;min-width:0;white-space:nowrap;line-height:1.25;letter-spacing:normal;text-align:left;transition:none
+}
+.font-picker button.fp-trigger{height:27px;width:100%;padding:0 7px;background:var(--fp-well);border:1px solid var(--fp-line);text-align:left;justify-content:flex-start}
+.font-picker button.fp-trigger b,.fp-pop b,.fp-pop small,.fp-pop .fp-sample{font-weight:450;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.font-picker button.fp-trigger b{flex:1}
+.fp-trigger svg,.fp-pop svg{flex:none;display:block;color:var(--fp-sub)}
+.font-picker button.fp-trigger:enabled:hover,.font-picker button.fp-trigger[aria-expanded=true]{border-color:var(--fp-blue);color:var(--fp-ink)}
+.font-picker button:disabled,.fp-pop button:disabled {opacity:.5;cursor:default}
+.font-picker .fp-alert,.font-picker .fp-missing{color:var(--fp-warn)}
+.font-picker .fp-missing{font-size:11px;line-height:1.5;margin:0 0 2px}
+.fp-pop[data-font-popup]{
+ position:fixed;z-index:2147481000;display:flex;flex-direction:column;color:var(--fp-ink);
+ user-select:none;overflow:hidden;border:1px solid var(--fp-line);border-radius:7px;
+ background:var(--fp-panel);box-shadow:0 10px 30px #0005,0 1px 4px #0003;
+ padding:0;outline:0;min-height:0;line-height:1.4;isolation:isolate;
+}
+.fp-pop button:focus-visible,.font-picker button:focus-visible{outline:1px solid var(--fp-blue)}
+.fp-pop .fp-searchline,.fp-pop .fp-tabs,.fp-pop .fp-axis,.fp-pop .fp-weight-head{display:flex;align-items:center;gap:5px;flex:none}
+.fp-pop .fp-searchline{padding:9px 9px 5px}
+.fp-pop .fp-searchline label{display:flex;flex:1;min-width:0;align-items:center;gap:7px;padding:0 8px;height:30px;border-radius:4px;border:1px solid var(--fp-line);background:var(--fp-well)}
+.fp-pop .fp-searchline label:focus-within{border-color:var(--fp-blue)}
+.fp-pop .fp-searchline input{display:block;flex:1;min-width:0;height:25px;background:transparent;outline:0!important;border:0;padding:0;margin:0;box-shadow:none;user-select:text;font:inherit;color:var(--fp-ink)}
+.fp-pop .fp-searchline input::placeholder{color:var(--fp-sub)}
+.fp-pop .fp-searchline button{width:28px;height:28px}
+.fp-pop .fp-searchline button:hover,.fp-pop .fp-tabs button:hover,.fp-pop .fp-star:hover{background:var(--fp-over)}
+.fp-pop .fp-tabs{padding:1px 10px 7px;border-bottom:1px solid var(--fp-line);color:var(--fp-sub);gap:3px}
+.fp-pop .fp-tabs button{padding:0 10px;height:25px;color:inherit}
+.fp-pop .fp-tabs button[aria-pressed=true]{background:var(--fp-chosen);color:var(--fp-blue);font-weight:600}
+.fp-pop .fp-tabs i,.fp-pop .fp-weight-head i{flex:1}
+.fp-pop .fp-options{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--fp-line) transparent;overflow-anchor:none}
+.fp-pop .fp-options p{margin:30px 12px;color:var(--fp-sub);text-align:center}
+.fp-pop .fp-option{display:flex;align-items:center;position:absolute;left:4px;right:4px;height:46px;padding:1px 3px;border-radius:4px}
+.fp-pop .fp-option[data-current=true],.fp-pop .fp-weights button[aria-selected=true]{background:var(--fp-chosen)}
+.fp-pop .fp-option[data-active=true],.fp-pop .fp-weights button[data-active=true]{background:var(--fp-over);box-shadow:inset 2px 0 var(--fp-blue)}
+.fp-pop .fp-star{width:28px;height:30px;flex:none}
+.fp-pop .fp-star[aria-pressed=true] svg{color:var(--fp-warn)}
+.fp-pop .fp-family{flex:1;min-width:0;display:grid;height:100%;gap:8px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 16px;padding:0 5px}
+.fp-pop .fp-family svg,.fp-pop .fp-weights svg{color:var(--fp-blue)}
+.fp-pop .fp-label{display:block;min-width:0}
+.fp-pop .fp-label small{font-size:10px;color:var(--fp-sub);line-height:1.35;margin-top:2px}
+.fp-pop .fp-sample{line-height:34px;font-size:18px;letter-spacing:0;white-space:nowrap;overflow:hidden}
+.fp-pop footer{display:block;flex:none;border-top:1px solid var(--fp-line);padding:7px 13px;color:var(--fp-sub);font-size:11px;line-height:16px;text-align:left}
+.fp-pop .fp-weight-head{height:36px;padding:0 12px;border-bottom:1px solid var(--fp-line)}
+.fp-pop .fp-weight-head small{font-size:11px;color:var(--fp-sub)}
+.fp-pop .fp-axis{gap:10px;height:48px;padding:0 13px;border-bottom:1px solid var(--fp-line)}
+.fp-pop .fp-axis input{margin:0;flex:1;accent-color:var(--fp-blue);cursor:ew-resize}
+.fp-pop .fp-axis output{padding:3px 6px;border-radius:3px;background:var(--fp-well);color:var(--fp-blue);min-width:38px;text-align:center}
+.fp-pop .fp-weights{padding:3px}
+.fp-pop .fp-weights button{width:100%;height:34px;display:grid;grid-template-columns:33px minmax(60px,.8fr) minmax(0,1.15fr) 15px;padding:0 10px}
+.fp-pop .fp-weights button span:first-child{color:var(--fp-sub)}
+.fp-pop .fp-weights .fp-sample{font-size:16px}
+@container cut-inspector (max-width:275px){.font-picker .fp-field{grid-template-columns:47px minmax(0,1fr)}}
+@media(max-width:410px){.fp-pop .fp-tabs button{padding:0 5px}}
+@media(forced-colors:active){.fp-pop .fp-option[data-active=true]{outline:1px solid Highlight}}
+

@@ -1,0 +1,6 @@
+/* Only media and subtitle lanes are cutting surfaces. Track controls,
+   keyframe editing, the time ruler and the rest of the editor stay native. */
+.cut-timeline.razor :is([data-track],[data-sub-track]) > .ict-lane,
+.cut-timeline.razor .ict-row.locked .ict-blade {
+  cursor: not-allowed;
+}

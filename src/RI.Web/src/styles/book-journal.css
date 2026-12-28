@@ -1,0 +1,76 @@
+.bk-page{
+ --journal-0:#f1e7cd;--journal-1:#ff806a;--journal-2:#89b8ff;--journal-3:#a6cd77;--journal-4:#ffcc66;--journal-5:#ffabc9;
+}
+:root[data-theme=light] .bk-page{
+ --journal-0:#302b26;--journal-1:#ce4334;--journal-2:#28599e;--journal-3:#61853c;--journal-4:#efa51a;--journal-5:#ec8dab
+}
+.journal-layer{position:absolute;pointer-events:none;z-index:2;overflow:hidden;container-type:size;user-select:none}
+.bk-writing .bk-scroll{position:relative}
+.journal-item{position:absolute;pointer-events:none}
+.journal-sticker{position:absolute;top:0;left:0;width:100%;filter:drop-shadow(0 3px 4px #180b0426);box-sizing:border-box;touch-action:none}
+.arranging .journal-sticker,.arranging .sticker-tools{pointer-events:auto;cursor:grab}
+.journal-sticker img{display:block;width:100%;height:auto;max-height:78cqh;object-fit:contain;pointer-events:none;border-radius:3px}
+.journal-sticker>span:not(.card-orbit){display:block;text-align:center;font:13px/1.6 SimSun,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.journal-sticker[data-frame=polaroid]{background:#fffaf0;padding:5% 5% 12%;color:#403329;border-radius:2px}
+.journal-sticker[data-frame=tape]::before{content:'';position:absolute;left:26%;width:48%;top:-7px;height:19px;background:repeating-linear-gradient(70deg,#dbba7fa6 0 3px,#ead2a9d4 3px 8px);transform:rotate(-6deg)}
+.journal-sticker.selected{outline:1px solid #b18c51;outline-offset:2px}
+.journal-sticker.raised{filter:drop-shadow(0 10px 12px #10090042);cursor:grabbing}
+.bk-page .journal-sticker .sticker-grip{position:absolute;background:#fffaf0;color:#674722;border:1px solid #b18c51;border-radius:50%;width:14px;height:14px;padding:0;box-shadow:0 2px 4px #0002;touch-action:none}
+.sticker-grip.nw,.sticker-grip.ne{top:-9px}
+.sticker-grip.sw,.sticker-grip.se{bottom:-9px}
+.sticker-grip.nw,.sticker-grip.sw{left:-9px}
+.sticker-grip.ne,.sticker-grip.se{right:-9px}
+.sticker-grip.ne,.sticker-grip.sw{cursor:nesw-resize}
+.sticker-grip.nw,.sticker-grip.se{cursor:nwse-resize}
+.bk-page .journal-sticker .turn{top:-42px;width:24px;height:24px;left:calc(50% - 12px);cursor:grab}
+.sticker-grip.turn::before{content:'';position:absolute;top:100%;height:18px;width:1px;background:#b18c51}
+.bk-page .journal-sticker .turn.below{top:auto;bottom:-42px}
+.turn.below::before{top:auto;bottom:100%}
+.ink-badge{position:absolute;left:8px;top:8px;font:11px/18px sans-serif;color:white;background:#1c140bb3;padding:0 6px;border-radius:6px}
+.sticker-tools{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;position:absolute;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(15px);box-shadow:0 6px 20px #190e0828;border:1px solid var(--line);padding:6px;border-radius:13px;z-index:7;font-size:12px}
+.sticker-tools{width:min(276px,94cqw);cursor:default!important}
+.bk-page .sticker-tools button{font-size:12px;padding:5px;border-radius:7px}
+.bk-page .sticker-tools input{padding:3px 8px;width:96%;font-size:12px}
+.ink-surface{position:absolute;inset:0;width:100%;height:100%;z-index:10000;pointer-events:none}
+.drawing .ink-surface{touch-action:none;user-select:none;pointer-events:auto;cursor:crosshair}
+.bk-leaf:has(.drawing){touch-action:none;user-select:none;overscroll-behavior:none}
+.bk-leaf[data-art-busy]{user-select:none;touch-action:none}
+.bk-leaf:has(.drawing) .bk-corner{display:none}
+.bk-leaf:has(.drawing) .bk-scroll{pointer-events:none}
+.ink-surface [data-tool=marker]{mix-blend-mode:screen}
+:root[data-theme=light] .ink-surface [data-tool=marker]{mix-blend-mode:multiply}
+.bk-leaf .journal-layer *{transition:none!important}
+.bk-fold .journal-layer{pointer-events:none}
+.bk-page[data-transition] .journal-layer :is(.sticker-tools,.ink-badge,.sticker-grip,.card-orbit){display:none}
+.bk-page[data-transition] .journal-sticker{outline:none}
+.bk-page .bk-image-actions input[type=number]{width:46px}
+.bk-page .bk-image-actions{max-width:min(320px,85cqw)}
+.bk-page .bk-legacy-switch{font-size:12px}
+
+
+.bk-editing .bk-photo.card-source{cursor:grab;touch-action:none;user-select:none}
+.card-source img{pointer-events:none}
+.bk-page .journal-sticker .sticker-grip:is(.edge,.corner){
+  min-height:0;min-width:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;border-radius:0
+}
+.bk-page .journal-sticker .sticker-grip.corner{width:22px;height:22px}
+.journal-sticker .corner:is(.nw,.ne){top:-11px}
+.journal-sticker .corner:is(.sw,.se){bottom:-11px}
+.journal-sticker .corner:is(.nw,.sw){left:-11px}
+.journal-sticker .corner:is(.ne,.se){right:-11px}
+.bk-page .journal-sticker .edge:is(.n,.s){height:16px;left:11px;width:calc(100% - 22px)}
+.bk-page .journal-sticker .edge:is(.w,.e){width:16px;top:11px;height:calc(100% - 22px)}
+.edge.n{top:-8px}.edge.s{bottom:-8px}.edge.w{left:-8px}.edge.e{right:-8px}
+.sticker-grip:is(.edge,.corner)::after{content:"";width:8px;height:8px;background:#fffcf3;border:1px solid #957045;border-radius:3px;box-shadow:0 1px 3px #22150629}
+.sticker-grip.edge:is(.n,.s)::after{width:16px;height:5px}
+.sticker-grip.edge:is(.w,.e)::after{height:16px;width:5px}
+.sticker-grip:is(.edge,.corner):hover::after{background:#eac284}
+.card-orbit{position:absolute;width:21px;height:21px;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M5 17A8 8 0 1 1 19 16L19 10M19 16L13 15' stroke='white' stroke-width='4' fill='none'/%3E%3Cpath d='M5 17A8 8 0 1 1 19 16L19 10M19 16L13 15' stroke='black' stroke-width='2' fill='none'/%3E%3C/svg%3E") 12 12,grab}
+.card-orbit:is(.orbit-nw,.orbit-ne){top:-30px}.card-orbit:is(.orbit-sw,.orbit-se){bottom:-30px}
+.card-orbit:is(.orbit-nw,.orbit-sw){left:-30px}.card-orbit:is(.orbit-ne,.orbit-se){right:-30px}
+.journal-sticker>.card-orbit{overflow:visible}
+.bk-page .journal-sticker .turn{min-width:0;min-height:0}
+.bk-page .journal-sticker.raised{pointer-events:none}
+.bk-page .journal-sticker.raised *{pointer-events:none}
+.bk-page .sticker-tools{left:0;cursor:default}
+

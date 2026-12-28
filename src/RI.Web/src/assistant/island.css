@@ -1,0 +1,262 @@
+/* IR Assistant shares the user's color, type and glass tokens. */
+.cs-floating-bar .ir-ai-trigger {
+  position: relative; width: 29px; height: 28px; flex: none;
+  border-radius: 50%; color: var(--text-primary);
+}
+.cs-floating-bar .ir-ai-trigger:before {
+  content:""; position:absolute; inset:2px; border-radius:inherit;
+  background: var(--ir-accent-gradient); opacity:.16; pointer-events:none;
+}
+.cs-floating-bar .ir-ai-trigger:is(.active,:hover):before { opacity:.33 }
+.cs-floating-bar .ir-ai-trigger i {
+  position:absolute; right:1px; top:1px; width:7px; height:7px;
+  border-radius:50%; background:var(--ir-accent-start); box-shadow:0 0 0 2px var(--surface-panel);
+}
+:where(.ir-ai-panel, .ir-ai-settings) {
+  --ai-line:var(--border-subtle); --ai-bg:var(--surface-elevated); --ai-quiet:var(--text-secondary);
+  --ai-alert:color-mix(in srgb,var(--semantic-danger) 70%,var(--text-primary));
+  font-family:var(--font-ui); font-size:var(--text-base,13px); color:var(--text-primary); line-height:1.55;
+}
+.ir-ai-panel {
+  position:fixed; z-index:calc(var(--z-dropdown) - 1); display:flex; flex-direction:column;
+  padding:0; overflow:hidden; border-radius:22px; border:1px solid var(--popover-border);
+  background:linear-gradient(157deg,var(--ir-accent-soft),transparent 39%),color-mix(in srgb,var(--popover-surface) 70%,var(--surface-panel));
+  box-shadow:var(--popover-shadow),inset 0 1px #fff2; backdrop-filter:var(--popover-backdrop);
+  animation: ir-ai-enter .18s var(--ease-out,ease-out); isolation:isolate;container-type:size;
+}
+@keyframes ir-ai-enter {from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes ir-ai-turn {to{transform:rotate(360deg)}}
+.ir-ai-pulse {animation:ir-ai-turn 1s linear infinite}
+@media (prefers-reduced-motion: reduce) {
+  .ir-ai-panel,.ir-ai-pulse {animation:none}
+}
+:is(.ir-ai-panel,.ir-ai-settings) :is(h2,h3,p,ul) {margin:0}
+:is(.ir-ai-panel,.ir-ai-settings) button {
+  background:transparent; border:0; border-radius:9px; font:inherit; color:inherit; font-size:12px;
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:29px; padding:4px 8px; white-space:normal; line-height:1.4;
+}
+:is(.ir-ai-panel,.ir-ai-settings) button:hover:not(:disabled){background:var(--surface-hover)}
+:is(.ir-ai-panel,.ir-ai-settings) button:disabled{opacity:.5;cursor:default}
+:is(.ir-ai-panel,.ir-ai-settings) :is(input,button):focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+:is(.ir-ai-panel,.ir-ai-settings) svg {flex:none}
+:is(.ir-ai-panel,.ir-ai-settings) .ir-ai-primary,
+:is(.ir-ai-panel,.ir-ai-settings) .ir-ai-primary:hover:not(:disabled) {
+  border:0; background:var(--ir-accent-gradient); color:var(--ir-accent-ink); font-weight:600;
+}
+:is(.ir-ai-panel,.ir-ai-settings) .ir-ai-primary:hover:not(:disabled){filter:brightness(1.07)}
+:is(.ir-ai-panel,.ir-ai-settings) footer {
+  display:flex; align-items:center; justify-content:flex-end; gap:7px; flex-wrap:wrap;
+}
+.ir-ai-panel>header,.ir-ai-settings>header {
+  display:flex; align-items:center; gap:5px; min-width:0; flex:none;
+}
+.ir-ai-panel>header {
+  user-select:none; cursor:grab; padding:13px 13px 13px 16px; border-bottom:1px solid var(--ai-line); touch-action:none;
+}
+.ir-ai-panel>header:active{cursor:grabbing}
+.ir-ai-panel>header button {width:29px;color:var(--ai-quiet)}
+.ir-ai-mark {
+  display:grid; place-content:center; width:32px; height:32px; border-radius:12px;
+  background:var(--ir-accent-gradient); color:var(--ir-accent-ink); flex:none;
+}
+.ir-ai-heading {display:flex;flex:1;min-width:0;align-items:center;gap:8px;margin-left:5px}
+.ir-ai-heading strong {flex:none;font-size:14px}
+.ir-ai-heading span {
+  font-size:11px;color:var(--ai-quiet);background:var(--surface-hover);border:1px solid var(--ai-line);
+  border-radius:99px;padding:2px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.ir-ai-log {
+  min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  user-select:text;overflow-wrap:anywhere;
+}
+.ir-ai-sheet {display:grid; grid-template-columns:minmax(0,1fr); gap:15px;padding:18px 17px}
+.ir-ai-welcome {padding:4px 4px 0;display:grid;gap:9px}
+.ir-ai-welcome h3 {font-size:19px;line-height:1.45;letter-spacing:.015em}
+.ir-ai-welcome p,.ir-ai-settings p,.ir-ai-menu p {color:var(--ai-quiet);font-size:12px;line-height:1.6}
+.ir-ai-shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:5px 0}
+.ir-ai-shortcuts button {
+  background:color-mix(in srgb,var(--ai-bg) 62%,transparent);
+  justify-content:flex-start;min-height:39px;text-align:left;gap:9px;
+  padding:8px 11px;border:1px solid var(--ai-line);border-radius:12px;
+}
+.ir-ai-shortcuts button:hover:not(:disabled){border-color:var(--ir-accent-border);background:var(--ir-accent-soft)}
+.ir-ai-shortcuts svg {color:color-mix(in srgb,var(--accent) 70%,var(--text-primary))}
+.ir-ai-panel .ir-ai-link {justify-self:start;padding:1px;font-size:12px;color:var(--ai-quiet);text-decoration:underline;text-underline-offset:4px}
+.ir-ai-line {display:flex;gap:9px;align-items:flex-start;line-height:1.7;white-space:pre-wrap;font-size:13px;min-width:0}
+.ir-ai-line svg {color:var(--accent);margin-top:5px}
+.ir-ai-line>div{min-width:0}
+.ir-ai-line[data-ai-message=user] {
+  justify-self:end;max-width:87%;background:var(--ir-accent-soft);padding:7px 13px;border-radius:14px 14px 3px 14px;
+}
+.ir-ai-wait {display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ai-quiet)}
+.ir-ai-draft {padding:14px;border:1px solid var(--ir-accent-border);border-radius:15px;background:var(--ai-bg)}
+.ir-ai-draft header {display:flex;align-items:center;font-size:11px;gap:5px;margin-bottom:8px;color:var(--ai-quiet)}
+.ir-ai-draft header span {margin-left:auto}
+.ir-ai-draft p,.ir-ai-draft ul {font-size:12px;color:var(--ai-quiet);margin:5px 0}
+.ir-ai-draft ul {padding-left:16px}
+.ir-ai-draft footer {margin-top:10px}
+.ir-ai-panel .ir-ai-jump {align-self:center;padding:3px 10px;min-height:22px;font-size:11px;background:var(--ir-accent-soft);border-radius:20px}
+.ir-ai-notice {
+  padding:7px 9px;display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.5;
+  background:var(--ir-accent-soft);border-radius:10px;
+}
+.ir-ai-panel .ir-ai-notice {margin:5px 12px;max-height:62px;overflow:auto;flex:none}
+.ir-ai-notice span {flex:1;min-width:0;overflow-wrap:anywhere;user-select:text}
+.ir-ai-notice[role=alert],.ir-ai-settings p[role=alert] {color:var(--ai-alert)}
+.ir-ai-notice button {padding:3px;min-height:20px}
+.ir-ai-foot {position:relative;padding:9px 12px 8px;flex:none}
+.ir-ai-composer {
+  border:1px solid var(--border-strong);background:var(--surface-input);border-radius:16px;
+  padding:9px;display:grid;gap:5px;
+}
+.ir-ai-composer:focus-within {border-color:var(--ir-accent-border);box-shadow:0 0 0 2px var(--ir-accent-soft)}
+.ir-ai-panel .ir-ai-composer textarea {
+  display:block;background:none;color:inherit;box-shadow:none;border:none;outline:none;
+  padding:2px 4px;resize:none;font:inherit;line-height:1.45;width:100%;min-height:42px;scrollbar-width:thin;
+}
+.ir-ai-actions{display:flex;align-items:center;gap:3px;min-width:0}
+.ir-ai-actions button {gap:5px;font-size:11.5px}
+.ir-ai-actions .ir-ai-primary,.ir-ai-actions .ir-ai-tools {border-radius:50%;padding:0;width:30px;height:30px}
+.ir-ai-actions .ir-ai-primary {margin-left:auto}
+.ir-ai-actions .ir-ai-tools {border:1px solid var(--border-subtle)}
+.ir-ai-actions .ir-ai-scope {color:var(--ai-quiet)}
+.ir-ai-foot>small {display:block;color:var(--ai-quiet);font-size:10.5px;text-align:center;margin-top:5px}
+.ir-ai-menu {
+  position:absolute;z-index:2;bottom:calc(100% - 4px);left:13px;right:13px;border-radius:15px;
+  background:var(--surface-elevated);backdrop-filter:blur(22px);border:1px solid var(--border-strong);box-shadow:var(--popover-shadow);
+  padding:13px 15px;overflow:auto;max-height:clamp(98px,calc(100cqh - 183px),310px);scrollbar-width:thin;overscroll-behavior:contain;
+}
+.ir-ai-menu .ir-ai-shortcuts button {min-height:31px;padding:6px 10px}
+
+.ir-ai-settings {display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+.ir-ai-settings>header {justify-content:space-between;gap:12px}
+.ir-ai-settings>header h2 {font-size:17px;line-height:1.45}
+.ir-ai-settings>header button {flex:none;min-height:33px;padding:7px 12px}
+.ir-ai-settings>section {padding:15px;display:grid;gap:9px;border:1px solid var(--ai-line);border-radius:14px;background:color-mix(in srgb,var(--ai-bg) 48%,transparent)}
+.ir-ai-settings h3 {display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.5}
+.ir-ai-settings h3 svg {color:var(--accent)}
+.ir-ai-settings h3 span {font-size:11px;color:var(--ai-quiet);font-weight:400;margin-left:auto}
+.ir-ai-settings .ir-ai-notice {position:sticky;top:0;z-index:2;border:1px solid var(--border-subtle);background:var(--surface-elevated);backdrop-filter:blur(20px);box-shadow:var(--card-shadow-rest);max-height:100px;overflow:auto}
+.ir-ai-settings form {display:grid;gap:8px}
+.ir-ai-settings form label {display:grid;grid-template-columns:86px minmax(0,1fr);gap:7px;align-items:center;font-size:12px}
+.ir-ai-settings form input:not([type=checkbox]) {
+  display:block;box-sizing:border-box;width:100%;max-width:none;min-width:0;color:inherit;font:inherit;
+  border:1px solid var(--border-subtle);border-radius:8px;background:var(--surface-input);padding:7px 10px;
+}
+.ir-ai-settings input::placeholder,.ir-ai-composer textarea::placeholder {color:var(--ai-quiet);opacity:.8}
+.ir-ai-settings form .ir-ai-erase {display:flex;justify-content:flex-end;color:var(--ai-quiet)}
+.ir-ai-erase input {accent-color:var(--accent)}
+.ir-ai-settings footer button:not(.ir-ai-primary) {border:1px solid var(--border-subtle)}
+.ir-ai-option {display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ir-ai-option+.ir-ai-option {border-top:1px solid var(--ai-line);padding-top:10px}
+.ir-ai-option strong {font-size:13px}
+.ir-ai-settings .ir-ai-switch {position:relative;width:35px;height:20px;min-height:20px;background:var(--surface-hover);border:1px solid var(--border-strong);border-radius:22px;padding:0;flex:none}
+.ir-ai-switch span {position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:100%;background:var(--text-secondary);transition:transform .16s}
+.ir-ai-settings button.ir-ai-switch[aria-checked=true],
+.ir-ai-settings button.ir-ai-switch[aria-checked=true]:hover:not(:disabled) {background:var(--ir-accent-gradient);border-color:transparent}
+.ir-ai-settings button.ir-ai-switch:hover:not(:disabled) {box-shadow:0 0 0 3px var(--ir-accent-soft)}
+.ir-ai-switch[aria-checked=true] span {transform:translateX(15px);background:var(--ir-accent-ink)}
+.ir-ai-segment {display:grid;grid-template-columns:1fr 1fr;background:var(--surface-input);border:1px solid var(--ai-line);border-radius:11px;padding:2px;gap:3px}
+.ir-ai-segment button[aria-pressed=true] {background:var(--surface-elevated);font-weight:600;box-shadow:var(--card-shadow-rest)}
+.ir-ai-settings code {font:12px Consolas,monospace;word-break:break-all;padding:8px 10px;border-radius:8px;background:var(--surface-input);user-select:all}
+.ir-ai-rotate {display:grid;gap:7px;padding:10px 12px;border:1px solid var(--ir-accent-border);border-radius:10px}
+@container prefs (max-width:440px){
+  .ir-ai-settings form label {grid-template-columns:minmax(0,1fr);gap:4px}
+  .ir-ai-settings>header{flex-wrap:wrap}
+}
+
+
+.ir-ai-port {display:flex;align-items:center;gap:10px;font-size:12px}
+.ir-ai-port input[type=number] {min-width:0;width:95px;color:inherit;background:var(--surface-input);font:inherit;border:1px solid var(--border-subtle);padding:6px 9px;border-radius:8px}
+.ir-ai-port button {border:1px solid var(--border-subtle)}
+
+.ir-ai-panel .ir-ai-menu {background:color-mix(in srgb,var(--surface-elevated) 28%,#171a28)}
+:root[data-theme=light] .ir-ai-panel .ir-ai-menu {background:color-mix(in srgb,var(--surface-elevated) 28%,#fcfcff)}
+.ir-ai-panel .ir-ai-menu>p {margin-bottom:7px}
+@container (max-height:380px) {
+  .ir-ai-panel>header{padding-block:7px}
+  .ir-ai-panel .ir-ai-sheet{padding-block:9px}
+  .ir-ai-panel .ir-ai-foot{padding-block:6px}
+  .ir-ai-panel .ir-ai-foot>small{margin-top:3px}
+  .ir-ai-panel .ir-ai-menu{max-height:calc(100cqh - 157px)}
+  .ir-ai-panel .ir-ai-composer textarea{max-height:56px}
+}
+
+.cs-floating-bar .ir-ai-trigger i.ir-mcp-on {background:#37bd91}
+.ir-mcp-activity {display:flex;align-items:center;gap:7px;font-size:11px;padding:2px 13px;color:var(--ai-quiet);border-bottom:1px solid var(--ai-line)}
+.ir-mcp-activity:before {content:'';width:6px;height:6px;border-radius:50%;background:#37bd91}
+.ir-mcp-activity button {margin-left:auto;min-height:20px}
+.ir-ai-draft details {font-size:12px;color:var(--ai-quiet)}
+.ir-ai-draft summary {cursor:pointer}
+.ir-ai-draft details ul {max-height:128px;overflow:auto;overscroll-behavior:contain}
+
+/* Account choices stay above the optional API fields. */
+.ir-ai-settings .ir-account {gap:9px}
+.ir-account > header,.ir-account-item,.ir-account-identity,.ir-account-name,
+.ir-account-actions,.ir-account-confirm,.ir-account-wait,.ir-account-model,
+.ir-account-local,.ir-account-local span,.ir-ai-settings .ir-custom-api summary {
+  display:flex;align-items:center;gap:8px;min-width:0
+}
+.ir-account > header,.ir-account-local {justify-content:space-between}
+.ir-ai-settings>header>div{min-width:0;overflow-wrap:anywhere}
+.ir-ai-settings .ir-account > header button,.ir-account-local span{color:var(--ai-quiet);font-size:12px}
+.ir-account-list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.ir-account-item{padding:10px 12px;flex-wrap:wrap;border:1px solid var(--ai-line);border-radius:12px;background:var(--surface-input)}
+.ir-account-item.current{border-color:var(--ir-accent-border);background:var(--ir-accent-soft)}
+.ir-account-identity {gap:11px;flex:1;min-width:min(170px,100%)}
+.ir-account-icon {width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--identity) 15%,transparent);color:color-mix(in srgb,var(--identity) 73%,var(--text-primary))}
+.ir-account-item[data-ai-client=codex]{--identity:#4795db}
+.ir-account-item[data-ai-client=antigravity]{--identity:#8779f6}
+.ir-account-item[data-ai-client=claude]{--identity:#df8251}
+.ir-account-name {font-size:13px;flex-wrap:wrap;row-gap:1px}
+.ir-account-name span{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:color-mix(in srgb,#21a280 64%,var(--text-primary))}
+.ir-account .ir-account-identity>div:last-child{min-width:0;overflow-wrap:anywhere}
+.ir-account .ir-account-identity p{font-size:11.5px;margin-top:1px}
+.ir-account-actions{margin-left:auto;flex:0 1 auto;max-width:100%;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.ir-account > header,.ir-account-local{flex-wrap:wrap}
+.ir-account [data-ai-detected]{overflow-wrap:anywhere}
+.ir-account [data-ai-detected]::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:2px;background:var(--ai-quiet)}
+.ir-account [data-ai-detected][data-available=true]::before{background:color-mix(in srgb,#21a280 75%,var(--text-primary))}
+.ir-account-actions button:is([data-ai-auto],[data-ai-locate]){color:var(--ai-quiet);background:transparent;border-color:transparent;padding-inline:6px}
+.ir-account-actions button {white-space:nowrap}
+.ir-account-actions button,.ir-account-local button,.ir-account-wait button,.ir-account-confirm button {
+  border:1px solid var(--ai-line);background:var(--surface-panel);padding:5px 10px
+}
+.ir-account-actions button.ir-account-login{border-color:var(--ir-accent-border);background:var(--ir-accent-soft)}
+.ir-account-actions button.ir-account-login:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--ir-accent-border)}
+.ir-account-actions button[data-ai-logout]{background:none;border:0;color:var(--ai-quiet);padding:5px 7px}
+.ir-account-confirm,.ir-account-wait,.ir-account-status{flex-wrap:wrap;flex-basis:100%;border-radius:9px;padding:8px 10px;background:var(--ir-accent-soft);overflow-wrap:anywhere;font-size:12px}
+.ir-account-wait span,.ir-account-confirm p{flex:1;min-width:130px}
+.ir-account-model label{font-size:12px;flex:none}
+.ir-account-model>div{position:relative;min-width:0;flex:1}
+.ir-ai-settings .ir-account-model select{appearance:none;width:100%;max-width:none;min-width:0;background:var(--surface-input);color:inherit;font:inherit;font-size:13px;padding:7px 29px 7px 11px;border:1px solid var(--border-strong);border-radius:10px;cursor:pointer}
+.ir-account-model svg{pointer-events:none;position:absolute;right:9px;top:50%;transform:translateY(-50%)}
+.ir-ai-settings .ir-custom-api{padding:0}
+.ir-ai-settings .ir-custom-api summary{padding:12px 15px;cursor:pointer;font-size:13px;font-weight:600;list-style:none}
+.ir-ai-settings .ir-custom-api summary:after{content:'';width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-1px) rotate(45deg);margin-left:6px;color:var(--ai-quiet)}
+.ir-ai-settings .ir-custom-api details[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.ir-ai-settings .ir-custom-api summary svg{color:var(--accent)}
+.ir-ai-settings .ir-custom-api summary small{font-weight:400;margin-left:auto;color:var(--ai-quiet)}
+.ir-ai-settings .ir-custom-api :is(form,details>footer){padding:0 15px 15px}
+.ir-ai-settings .ir-custom-api details{min-width:0}
+.ir-ai-panel .ir-ai-heading button {display:flex;min-width:0;width:auto;padding:0 5px 0 0;background:var(--surface-hover);border:1px solid var(--ai-line);color:var(--ai-quiet);border-radius:30px;min-height:24px;gap:0}
+.ir-ai-heading button span {min-width:0;border:none;background:none;padding:2px 6px}
+.ir-ai-panel .ir-ai-connect{justify-self:start;gap:6px;border:1px solid var(--ir-accent-border);background:var(--ir-accent-soft);padding:6px 13px}
+@container prefs (max-width:410px){
+  .ir-account-item{padding:9px 8px}
+  .ir-account-icon{width:28px;height:28px}
+  .ir-account-identity{gap:7px}
+  .ir-account-actions{flex-basis:100%}
+  .ir-account-actions button{padding-inline:7px}
+}
+
+
+
+.ir-ai-panel .ir-account-icon,.ir-account-item .ir-account-icon {
+  background:transparent; border-radius:0; overflow:visible;
+}
+.ir-account-icon img {width:30px;height:30px;max-height:100%;max-width:100%;object-fit:contain;pointer-events:none}
+.ir-account-icon img[data-client-logo="antigravity"] {width:32px;height:32px}
+.ir-account-icon img[data-client-logo="claude"] {width:29px;height:29px}

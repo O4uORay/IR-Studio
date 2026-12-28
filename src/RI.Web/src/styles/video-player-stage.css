@@ -1,0 +1,1219 @@
+/* ==========================================================================
+   PotPlayer-Style Unobstructed Docked Media Viewer & Video Player
+   - Strict 3-zone docked theater shell (Top Titlebar | Pure Media + Right Panel | Bottom Bar)
+   - ZERO pixel overlap between controls/panels and image/video canvas
+   - Smooth 2-frame GPU enter/exit (transform + opacity only)
+   - Viewport-clamped draggable titlebar & portrait-adaptive frame sizing
+   - Shared seamlessly by ViewerLightbox & StandaloneViewerApp
+   ========================================================================== */
+
+/* Keep text selection inside explicit inputs and content marked for copying. */
+.cs-viewer-shade,
+.cs-viewer-frame,
+.cs-viewer-stage,
+.cs-sv-root.is-docked-standalone,
+.cs-sv-stage,
+.cs-viewer-stage .cs-viewer-img,
+.cs-sv-stage .cs-sv-img,
+.cs-viewer-video,
+.cs-sv-video,
+.cs-video-dock-bar,
+.cs-video-subtitle-overlay,
+.cs-video-subtitle-line,
+.cs-ep-drawer,
+.cs-vid-popover,
+.cs-viewer-drawer.is-docked-panel {
+  user-select: none;
+  cursor: default;
+}
+
+:is(.cs-viewer-shade, .cs-sv-root, .cs-vid-popover) :is(button, a[href], [role="switch"], [role="slider"]) {
+  cursor: pointer;
+  user-select: none;
+}
+
+:is(.cs-viewer-shade, .cs-sv-root, .cs-vid-popover) :is(input:not([type]), input:is([type="text"], [type="search"], [type="number"]), textarea, [contenteditable]:not([contenteditable="false"]), .cs-prompt-box, [data-selectable]) {
+  user-select: text;
+  cursor: text;
+}
+
+:is(.cs-viewer-stage .cs-viewer-img, .cs-sv-stage .cs-sv-img).can-pan {
+  cursor: grab;
+}
+
+:is(.cs-viewer-stage .cs-viewer-img, .cs-sv-stage .cs-sv-img).panning {
+  cursor: grabbing;
+}
+
+:is(.cs-viewer-main-col, .cs-sv-main-col).is-fullscreen-col .is-video-stage.hud-hidden,
+:is(.cs-viewer-main-col, .cs-sv-main-col).is-fullscreen-col .is-video-stage.hud-hidden :is(video, .cs-video-subtitle-line) {
+  cursor: none;
+}
+
+/* ---- Lightbox Backdrop (z-index 2420: strictly ABOVE GlobalAudioDock 2350, BELOW VinylMusicStage 2500) ---- */
+.cs-viewer-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 2420 !important;
+  display: block !important;
+  background: rgba(9, 9, 8, 0.72) !important;
+  backdrop-filter: blur(12px) saturate(110%);
+  -webkit-backdrop-filter: blur(12px) saturate(110%);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  cursor: default !important;
+  user-select: none;
+}
+:root[data-theme="light"] .cs-viewer-shade {background:rgba(16,15,14,.64)!important}
+.cs-viewer-shade.mounted {visibility:visible;opacity:1;pointer-events:auto}
+.cs-viewer-motion-shell {position:fixed;inset:0;pointer-events:none}
+
+/* ---- Main-Anchored Movable Theater Container (ZERO width/height transition lag) ---- */
+.cs-viewer-frame {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #141312;
+  border: 1px solid rgba(248, 236, 218, 0.14);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.62),
+    0 8px 24px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 248, 236, 0.08);
+  color: #f4f0e8;
+  will-change: transform;
+}
+
+.cs-viewer-frame.is-dragging {
+  transition: none;
+  box-shadow:
+    0 36px 92px rgba(0, 0, 0, 0.72),
+    0 10px 28px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 248, 236, 0.14);
+}
+
+.cs-viewer-frame.is-maximized {
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+/* ---- Dedicated Docked Top Titlebar (ZERO overlap on media) ---- */
+.cs-viewer-topbar.is-docked-topbar {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  margin: 0 !important;
+  height: 40px !important;
+  flex: 0 0 40px;
+  padding: 0 10px 0 14px !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(248, 236, 218, 0.1) !important;
+  background: linear-gradient(180deg, #1d1b19 0%, #171514 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  color: #f4f0e8;
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: default !important;
+  user-select: none;
+  z-index: 6;
+}
+
+.cs-viewer-topbar.is-docked-topbar.is-dragging {
+  cursor: grabbing !important;
+}
+
+.cs-viewer-frame.is-maximized .cs-viewer-topbar.is-docked-topbar {
+  cursor: default !important;
+}
+
+.cs-viewer-topbar.is-docked-topbar .cs-viewer-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #f6f2ea;
+}
+
+.cs-viewer-title-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-viewer-title-meta {
+  font-size: 11px;
+  color: rgba(244, 238, 228, 0.56);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cs-viewer-topbar.is-docked-topbar .cs-viewer-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.cs-viewer-topbar.is-docked-topbar .cs-viewer-btn,
+.cs-video-dock-bar .cs-viewer-btn,
+.cs-video-dock-bar .cs-sv-btn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 248, 236, 0.05);
+  color: rgba(246, 242, 234, 0.88);
+  font-size: 11.5px;
+  font-weight: 500;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.cs-viewer-topbar.is-docked-topbar .cs-viewer-btn.icon-only,
+.cs-video-dock-bar .cs-viewer-btn.icon-only,
+.cs-video-dock-bar .cs-sv-btn.icon-only {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+
+.cs-viewer-topbar.is-docked-topbar .cs-viewer-btn:hover:not(:disabled),
+.cs-video-dock-bar .cs-viewer-btn:hover:not(:disabled),
+.cs-video-dock-bar .cs-sv-btn:hover:not(:disabled) {
+  background: rgba(255, 248, 236, 0.14);
+  border-color: rgba(255, 248, 236, 0.14);
+  color: #ffffff;
+}
+
+.cs-viewer-topbar.is-docked-topbar .cs-viewer-btn.active,
+.cs-video-dock-bar .cs-viewer-btn.active,
+.cs-video-dock-bar .cs-sv-btn.active {
+  background: var(--ir-accent-soft);
+  border-color: var(--ir-accent-border);
+  color: color-mix(in srgb, var(--ir-accent-start) 88%, #fff);
+}
+
+.cs-viewer-topbar.is-docked-topbar .cs-viewer-btn.danger:hover {
+  background: rgba(214, 72, 62, 0.86);
+  border-color: rgba(214, 72, 62, 0.92);
+  color: #ffffff;
+}
+
+/* Portrait-narrow titlebar gracefully compacts button text labels when needed */
+.cs-viewer-frame.is-portrait .cs-viewer-topbar .cs-viewer-btn span {
+  display: none;
+}
+
+.cs-viewer-frame.is-portrait .cs-viewer-topbar .cs-viewer-btn {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* ---- Strict Middle Partition: Pure Media Column + External Right Side Panel ---- */
+.cs-viewer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  background: #100f0e;
+}
+
+.cs-viewer-main-col,
+.cs-sv-main-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background: #100f0e;
+}
+
+.cs-viewer-main-col.is-fullscreen-col,
+.cs-sv-main-col.is-fullscreen-col {
+  width: 100vw;
+  height: 100vh;
+}
+
+.cs-viewer-main-col.is-fullscreen-col.hud-hidden {
+  cursor: none;
+}
+
+/* ---- Pure Unobstructed Media Viewport (ZERO gallery bleed-through, ZERO chrome overlap) ---- */
+.cs-viewer-stage.is-docked-viewport,
+.cs-sv-stage.is-docked-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #100f0e;
+  cursor: default !important;
+}
+
+.cs-viewer-stage.is-docked-viewport .cs-viewer-img,
+.cs-sv-stage.is-docked-viewport .cs-sv-img {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+  cursor: default !important;
+}
+
+.cs-viewer-stage.is-docked-viewport .cs-viewer-img.can-pan,
+.cs-sv-stage.is-docked-viewport .cs-sv-img.can-pan {
+  cursor: grab !important;
+}
+
+.cs-viewer-stage.is-docked-viewport .cs-viewer-img.panning,
+.cs-sv-stage.is-docked-viewport .cs-sv-img.panning {
+  cursor: grabbing !important;
+}
+
+.cs-viewer-stage.is-docked-viewport .cs-viewer-video,
+.cs-sv-stage.is-docked-viewport .cs-sv-video {
+  width: 100%;
+  height: 100%;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain;
+  border-radius: 0;
+  background: #0d0c0b;
+  display: block;
+  cursor: default !important;
+}
+
+/* Subtle edge navigation arrows */
+.cs-viewer-stage.is-docked-viewport .cs-viewer-nav,
+.cs-sv-stage.is-docked-viewport .cs-viewer-nav {
+  width: 34px;
+  height: 34px;
+  background: rgba(18, 17, 16, 0.56);
+  border: 1px solid rgba(255, 248, 236, 0.12);
+  z-index: 6;
+}
+
+.cs-viewer-stage.is-docked-viewport .cs-viewer-nav.prev { left: 10px; }
+.cs-viewer-stage.is-docked-viewport .cs-viewer-nav.next { right: 10px; }
+
+/* ---- Dedicated Docked Video Bottom Bar (strictly BELOW media viewport; floating ONLY in fullscreen) ---- */
+.cs-viewer-bottom-hud.cs-video-dock-bar {
+  position: relative !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  flex: 0 0 auto;
+  padding: 6px 12px 8px;
+  border-radius: 0 !important;
+  border: none !important;
+  border-top: 1px solid rgba(248, 236, 218, 0.1) !important;
+  background: linear-gradient(180deg, #191716 0%, #141312 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  color: #f4f0e8;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  cursor: default !important;
+  user-select: none;
+  z-index: 7;
+}
+
+/* Fullscreen mode ONLY: dock bar transitions into edge-fading floating capsule */
+.cs-viewer-bottom-hud.cs-video-dock-bar.is-fullscreen-hud {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 20px !important;
+  width: min(920px, calc(100% - 40px)) !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(248, 236, 218, 0.16) !important;
+  background: rgba(20, 18, 16, 0.82) !important;
+  backdrop-filter: blur(24px) saturate(142%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(142%) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.54) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(-50%, 12px, 0) !important;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-viewer-bottom-hud.cs-video-dock-bar.is-fullscreen-hud.visible {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translate3d(-50%, 0, 0) !important;
+}
+
+/* Soft edge scrim ONLY in fullscreen video mode */
+.cs-video-hud-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  background:
+    linear-gradient(to bottom, rgba(10, 9, 8, 0.34) 0%, rgba(10, 9, 8, 0) 16%),
+    linear-gradient(to top, rgba(10, 9, 8, 0.5) 0%, rgba(10, 9, 8, 0) 24%);
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-video-hud-scrim.visible {
+  opacity: 1;
+}
+
+/* Seek rail inside docked bottom bar */
+.cs-video-dock-bar .cs-pot-seek-wrap {
+  height: 16px;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.cs-video-dock-bar .cs-pot-seek-rail {
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(255, 248, 236, 0.18);
+  transition: height 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease;
+}
+
+.cs-video-dock-bar .cs-pot-seek-wrap:hover .cs-pot-seek-rail,
+.cs-video-dock-bar .cs-pot-seek-wrap.is-dragging .cs-pot-seek-rail {
+  height: 6px;
+  background: rgba(255, 248, 236, 0.26);
+}
+
+.cs-video-dock-bar .cs-pot-seek-fill {
+  background: var(--ir-accent-gradient-h);
+}
+
+.cs-video-dock-bar .cs-pot-seek-thumb {
+  width: 12px;
+  height: 12px;
+  background: #fffdf9;
+  border: 2px solid var(--ir-accent-end);
+  box-shadow: 0 2px 8px var(--ir-accent-glow);
+  transform: translate(-50%, -50%) scale(0);
+}
+
+.cs-video-dock-bar .cs-pot-seek-wrap:hover .cs-pot-seek-thumb,
+.cs-video-dock-bar .cs-pot-seek-wrap.is-dragging .cs-pot-seek-thumb {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cs-video-dock-bar .cs-seek-bubble {
+  bottom: calc(100% + 6px);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(18, 16, 14, 0.94);
+  border: 1px solid rgba(255, 248, 236, 0.16);
+  color: #f6f2ea;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Control row inside docked bottom bar (0px overlap even in narrow portrait frames) */
+.cs-video-dock-bar .cs-pot-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  column-gap: 8px;
+  min-height: 32px;
+}
+
+.cs-video-dock-bar .cs-pot-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-width: auto;
+}
+
+.cs-video-dock-bar .cs-pot-group-right {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.cs-vid-play-pill {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #ffffff38;
+  background: var(--ir-accent-gradient);
+  color: var(--ir-accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px var(--ir-accent-glow), inset 0 1px #ffffff55;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease;
+}
+
+.cs-vid-play-pill:hover {
+  transform: scale(1.06);
+  filter: brightness(1.06);
+}
+
+.cs-vid-play-pill:active {
+  transform: scale(0.95);
+}
+
+.cs-video-dock-bar .cs-pot-time {
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  color: rgba(246, 242, 234, 0.9);
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cs-video-dock-bar .cs-pot-time em {
+  font-style: normal;
+  opacity: 0.52;
+}
+
+.cs-vid-sep {
+  width: 1px;
+  height: 15px;
+  background: rgba(248, 236, 218, 0.14);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.cs-vid-vol-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 2px;
+  border-radius: 8px;
+  background: rgba(255, 248, 236, 0.04);
+}
+
+.cs-vid-vol-cluster .cs-mini-volume {
+  width: 58px;
+  height: 3.5px;
+}
+
+/* Portrait compact mode: tighten controls so time and speed NEVER overlap on narrow vertical videos */
+.cs-viewer-frame.is-portrait .cs-video-dock-bar {
+  padding: 6px 8px 7px;
+}
+
+.cs-viewer-frame.is-portrait .cs-video-dock-bar .cs-pot-bar-row {
+  column-gap: 4px;
+}
+
+.cs-viewer-frame.is-portrait .cs-video-dock-bar .cs-pot-group {
+  gap: 2px;
+}
+
+.cs-viewer-frame.is-portrait .cs-video-dock-bar .cs-vid-btn-label {
+  display: none;
+}
+
+.cs-viewer-frame.is-portrait .cs-video-dock-bar .cs-vid-play-pill {
+  width: 28px;
+  height: 28px;
+}
+
+.cs-viewer-frame.is-portrait .cs-video-dock-bar .cs-viewer-btn {
+  height: 26px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
+.cs-viewer-frame.is-portrait .cs-video-dock-bar .cs-viewer-btn.icon-only {
+  width: 26px;
+  padding: 0;
+}
+
+.cs-viewer-frame.is-portrait .cs-video-dock-bar .cs-pot-time {
+  font-size: 11px;
+  padding: 0 3px;
+}
+
+.cs-viewer-frame.is-portrait .cs-video-dock-bar .cs-vid-sep {
+  display: none;
+}
+
+.cs-viewer-frame.is-portrait .cs-vid-vol-cluster {
+  gap: 2px;
+  padding: 0 4px 0 1px;
+}
+
+.cs-viewer-frame.is-portrait .cs-vid-vol-cluster .cs-mini-volume {
+  width: 36px;
+}
+
+.cs-video-dock-bar .cs-gif-clip-bar {
+  margin-bottom: 4px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(12, 11, 10, 0.65);
+  border: 1px solid rgba(248, 236, 218, 0.12);
+}
+
+.cs-video-dock-bar .cs-speed-popover {
+  bottom: calc(100% + 10px);
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(20, 18, 16, 0.96);
+  border: 1px solid rgba(248, 236, 218, 0.16);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+  z-index: 40;
+}
+
+/* ---- Right External Docked Panels (Episode List & Image AI Params — ZERO overlap on media) ---- */
+.cs-ep-drawer.is-docked {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 296px !important;
+  flex: 0 0 296px;
+  height: 100%;
+  max-width: none;
+  border-radius: 0 !important;
+  border: none !important;
+  border-left: 1px solid rgba(248, 236, 218, 0.1) !important;
+  background: #171514 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  color: #f4f0e8;
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  z-index: 4;
+}
+
+.cs-ep-drawer.is-floating {
+  top: 56px;
+  right: 16px;
+  bottom: 96px;
+  width: 300px;
+  border-radius: 16px;
+  background: rgba(20, 18, 16, 0.88);
+  backdrop-filter: blur(24px) saturate(142%);
+  -webkit-backdrop-filter: blur(24px) saturate(142%);
+  border: 1px solid rgba(248, 236, 218, 0.16);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.56);
+  color: #f6f2ea;
+}
+
+.cs-ep-drawer-head {
+  padding: 11px 13px;
+  border-bottom: 1px solid rgba(248, 236, 218, 0.1);
+}
+
+.cs-ep-list.is-virtualized {
+  display: block;
+  padding: 8px;
+}
+
+.cs-ep-virtual-track {
+  position: relative;
+  width: 100%;
+}
+
+.cs-ep-list.is-virtualized .cs-ep-item {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  padding: 7px 8px;
+  border-radius: 10px;
+}
+
+.cs-ep-item {
+  position: relative;
+  padding: 7px 8px;
+  border-radius: 10px;
+}
+
+.cs-ep-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--accent, #d89b52);
+}
+
+.cs-viewer-drawer.is-docked-panel {
+  position: relative !important;
+  width: 330px;
+  flex: 0 0 330px;
+  height: 100%;
+  margin-right: 0 !important;
+  transform: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+  background: #171514;
+  border-left: 1px solid rgba(248, 236, 218, 0.1);
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr);
+  color: #f4f0e8;
+}
+
+/* ---- Standalone Window Docked Refinement (Topbar ALWAYS docked above stage, native Win32 drag) ---- */
+html:has(.cs-sv-root), body:has(.cs-sv-root), #root:has(.cs-sv-root),
+.cs-sv-root.is-docked-standalone {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.cs-sv-root.is-docked-standalone {
+  background: #100f0e;
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-sv-root.is-docked-standalone .cs-sv-topbar.is-docked-topbar {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  border-radius: 0 !important;
+  padding: 0 8px 0 14px !important;
+  background: linear-gradient(180deg, #1d1b19 0%, #171514 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(248, 236, 218, 0.1) !important;
+  box-shadow: none !important;
+  color: #f4f0e8;
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  cursor: default !important;
+}
+
+.cs-sv-root.is-docked-standalone .cs-sv-topbar.is-docked-topbar:active {
+  cursor: grabbing !important;
+}
+
+.cs-sv-root.is-docked-standalone .cs-sv-title-group {
+  cursor: default !important;
+}
+
+/* Explicit layered cursor rules inside ViewerLightbox & StandaloneViewerApp */
+.cs-viewer-frame,
+.cs-viewer-body,
+.cs-viewer-main-col,
+.cs-sv-root.is-docked-standalone,
+.cs-sv-root.is-docked-standalone .cs-sv-body,
+.cs-sv-root.is-docked-standalone .cs-sv-main-col {
+  cursor: default;
+}
+
+.cs-viewer-frame button,
+.cs-viewer-frame .cs-ep-item,
+.cs-viewer-frame input[type="range"],
+.cs-viewer-frame .cs-pot-ab-handle,
+.cs-sv-root.is-docked-standalone button,
+.cs-sv-root.is-docked-standalone .cs-ep-item,
+.cs-sv-root.is-docked-standalone input[type="range"],
+.cs-sv-root.is-docked-standalone .cs-pot-ab-handle {
+  cursor: pointer;
+}
+
+.cs-sv-root.is-docked-standalone .cs-sv-filename {
+  color: #f6f2ea;
+}
+
+.cs-sv-root.is-docked-standalone .cs-sv-meta {
+  color: rgba(244, 238, 228, 0.6);
+}
+
+.cs-sv-root.is-docked-standalone .cs-sv-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  background: #100f0e;
+}
+
+/* ---- Synchronized External Subtitle Overlay (strictly inside pure media viewport, above docked bar) ---- */
+.cs-video-subtitle-overlay {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translate3d(-50%, 0, 0);
+  max-width: min(88%, 860px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 5;
+  text-align: center;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Only lift subtitle in fullscreen when floating HUD is visible */
+.cs-video-subtitle-overlay.with-hud {
+  transform: translate3d(-50%, -94px, 0);
+}
+
+.cs-video-subtitle-line {
+  white-space: pre-wrap;
+  padding: 5px 14px;
+  border-radius: 9px;
+  background: rgba(14, 13, 12, 0.62);
+  color: #fcfaf5;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.015em;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.92),
+    0 0 8px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.cs-video-subtitle-overlay.size-sm .cs-video-subtitle-line {
+  font-size: 14px;
+}
+
+.cs-video-subtitle-overlay.size-md .cs-video-subtitle-line {
+  font-size: 18px;
+}
+
+.cs-video-subtitle-overlay.size-lg .cs-video-subtitle-line {
+  font-size: 23px;
+}
+
+/* ---- Portal Popovers for Subtitle & Unified Player Settings (z-index 2460 > ViewerLightbox 2420) ---- */
+.cs-vid-popover {
+  z-index: 2460;
+  padding: 12px 13px;
+  border-radius: 16px;
+  background:
+    linear-gradient(160deg, rgba(255, 248, 236, 0.08), rgba(255, 248, 236, 0) 50%),
+    rgba(22, 20, 18, 0.95);
+  backdrop-filter: blur(22px) saturate(142%);
+  -webkit-backdrop-filter: blur(22px) saturate(142%);
+  border: 1px solid rgba(248, 236, 218, 0.16);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 248, 236, 0.14);
+  color: #f6f2ea;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  overflow-y: auto;
+}
+
+.cs-vid-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(248, 236, 218, 0.1);
+}
+
+.cs-vid-pop-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #faf6ef;
+}
+
+.cs-vid-pop-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ir-accent-soft);
+  color: color-mix(in srgb, var(--ir-accent-start) 88%, #fff);
+}
+
+.cs-vid-pop-switch {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 236, 218, 0.16);
+  background: rgba(255, 248, 236, 0.07);
+  color: rgba(246, 242, 234, 0.78);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cs-vid-pop-switch.on {
+  background: var(--ir-accent-soft);
+  border-color: var(--ir-accent-border);
+  color: color-mix(in srgb, var(--ir-accent-start) 88%, #fff);
+}
+
+.cs-vid-pop-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cs-vid-pop-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(246, 242, 234, 0.64);
+}
+
+.cs-vid-pop-file-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-vid-pop-primary-btn {
+  flex: 1 1 auto;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent, #d89b52) 48%, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, var(--accent, #d89b52) 22%, rgba(255, 248, 236, 0.06));
+  color: #fff6e8;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.cs-vid-pop-primary-btn:hover {
+  background: color-mix(in srgb, var(--accent, #d89b52) 34%, rgba(255, 248, 236, 0.08));
+}
+
+.cs-vid-pop-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(248, 236, 218, 0.14);
+  background: rgba(255, 248, 236, 0.06);
+  color: rgba(246, 242, 234, 0.86);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cs-vid-pop-icon-btn:hover {
+  background: rgba(255, 248, 236, 0.14);
+  color: #ffffff;
+}
+
+.cs-vid-pop-meta {
+  font-size: 11px;
+  color: rgba(246, 242, 234, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-vid-pop-seg,
+.cs-vid-pop-rate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.cs-vid-pop-seg-btn {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(248, 236, 218, 0.12);
+  background: rgba(255, 248, 236, 0.055);
+  color: rgba(246, 242, 234, 0.85);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.cs-vid-pop-seg-btn:hover {
+  background: rgba(255, 248, 236, 0.13);
+  color: #ffffff;
+}
+
+.cs-vid-pop-seg-btn.active {
+  background: color-mix(in srgb, var(--accent, #d89b52) 28%, rgba(255, 255, 255, 0.06));
+  border-color: color-mix(in srgb, var(--accent, #d89b52) 60%, transparent);
+  color: #fff4e0;
+}
+
+.cs-vid-pop-offset-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) 60px;
+  gap: 6px;
+}
+
+.cs-vid-pop-pill-btn,
+.cs-vid-pop-offset-val {
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid rgba(248, 236, 218, 0.12);
+  background: rgba(255, 248, 236, 0.06);
+  color: rgba(246, 242, 234, 0.9);
+  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.cs-vid-pop-pill-btn:hover,
+.cs-vid-pop-offset-val:hover {
+  background: rgba(255, 248, 236, 0.15);
+  color: #ffffff;
+}
+
+.cs-vid-pop-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-vid-pop-range {
+  flex: 1 1 auto;
+  width: auto !important;
+}
+
+/* Lazy episode drawer load-more button */
+.cs-ep-load-more {
+  width: 100%;
+  margin-top: 6px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px dashed rgba(248, 236, 218, 0.22);
+  background: rgba(255, 248, 236, 0.05);
+  color: rgba(246, 242, 234, 0.84);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.cs-ep-load-more:hover {
+  background: rgba(255, 248, 236, 0.12);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-viewer-shade,
+  .cs-viewer-motion-shell,
+  .cs-viewer-frame,
+  .cs-video-hud-scrim,
+  .cs-video-subtitle-overlay,
+  .cs-viewer-bottom-hud.cs-video-dock-bar.is-fullscreen-hud {
+    transition: none;
+  }
+}
+
+/* Immersive floating header (pure-screen window-fullscreen & native monitor fullscreen) */
+.cs-viewer-frame .cs-viewer-topbar.is-docked-topbar.immersive-bar,
+.cs-sv-root.is-docked-standalone .cs-sv-topbar.is-docked-topbar.immersive-bar {
+  position: absolute !important;
+  inset: 0 0 auto !important;
+  z-index: 45;
+  background: rgba(20, 18, 16, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+  border-bottom: 1px solid rgba(248, 236, 218, 0.14) !important;
+  transition: opacity 180ms ease, transform 180ms ease !important;
+}
+:is(.cs-viewer-frame, .cs-sv-root.is-docked-standalone) header.is-docked-topbar.immersive-bar.idle {
+  opacity: 0 !important;
+  transform: translateY(-100%) !important;
+  pointer-events: none !important;
+}
+
+/* Invisible top drag strip active only in standalone pure-screen mode (strictly inside 6px resize borders) */
+.cs-sv-pure-drag-strip {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  height: 28px;
+  z-index: 38;
+  cursor: default;
+  background: transparent;
+}
+
+/* Subtle badge shown while a huge lossless original image streams & decodes in the background */
+.cs-viewer-orig-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--accent, #d89b52) 86%, #fff4e0);
+  background: color-mix(in srgb, var(--accent, #d89b52) 18%, rgba(255, 255, 255, 0.06));
+  border: 1px solid color-mix(in srgb, var(--accent, #d89b52) 42%, transparent);
+  white-space: nowrap;
+}
+
+/* 8-direction native window resize hotzones for StandaloneViewerWindow (normal & pure-screen modes)
+   z-index 160 strictly beats .cs-sv-topbar (z-index: 80 !important) and context menus (120) */
+.cs-sv-resize-edges {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 160 !important;
+  -webkit-app-region: no-drag !important;
+}
+
+.cs-sv-resize-edges > div {
+  position: absolute;
+  pointer-events: auto;
+  user-select: none;
+  background: transparent;
+  -webkit-app-region: no-drag !important;
+}
+
+.cs-sv-resize-edges [data-resize-direction="left"] {
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: ew-resize !important;
+}
+
+.cs-sv-resize-edges [data-resize-direction="right"] {
+  right: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  cursor: ew-resize !important;
+}
+
+.cs-sv-resize-edges [data-resize-direction="top"] {
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: ns-resize !important;
+}
+
+.cs-sv-resize-edges [data-resize-direction="bottom"] {
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  height: 6px;
+  cursor: ns-resize !important;
+}
+
+.cs-sv-resize-edges [data-resize-direction="topLeft"] {
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  cursor: nwse-resize !important;
+}
+
+.cs-sv-resize-edges [data-resize-direction="topRight"] {
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  cursor: nesw-resize !important;
+}
+
+.cs-sv-resize-edges [data-resize-direction="bottomLeft"] {
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  cursor: nesw-resize !important;
+}
+
+.cs-sv-resize-edges [data-resize-direction="bottomRight"] {
+  bottom: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  cursor: nwse-resize !important;
+}
+
+:is(.cs-viewer-frame, .cs-sv-root) button.icon-only {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+:is(.cs-viewer-frame, .cs-sv-root).is-immersive .cs-viewer-nav:not(.visible) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Keep all image controls (incl. pure-screen, maximize, fullscreen, close) and a draggable strip at narrow widths or high zoom. */
+@media (max-width: 480px) {
+  .cs-sv-root .cs-sv-topbar.is-docked-topbar {
+    gap: 0;
+    padding-inline: 4px !important;
+  }
+  .cs-sv-root .cs-sv-actions { gap: 0; }
+  .cs-sv-root .cs-sv-sep { display: none; }
+  .cs-sv-root .cs-sv-actions .cs-sv-btn {
+    width: clamp(19px, 7.2vw, 27px);
+    padding: 0;
+  }
+  .cs-sv-root .cs-sv-drag-spacer { min-width: 10px; }
+}

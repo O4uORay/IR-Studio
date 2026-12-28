@@ -1,0 +1,83 @@
+.widget-sheet body,.widget-sheet #root{background:var(--sheet-paper);color:var(--sheet-ink);overflow:hidden}
+.widget-sheet .qp-launch{display:none}
+.widget-sheet .jr-backdrop.cs-nb-workspace{
+  --nb-paper-bg:var(--sheet-paper);--nb-ink:var(--sheet-ink);--nb-ink-soft:var(--sheet-soft);
+  --nb-line:color-mix(in srgb,var(--sheet-ink) 14%,transparent);--nb-line-strong:color-mix(in srgb,var(--sheet-ink) 24%,transparent);
+  --nb-input-bg:color-mix(in srgb,var(--sheet-ink) 4%,var(--sheet-paper));--nb-rail-bg:var(--sheet-paper);
+  --nb-sage:var(--sheet-accent);--nb-sage-soft:color-mix(in srgb,var(--sheet-accent) 12%,transparent);
+  padding:0;background:var(--sheet-paper);align-items:flex-start
+}
+.widget-sheet .jr-editor{border:0;box-shadow:none;width:100%;border-radius:0;max-height:100%;height:auto}
+.widget-sheet .jr-editor .jr-primary,.widget-sheet .jr-editor .jr-primary:hover{background:var(--sheet-accent);color:var(--sheet-paper)}
+.widget-sheet .jr-editor header{padding-block:8px}
+.widget-sheet .jr-editor textarea{min-height:72px}
+.widget-sheet .sheet-tabs,.widget-sheet .jr-editor>header{
+  app-region:drag;-webkit-app-region:drag;user-select:none;cursor:move
+}
+.widget-sheet :is(button,textarea,input,select,a){app-region:no-drag;-webkit-app-region:no-drag}
+.widget-sheet .jr-backdrop.cs-nb-workspace{animation:sheetIn .15s ease-out}
+@keyframes sheetIn{from{transform:translateY(3px);opacity:.84}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.widget-sheet .jr-backdrop.cs-nb-workspace{animation:none}}
+
+.widget-sheet:not([data-sheet=event]) .jr-editor>header{background:var(--sheet-wash,var(--sheet-paper))}
+
+.widget-sheet body,.widget-sheet .jr-editor,.widget-sheet .sheet-tabs button,.widget-sheet .jr-editor :is(button,select,input,textarea){font-family:var(--font-ui)}
+
+/* Only the detached composer uses this treatment. The main journal stays unchanged. */
+.widget-sheet[data-sheet=event] .jr-backdrop.cs-nb-workspace{height:100%;padding:0}
+.widget-sheet[data-sheet=event] .jr-editor{
+ --jr-gutter:20px;min-height:min(100%,320px);background:var(--sheet-paper);backdrop-filter:none
+}
+.widget-sheet[data-sheet=event][data-sheet-tone=light] .jr-editor{
+ background:linear-gradient(150deg,color-mix(in srgb,var(--sheet-paper) 72%,transparent),color-mix(in srgb,var(--sheet-paper) 39%,transparent)),var(--sheet-wash)
+}
+.widget-sheet[data-sheet=event][data-sheet-tone=dark]:is([data-sheet-skin=irMellow],[data-sheet-skin=mellow]) .jr-backdrop{
+ --sheet-paper:#1d2026;--sheet-ink:#f2f4fa;--sheet-soft:#b4bcc8;--sheet-accent:#a4edd9
+}
+.widget-sheet[data-sheet=event] .jr-editor>header{
+ height:52px;min-height:52px;padding:0 var(--jr-gutter);gap:12px;background:transparent
+}
+.widget-sheet .sheet-tabs{align-self:stretch;display:flex;align-items:stretch;gap:18px;margin-right:auto;flex:1;min-width:0}
+.widget-sheet .jr-editor header .sheet-tabs button{
+ position:relative;flex:none;gap:7px;border:none;background:transparent;color:var(--sheet-soft);
+ padding:0 3px;font:550 14px/1.35 var(--font-ui);border-radius:0
+}
+.widget-sheet .jr-editor header .sheet-tabs button:is([aria-pressed=true],:hover){color:var(--sheet-accent)}
+.widget-sheet .sheet-tabs button[aria-pressed=true]::after{
+ content:'';position:absolute;inset:auto 0 0;height:2px;background:currentColor;border-radius:2px
+}
+.widget-sheet .jr-editor.qp fieldset{flex:1 1 auto;display:flex;flex-direction:column;gap:9px;padding-block:12px}
+.widget-sheet .jr-editor.qp fieldset>*{flex-shrink:0}
+.widget-sheet .jr-editor.qp textarea{
+ min-height:96px;max-height:165px;width:100%;font-size:17px;line-height:1.65;
+ padding:9px 2px;caret-color:var(--sheet-accent);color:var(--sheet-ink);background:none;
+ box-shadow:none;border:1px solid transparent;outline:none
+}
+.widget-sheet .jr-editor.qp textarea::placeholder{color:var(--sheet-soft);opacity:.78;font-size:15px}
+.widget-sheet[data-sheet-tone=dark] .jr-editor.qp textarea{
+ background:var(--nb-input-bg);border-color:var(--nb-line);border-radius:9px;padding:12px
+}
+.widget-sheet[data-sheet-tone=dark] .jr-editor.qp textarea:focus-visible{border-color:color-mix(in srgb,var(--sheet-accent) 55%,transparent)}
+.widget-sheet .qp-controls{margin:auto 0 0;min-height:34px;gap:8px;color:var(--sheet-soft)}
+.widget-sheet .qp-controls .qp-local{margin-left:auto;font-size:12px}
+.widget-sheet .qp-time-hint,.widget-sheet .qp-time-hint span{display:flex;align-items:center;gap:7px}
+.widget-sheet .qp-time-hint{font-variant-numeric:tabular-nums;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--sheet-ink);padding:3px 2px}
+.widget-sheet .qp-time-hint svg{color:var(--sheet-accent)}
+.widget-sheet .qp-time-hint small,.widget-sheet .qp footer small{color:var(--sheet-soft);font-size:12px}
+.widget-sheet .jr-editor footer button{border-radius:7px}
+.widget-sheet .jr-editor footer .jr-primary{padding:9px 18px;font-weight:600}
+@media(max-width:430px){
+ .widget-sheet[data-sheet=event] .jr-editor{--jr-gutter:12px}
+ .widget-sheet .sheet-tabs{gap:8px}
+ .widget-sheet .jr-editor header .sheet-tabs button{font-size:12px;gap:4px}
+ .widget-sheet .qp footer small{display:none}
+}
+
+.widget-sheet .qp-draft{position:relative;isolation:isolate}
+.widget-sheet .qp-draft textarea{display:block;position:relative}
+.widget-sheet .qp-highlight{
+ position:absolute;inset:1px auto 1px 1px;z-index:-1;pointer-events:none;user-select:none;
+ color:transparent;overflow:hidden;padding:9px 2px;white-space:pre-wrap;overflow-wrap:break-word;
+ box-sizing:border-box;font:400 17px/1.65 var(--font-ui)
+}
+.widget-sheet .qp-highlight mark{color:transparent;background:var(--nb-sage-soft);border-radius:4px}

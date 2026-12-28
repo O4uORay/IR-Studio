@@ -1,0 +1,15 @@
+.dw-choices button[data-kind=island] {grid-column:1/-1;background:var(--nb-sage-soft)}
+.ir-mini-example {display:grid;justify-items:center;gap:10px;padding:10px 0 14px;border-bottom:1px solid var(--nb-line)}
+.ir-mini-example>div {display:flex;align-items:center;gap:12px;border:1px solid #496b5b;border-radius:23px;padding:8px 14px;font-size:13px;min-width:222px}
+ .dw-skins {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dw-skins button[data-skin-choice]{border:1px solid;padding:10px 4px}
+.dw-skins button[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}
+.dw-custom summary{cursor:pointer;font-size:13px;color:var(--jr-green)}
+.dw-custom>div{margin-top:12px}
+.ir-mini-example>div b{display:flex}
+.ir-mini-example>div span {flex:1}
+.ir-mini-example time {font-variant-numeric:tabular-nums}
+.ir-mini-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.ir-mini-pair .dw-check {font-size:13px}
+.ir-mini-pair .dw-check input {flex:none}
+@media(max-width:520px){.ir-mini-pair {grid-template-columns:1fr}}

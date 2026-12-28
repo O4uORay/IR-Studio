@@ -1,0 +1,1710 @@
+/* ==========================================================================
+   Phone Import Dialog — Modern Japanese Minimalist Frosted Glass Redesign
+   (60fps cubic-bezier(0.22, 1, 0.36, 1) micro-interactions + dual-theme)
+   ========================================================================== */
+
+.cs-anchored-modal.cs-phone-modal-shell {
+  width: min(860px, 92vw);
+  max-width: 860px;
+  max-height: min(86vh, 760px);
+  border-radius: 18px !important;
+  background: var(--glass-surface-elevated, color-mix(in srgb, var(--surface-panel) 84%, transparent)) !important;
+  border: 1px solid var(--glass-border-rim, var(--island-border-subtle, var(--border-subtle))) !important;
+  box-shadow:
+    var(--glass-shadow-popover, 0 24px 60px rgba(0, 0, 0, 0.44)),
+    var(--glass-highlight-top, inset 0 1px 0 rgba(255, 250, 242, 0.14)) !important;
+  backdrop-filter: blur(var(--glass-blur, 20px)) saturate(var(--glass-saturate, 138%)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 20px)) saturate(var(--glass-saturate, 138%)) !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+:root[data-theme="light"] .cs-anchored-modal.cs-phone-modal-shell {
+  background: var(--glass-surface-elevated, rgba(252, 249, 244, 0.90)) !important;
+  border-color: var(--glass-border-rim, rgba(88, 70, 50, 0.145)) !important;
+  box-shadow:
+    var(--glass-shadow-popover, 0 22px 54px rgba(48, 36, 24, 0.15)),
+    var(--glass-highlight-top, inset 0 1px 0 rgba(255, 255, 255, 0.92)) !important;
+}
+
+.cs-phone-modal-shell .cs-phone-modal-head {
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  padding: 15px 18px 13px;
+  margin-bottom: 0;
+  gap: 8px 12px;
+  border-bottom: 1px solid var(--island-border-subtle, var(--border-subtle));
+  background: transparent;
+}
+
+.cs-phone-head-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1 0 min(230px, 100%);
+  min-width: 0;
+}
+
+.cs-phone-head-emblem {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.cs-phone-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cs-phone-head-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.cs-phone-head-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-phone-head-status > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-phone-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Device Status Breathing Dot */
+.cs-phone-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--text-muted);
+  opacity: 0.65;
+}
+
+.cs-phone-pulse-dot.tone-ready {
+  background: #3fb97a;
+  opacity: 1;
+  box-shadow: 0 0 0 0 rgba(63, 185, 122, 0.55);
+  animation: cs-phone-breath-green 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cs-phone-pulse-dot.tone-busy {
+  background: var(--accent);
+  opacity: 1;
+  animation: cs-phone-breath-accent 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cs-phone-pulse-dot.tone-warn,
+.cs-phone-pulse-dot.tone-remembered {
+  background: #d89b44;
+  opacity: 0.92;
+}
+
+@keyframes cs-phone-breath-green {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(63, 185, 122, 0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(63, 185, 122, 0); }
+}
+
+@keyframes cs-phone-breath-accent {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 48%, transparent); }
+  50% { box-shadow: 0 0 0 5px transparent; }
+}
+
+/* Segmented Mode Pill with Smooth Sliding Highlight */
+.cs-phone-mode-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-elevated) 72%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+:root[data-theme="light"] .cs-phone-mode-switch {
+  background: rgba(74, 60, 46, 0.06);
+  box-shadow: inset 0 1px 2px rgba(52, 40, 26, 0.06);
+}
+
+.cs-phone-mode-slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-panel) 94%, var(--accent) 6%);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--island-border-subtle));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transform: translate3d(0, 0, 0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .cs-phone-mode-slider {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 8px rgba(48, 36, 24, 0.09);
+}
+
+.cs-phone-mode-slider.is-adb {
+  transform: translate3d(100%, 0, 0);
+}
+
+.cs-phone-mode-slider.is-sync { transform: translate3d(200%, 0, 0); }
+
+.cs-ir-sync { align-content: start; }
+.ir-sync-migration { display: grid; gap: 6px; line-height: 1.55; font-size: 13px; overflow-wrap: anywhere; }
+.ir-sync-migration p { margin: 0; }
+.ir-sync-migration label { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; }
+.ir-sync-migration input { flex: none; margin-top: .25em; }
+
+.sync-transfer {padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,transparent);font-variant-numeric:tabular-nums}
+.sync-transfer>div,.sync-receipt-stats,.sync-receipt-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sync-transfer strong,.sync-transfer b {font-size:var(--text-sm);color:var(--text-primary)}
+.sync-transfer b {color:var(--accent)}
+.sync-transfer span,.sync-receipt-stats {font-size:var(--text-xs);color:var(--text-secondary)}
+.sync-transfer progress {display:block;width:100%;height:9px;margin:9px 0;accent-color:var(--accent);border:0;border-radius:10px;overflow:hidden}
+.sync-transfer progress::-webkit-progress-bar {background:color-mix(in srgb,var(--text-muted) 18%,transparent)}
+.sync-transfer progress::-webkit-progress-value {border-radius:10px;background:var(--accent)}
+.sync-receipt {margin:auto;width:min(370px,88vw);border:1px solid var(--border-subtle);border-radius:21px;background:var(--surface-elevated);color:var(--text-primary);padding:24px;text-align:center;box-shadow:0 18px 70px #10163033}
+.sync-receipt::backdrop {background:#10163047;backdrop-filter:blur(5px)}
+.sync-receipt-mark {display:grid;place-items:center;margin:0 auto;width:56px;height:56px;border-radius:50%;color:#cf8339;background:color-mix(in srgb,currentColor 12%,transparent)}
+.sync-receipt-mark[data-success=true] {color:#2b9c79}
+.sync-receipt h3 {font-size:var(--text-lg);font-weight:650;margin:12px 0 16px}
+.sync-receipt-stats {justify-content:center;gap:0}
+.sync-receipt-stats>div {min-width:30%;padding:0 8px}
+.sync-receipt-stats>div+div {border-left:1px solid var(--border-subtle)}
+.sync-receipt-stats b {display:block;font-size:23px;font-variant-numeric:tabular-nums;color:var(--text-primary)}
+.sync-receipt p {margin:17px 0 20px;color:var(--text-secondary);line-height:1.6;font-size:var(--text-sm)}
+.sync-receipt-actions button {flex:1;justify-content:center;min-height:36px}
+
+.ir-sync-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.ir-sync-feedback[data-updated="true"] {
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #31af84 15%, transparent);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.ir-sync-feedback[data-updated="true"] svg { color: #279771; }
+.cs-ir-sync .ir-sync-message { color: var(--text-primary); font-weight: 500; }
+.cs-ir-sync-connection { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.cs-ir-sync-connection > div { flex: 1 1 210px; min-width: 0; display: grid; gap: 8px; }
+.cs-ir-sync-connection svg { background: #fff; max-width: 100%; flex-shrink: 0; }
+
+.cs-phone-mode-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px clamp(5px, 1.2vw, 10px);
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-mode-btn.active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cs-phone-mode-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Guide Toggle Button & Accordion */
+.cs-phone-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+  background: color-mix(in srgb, var(--surface-elevated) 62%, transparent);
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-guide-btn:hover,
+.cs-phone-guide-btn.active {
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--island-border-subtle));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-elevated));
+}
+
+.cs-phone-chevron {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-chevron.open {
+  transform: rotate(180deg);
+}
+
+.cs-phone-guide-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -12px;
+  pointer-events: none;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-guide-collapse.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0;
+  pointer-events: auto;
+}
+
+.cs-phone-guide-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.cs-phone-guide-card {
+  overflow-wrap: anywhere;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-elevated) 58%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="light"] .cs-phone-guide-card {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(84, 68, 52, 0.11);
+}
+
+.cs-phone-guide-card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.cs-phone-guide-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+.cs-phone-guide-card ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.cs-phone-guide-card li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.cs-phone-guide-card li span {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* Main Body */
+.cs-phone-import {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px 18px;
+}
+
+.cs-phone-import > * { flex-shrink: 0; }
+
+.cs-phone-btn-sm {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-phone-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Control Strip */
+.cs-phone-control-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-elevated) 54%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+}
+
+:root[data-theme="light"] .cs-phone-control-strip {
+  background: rgba(255, 255, 255, 0.68);
+  border-color: rgba(84, 68, 52, 0.11);
+}
+
+.cs-phone-control-left,
+.cs-phone-control-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cs-phone-device-select {
+  height: 30px;
+  max-width: 240px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--surface-input, var(--surface-panel)) 84%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+  font-size: 12px;
+  outline: none;
+}
+
+.cs-phone-device-select:focus-visible {
+  border-color: var(--accent);
+}
+
+.cs-phone-empty-device-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cs-phone-switch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--surface-panel) 54%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+  cursor: pointer;
+  user-select: none;
+}
+
+.cs-phone-switch-chip input {
+  accent-color: var(--accent);
+}
+
+/* Wireless ADB Frosted Status Strip + Expandable Config */
+.cs-phone-wireless {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-elevated) 56%, transparent);
+  padding: 10px 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="light"] .cs-phone-wireless {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(84, 68, 52, 0.11);
+}
+
+.cs-phone-wireless.is-expanded {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--island-border-subtle));
+}
+
+.cs-phone-wireless-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cs-phone-wireless-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.cs-phone-wireless-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.cs-phone-wireless-text {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-phone-wireless-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cs-phone-wireless-config:not([hidden]) {
+  display: block;
+  padding-top: 10px;
+  border-top: 1px solid var(--island-border-subtle, var(--border-subtle));
+  animation: cs-phone-fade-slide 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-wireless-body {
+  display: grid;
+  gap: 10px;
+}
+
+.cs-phone-wireless-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.cs-phone-wireless-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.cs-phone-wireless-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-panel) 65%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+}
+
+:root[data-theme="light"] .cs-phone-wireless-card {
+  background: rgba(248, 244, 238, 0.72);
+}
+
+.cs-phone-wireless-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.cs-phone-step-num {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.cs-phone-wireless-fields {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cs-phone-field {
+  display: grid;
+  flex: 1 1 130px;
+  gap: 4px;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.cs-phone-field-code {
+  flex: 0 1 104px;
+}
+
+.cs-phone-field-action {
+  flex-shrink: 0;
+}
+
+.cs-phone-wireless input,
+.cs-phone-wireless select {
+  min-width: 0;
+  height: 30px;
+  color: var(--text-primary);
+  background: var(--surface-input, var(--surface-panel));
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+  border-radius: 8px;
+  padding: 0 9px;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 160ms ease;
+}
+
+.cs-phone-wireless input:focus-visible,
+.cs-phone-wireless select:focus-visible {
+  border-color: var(--accent);
+}
+
+.cs-phone-wireless-legacy {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.cs-phone-wireless-busy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--island-border-subtle, var(--border-subtle));
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Subtle Meta Strip (Destination + ADB) */
+.cs-phone-meta-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 0 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.cs-phone-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cs-phone-meta-label {
+  flex-shrink: 0;
+}
+
+.cs-phone-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320px;
+  color: var(--text-secondary);
+}
+
+.cs-phone-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 160ms ease;
+}
+
+.cs-phone-link-btn:hover:not(:disabled) {
+  opacity: 0.78;
+  text-decoration: underline;
+}
+
+.cs-phone-link-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Notices & Error Details */
+.cs-phone-inline-notice {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--surface-elevated) 62%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+  animation: cs-phone-fade-slide 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-inline-notice.tone-success {
+  color: #54c78a;
+  background: rgba(63, 185, 122, 0.1);
+  border-color: rgba(63, 185, 122, 0.24);
+}
+
+:root[data-theme="light"] .cs-phone-inline-notice.tone-success {
+  color: #1f7a4c;
+  background: rgba(45, 154, 98, 0.1);
+}
+
+.cs-phone-inline-notice.tone-warn {
+  color: #dfa249;
+  background: rgba(216, 155, 68, 0.1);
+  border-color: rgba(216, 155, 68, 0.24);
+}
+
+:root[data-theme="light"] .cs-phone-inline-notice.tone-warn {
+  color: #9b6516;
+}
+
+.cs-phone-inline-notice.tone-error {
+  color: #eb6d65;
+  background: rgba(220, 76, 68, 0.11);
+  border-color: rgba(220, 76, 68, 0.24);
+}
+
+:root[data-theme="light"] .cs-phone-inline-notice.tone-error {
+  color: #b5322b;
+}
+
+.cs-phone-error-details {
+  padding: 8px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--surface-elevated) 54%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+}
+
+.cs-phone-error-details summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.cs-phone-error-details ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  max-height: 140px;
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+}
+
+/* Smooth Progress Card */
+.cs-phone-progress-card {
+  display: grid;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface-elevated));
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--island-border-subtle));
+  animation: cs-phone-fade-slide 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-progress-head,
+.cs-phone-progress-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cs-phone-progress-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  min-width: 0;
+}
+
+.cs-phone-progress-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.cs-phone-progress-stats strong {
+  color: var(--text-primary);
+}
+
+.cs-phone-speed-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.cs-phone-progress-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  overflow: hidden;
+}
+
+.cs-phone-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 74%, #ffffff 26%));
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-progress-track.is-indeterminate .cs-phone-progress-fill {
+  width: 36%;
+  animation: cs-phone-indeterminate 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes cs-phone-indeterminate {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(310%); }
+}
+
+.cs-phone-progress-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.cs-phone-spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-top-color: var(--accent);
+  animation: cs-phone-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.cs-spin {
+  animation: cs-phone-spin 0.9s linear infinite;
+}
+
+@keyframes cs-phone-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cs-phone-fade-slide {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Empty Stage Placeholder before Scan */
+.cs-phone-stage-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 40px 24px;
+  border-radius: 16px;
+  border: 1px dashed var(--island-border-subtle, var(--border-subtle));
+  background: color-mix(in srgb, var(--surface-elevated) 30%, transparent);
+}
+
+.cs-phone-stage-glyph {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--surface-elevated) 72%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+}
+
+.cs-phone-stage-placeholder strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cs-phone-stage-placeholder span {
+  font-size: 12px;
+  color: var(--text-muted);
+  max-width: 440px;
+  line-height: 1.5;
+}
+
+/* Responsive Multi-Photo Album Card Grid */
+.cs-phone-albums {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-phone-albums-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-phone-albums-heading {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.cs-phone-albums-heading span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.cs-phone-albums-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-phone-album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+
+.cs-phone-album-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 15px;
+  overflow: hidden;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--surface-elevated) 62%, transparent);
+  border: 1px solid var(--island-border-subtle, var(--border-subtle));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="light"] .cs-phone-album-card {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(84, 68, 52, 0.12);
+  box-shadow: 0 4px 14px rgba(48, 36, 24, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Visually hide native checkbox while keeping exact DOM & keyboard accessibility */
+.cs-phone-album-card > input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.cs-phone-album-card:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cs-phone-album-card:not(.is-synced):hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--island-border-subtle));
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="light"] .cs-phone-album-card:not(.is-synced):hover {
+  box-shadow: 0 12px 24px rgba(48, 36, 24, 0.12);
+}
+
+.cs-phone-album-card.is-selected {
+  border-color: color-mix(in srgb, var(--accent) 78%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 52%, transparent),
+    0 10px 24px color-mix(in srgb, var(--accent) 16%, rgba(0, 0, 0, 0.18));
+}
+
+.cs-phone-album-card.is-synced {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Multi-Photo Collage Preview Stage */
+.cs-phone-album-collage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: grid;
+  gap: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface-media) 88%, transparent);
+}
+
+.cs-phone-album-collage.count-1 {
+  grid-template-columns: 1fr;
+}
+
+.cs-phone-album-collage.count-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.cs-phone-album-collage.count-3 {
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.cs-phone-album-collage.count-3 .slot-0 {
+  grid-row: 1 / span 2;
+}
+
+.cs-phone-album-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface-media) 90%, transparent);
+}
+
+.cs-phone-album-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: cs-phone-thumb-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-album-card:not(.is-synced):hover .cs-phone-album-thumb img {
+  transform: scale(1.04);
+}
+
+@keyframes cs-phone-thumb-in {
+  from { opacity: 0; transform: scale(1.03); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Soft Shimmer Skeleton while Preview Loads Lazily */
+.cs-phone-album-skeleton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+}
+
+.cs-phone-skel-main {
+  grid-row: 1 / span 2;
+}
+
+.cs-phone-skel-main,
+.cs-phone-skel-side {
+  display: block;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--text-primary) 5%, transparent) 20%,
+    color-mix(in srgb, var(--text-primary) 11%, transparent) 45%,
+    color-mix(in srgb, var(--text-primary) 5%, transparent) 70%
+  );
+  background-size: 220% 100%;
+  animation: cs-phone-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes cs-phone-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* Graceful Fallback Icon when Album has Videos Only or Preview Unavailable */
+.cs-phone-album-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  background: radial-gradient(
+    circle at 30% 25%,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    color-mix(in srgb, var(--surface-media) 90%, transparent) 72%
+  );
+}
+
+/* Check Badge & Count Pill overlaid on Collage */
+.cs-phone-album-check-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: rgba(18, 16, 14, 0.42);
+  border: 1.5px solid rgba(255, 250, 242, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.cs-phone-album-check-badge.checked {
+  background: var(--accent);
+  border-color: transparent;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: cs-phone-check-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cs-phone-check-pop {
+  0% { transform: scale(0.76); }
+  55% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.cs-phone-album-new-pill {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(252, 249, 244, 0.92);
+  background: rgba(18, 16, 14, 0.56);
+  border: 1px solid rgba(255, 250, 242, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cs-phone-album-new-pill.has-new {
+  background: color-mix(in srgb, var(--accent) 86%, rgba(16, 14, 12, 0.4));
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.cs-phone-album-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 11px 11px;
+  min-width: 0;
+}
+
+.cs-phone-album-label {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.cs-phone-album-label strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-phone-album-label small {
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-phone-album-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.cs-phone-album-size-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  color: var(--text-secondary);
+}
+
+/* Sticky Frosted Footer */
+.cs-phone-import-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--island-border-subtle, var(--border-subtle));
+  background: color-mix(in srgb, var(--surface-panel) 72%, transparent);
+}
+
+.cs-phone-footer-summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.cs-phone-footer-bytes {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+}
+
+.cs-phone-import-submit {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+:root[data-motion-off="true"] .cs-phone-guide-collapse,
+:root[data-motion-off="true"] .cs-phone-chevron {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-phone-chevron,
+  .cs-phone-pulse-dot,
+  .cs-phone-mode-slider,
+  .cs-phone-guide-collapse,
+  .cs-phone-album-card,
+  .cs-phone-album-thumb img,
+  .cs-phone-album-check-badge,
+  .cs-phone-skel-main,
+  .cs-phone-skel-side,
+  .cs-phone-progress-fill {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.cs-phone-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--phone-album-width, 220px), 100%), 1fr));
+  gap: 22px 18px;
+  padding: 18px 0 28px;
+}
+
+.cs-phone-card {
+  position: relative;
+  display: block;
+  padding: 0;
+  min-width: 0;
+  overflow: visible;
+  text-align: left;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--island-radius, 16px);
+  cursor: pointer;
+  transition: opacity calc(150ms * var(--motion-scale, 1)) ease-out;
+}
+
+/* Subtle stacked-album deck hint behind the top edge (distinguishes albums from single image cards) */
+.cs-phone-stack-edge {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -5px;
+  height: 16px;
+  border-radius: 12px 12px 0 0;
+  background: color-mix(in srgb, var(--surface-elevated) 68%, transparent);
+  border: 1px solid color-mix(in srgb, var(--island-border-subtle, var(--border-subtle)) 92%, transparent);
+  border-bottom: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform calc(220ms * var(--motion-scale, 1)) var(--ease-out, ease-out),
+    opacity calc(200ms * var(--motion-scale, 1)) var(--ease-out, ease-out);
+}
+
+:root[data-theme="light"] .cs-phone-stack-edge {
+  background: rgba(246, 242, 234, 0.78);
+  border-color: rgba(96, 78, 56, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.cs-phone-card-tilt {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  transform: var(--card-tilt, none);
+  transform-style: flat;
+}
+
+.cs-phone-card-surface {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--island-radius, 16px);
+  background: color-mix(in srgb, var(--surface-media) 88%, transparent);
+  border: 1px solid var(--glass-border-rim, var(--island-border-subtle, var(--border-subtle)));
+  box-shadow:
+    var(--island-shadow-card, 0 10px 26px rgba(0, 0, 0, 0.28)),
+    var(--glass-highlight-top, inset 0 1px 0 rgba(255, 250, 242, 0.14));
+  isolation: isolate;
+  transition:
+    transform calc(210ms * var(--motion-scale, 1)) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow calc(210ms * var(--motion-scale, 1)) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color calc(190ms * var(--motion-scale, 1)) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+:root[data-theme="light"] .cs-phone-card-surface {
+  background: #ece7de;
+  border-color: var(--glass-border-rim, rgba(88, 70, 50, 0.145));
+  box-shadow:
+    var(--island-shadow-card, 0 10px 26px rgba(52, 40, 26, 0.11)),
+    var(--glass-highlight-top, inset 0 1px 0 rgba(255, 255, 255, 0.72));
+}
+
+.cs-phone-card .cs-card-sheen {
+  border-radius: inherit;
+  z-index: 3;
+}
+
+@media (hover: hover) {
+  .cs-phone-wall:not([data-reordering]) .cs-phone-card:hover .cs-phone-stack-edge {
+    transform: translateY(-2px) scaleX(0.985);
+    opacity: 0.94;
+  }
+
+  .cs-phone-wall:not([data-reordering]) .cs-phone-card:hover .cs-phone-card-surface {
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.36),
+      0 4px 12px rgba(0, 0, 0, 0.22),
+      inset 0 1px 0 rgba(255, 250, 242, 0.22);
+    border-color: color-mix(in srgb, var(--text-secondary) 32%, var(--island-border-subtle));
+  }
+
+  :root[data-theme="light"] .cs-phone-wall:not([data-reordering]) .cs-phone-card:hover .cs-phone-card-surface {
+    box-shadow:
+      0 16px 36px rgba(52, 40, 26, 0.18),
+      0 4px 10px rgba(52, 40, 26, 0.09),
+      inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  }
+
+
+  .cs-phone-wall:not([data-reordering]) .cs-phone-card:hover .cs-card-sheen {
+    opacity: 1;
+  }
+}
+
+.cs-phone-wall[data-reordering] .cs-phone-card-tilt {
+  transform: none;
+}
+
+.cs-phone-wall[data-reordering] .cs-phone-card .cs-phone-card-surface {
+  transition: box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.cs-phone-wall[data-reordering] .cs-phone-card .cs-phone-stack-edge {
+  opacity: 0.35;
+  transform: none !important;
+}
+
+.cs-phone-wall[data-reordering] .cs-phone-card .cs-card-sheen {
+  opacity: 0 !important;
+}
+
+.cs-phone-card[data-reorderable='true'] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cs-phone-card[data-dragging='true'] {
+  cursor: grabbing;
+  pointer-events: none;
+}
+
+.cs-phone-card[data-dragging='true'] .cs-phone-stack-edge {
+  opacity: 0 !important;
+}
+
+.cs-phone-card[data-dragging='true'] .cs-phone-card-surface {
+  opacity: 0.24;
+  transform: scale(0.985);
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 56%, var(--glass-border-rim, var(--border-subtle)));
+  box-shadow: none;
+}
+
+/* Solid physical floating ghost card (matches main gallery Pointer Events drag feel) */
+.cs-phone-floating-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-modal, 110);
+  pointer-events: none;
+  border-radius: var(--island-radius, 16px);
+  will-change: transform;
+  transform-origin: center center;
+}
+
+.cs-phone-floating-ghost .cs-phone-card-surface {
+  width: 100%;
+  height: 100%;
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--glass-border-rim, var(--border-subtle)));
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.46),
+    0 6px 18px rgba(0, 0, 0, 0.28),
+    0 0 0 1.5px color-mix(in srgb, var(--accent) 52%, transparent),
+    var(--glass-highlight-top, inset 0 1px 0 rgba(255, 250, 242, 0.22));
+}
+
+:root[data-theme="light"] .cs-phone-floating-ghost .cs-phone-card-surface {
+  box-shadow:
+    0 22px 48px rgba(48, 36, 24, 0.24),
+    0 6px 16px rgba(48, 36, 24, 0.12),
+    0 0 0 1.5px color-mix(in srgb, var(--accent) 48%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.cs-phone-floating-ghost.settling {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-phone-floating-ghost.settling .cs-phone-card-surface {
+  transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--island-shadow-card, 0 10px 26px rgba(0, 0, 0, 0.28));
+}
+
+.cs-phone-floating-ghost.is-list .cs-phone-card-image {
+  inset: 0 auto 0 0;
+  width: min(36%, 220px);
+}
+
+.cs-phone-floating-ghost.is-list .cs-phone-card-overlay {
+  left: calc(min(36%, 220px) + 14px);
+  top: 0;
+  justify-content: center;
+}
+
+.cs-phone-floating-ghost.is-list .cs-phone-card-title {
+  color: var(--text-primary);
+  text-shadow: none;
+}
+
+.cs-phone-floating-ghost.is-list .cs-phone-card-scrim {
+  display: none;
+}
+
+@keyframes cs-phone-drop-settle {
+  0% { transform: translateY(-2px) scale(1.015); }
+  58% { transform: translateY(1px) scale(0.996); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.cs-phone-card[data-just-dropped="true"] .cs-phone-card-surface {
+  animation: cs-phone-drop-settle calc(220ms * var(--motion-scale, 1)) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+.cs-phone-wall[data-view="list"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.cs-phone-wall[data-view="list"] .cs-phone-card-tilt {
+  aspect-ratio: auto;
+  height: clamp(76px, calc(var(--phone-album-width) * .47), 130px);
+}
+.cs-phone-wall[data-view="list"] .cs-phone-card-image {
+  inset: 0 auto 0 0;
+  width: min(36%, var(--phone-album-width));
+}
+.cs-phone-wall[data-view="list"] .cs-phone-card-overlay {
+  left: calc(min(36%, var(--phone-album-width)) + 14px);
+  top: 0;
+  justify-content: center;
+}
+.cs-phone-wall[data-view="list"] .cs-phone-card-title {
+  color: var(--text-primary);
+  text-shadow: none;
+}
+:root[data-theme="light"] .cs-phone-wall[data-view="list"] .cs-phone-card-badge {
+  color: var(--text-secondary);
+  background: rgba(68, 54, 40, 0.08);
+  border-color: rgba(68, 54, 40, 0.14);
+}
+.cs-phone-wall[data-view="list"] .cs-phone-card-scrim,
+.cs-phone-wall[data-view="list"] .cs-phone-stack-edge { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-phone-wall .cs-phone-card-surface,
+  .cs-phone-wall .cs-phone-stack-edge,
+  .cs-phone-wall .cs-phone-card-image img,
+  .cs-phone-card[data-just-dropped="true"] .cs-phone-card-surface,
+  .cs-phone-floating-ghost { transition: none; animation: none !important; transform: none !important; }
+  .cs-phone-wall .cs-card-sheen { opacity: 0 !important; }
+}
+
+:root[data-motion-off="true"] .cs-phone-wall .cs-phone-card-surface,
+:root[data-motion-off="true"] .cs-phone-wall .cs-phone-stack-edge,
+:root[data-motion-off="true"] .cs-phone-card-image img[data-thumb-ready="1"] {
+  transform: none !important;
+  animation: none !important;
+}
+
+/* Full-bleed cover image */
+.cs-phone-card-image {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface-media) 88%, transparent);
+  color: var(--text-muted);
+}
+
+.cs-phone-card-image img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  transition: transform calc(260ms * var(--motion-scale, 1)) var(--ease-card, ease-out);
+}
+
+.cs-phone-card-image img[data-thumb-ready="1"]:not([data-thumb-upgrade="1"]) {
+  animation: cs-thumb-reveal calc(190ms * var(--motion-scale, 1)) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+/* Soft multi-stop bottom scrim guarantees legibility over both bright and dark covers */
+.cs-phone-card-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 54%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(14, 12, 10, 0.72) 0%,
+    rgba(14, 12, 10, 0.36) 46%,
+    rgba(14, 12, 10, 0.08) 76%,
+    transparent 100%
+  );
+}
+
+/* Minimalist translucent footer overlay: album title + tabular count pill only */
+.cs-phone-card-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px 12px;
+  min-width: 0;
+}
+
+.cs-phone-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: rgba(252, 249, 244, 0.96);
+  text-shadow: 0 1px 6px rgba(10, 8, 6, 0.45);
+}
+
+.cs-phone-card-badge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(252, 249, 244, 0.92);
+  background: rgba(18, 16, 14, 0.42);
+  border: 1px solid rgba(255, 248, 238, 0.16);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+}
+
+.cs-phone-empty {
+  min-height: min(420px, 65vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-secondary);
+}
+
+.cs-phone-empty h2 { margin: 0; font-size: 1rem; color: var(--text-primary); }
+.cs-phone-breadcrumb, .cs-phone-confirm { display: flex; align-items: center; gap: 8px; }
+.cs-phone-breadcrumb { margin-bottom: 10px; }
+.cs-phone-confirm { margin-top: 12px; }
+
+.cs-phone-row select {
+  max-width: 100%;
+  color: inherit;
+  background: var(--bg-panel, Canvas);
+  border: 1px solid var(--border, GrayText);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.cs-phone-path {
+  flex: 1 1 9em;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-phone-albums {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 220px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+/* Visibility is separate from navigation, reordering and removing an import. */
+.cs-phone-nav, .cs-phone-tile { position: relative; min-width: 0; }
+.cs-phone-nav .cs-side-item { padding-right: 34px; }
+.cs-phone-nav .cs-phone-visibility {
+  position: absolute; inset: 50% 3px auto auto; transform: translateY(-50%);
+  width: 26px; height: 26px; color: var(--text-muted);
+}
+.cs-phone-nav .cs-phone-visibility[aria-pressed=true] { color: var(--accent); }
+.cs-phone-tile .cs-phone-card { width: 100%; }
+.cs-phone-hide {
+  position: absolute; z-index: 4; top: 8px; right: 8px; display: grid; place-items: center;
+  border: 1px solid #ffffff52; border-radius: 50%; width: 28px; height: 28px;
+  background: #141a30aa; color: white; cursor: pointer;
+}
+@media (hover: hover) {
+  .cs-phone-tile:not(:hover,:focus-within) .cs-phone-hide { opacity: 0; }
+}
+.cs-phone-wall[data-reordering] .cs-phone-hide { visibility: hidden; }
+.cs-phone-wall[data-view=list] .cs-phone-card-overlay { padding-right: 42px; }
+.cs-phone-management:empty { display: none; }
+.cs-phone-management { display: grid; justify-items: start; gap: 8px; padding-block: 6px; }
+.cs-phone-management summary { cursor: pointer; padding: 6px 10px; font-size: var(--text-sm); }
+.cs-phone-restore { display: flex; flex-wrap: wrap; gap: 6px; max-height: 28vh; overflow: auto; }
+.cs-phone-restore .cs-ghost-btn { max-width: 100%; height: auto; padding: 7px 10px; }
+.cs-phone-restore small { max-width: 26ch; overflow: hidden; text-overflow: ellipsis; opacity: .76; }

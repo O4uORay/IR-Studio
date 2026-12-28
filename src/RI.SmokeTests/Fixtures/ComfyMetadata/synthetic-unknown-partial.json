@@ -1,0 +1,60 @@
+{
+  "_fixture_note": {
+    "class_type": "FixtureNote",
+    "inputs": {
+      "text": "Synthetic fixture: unknown and malformed nodes must not discard known results."
+    }
+  },
+  "bad": {
+    "class_type": "NoInputs"
+  },
+  "custom": {
+    "class_type": "ThirdPartyMysteryNode",
+    "inputs": {
+      "value": 123
+    }
+  },
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "base-model.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["1", 1],
+      "text": "known positive"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": ["1", 1],
+      "text": "known negative"
+    }
+  },
+  "4": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 512,
+      "height": 512,
+      "batch_size": 1
+    }
+  },
+  "5": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 303,
+      "steps": 15,
+      "cfg": 4.0,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1.0,
+      "model": ["1", 0],
+      "positive": ["2", 0],
+      "negative": ["3", 0],
+      "latent_image": ["4", 0]
+    }
+  }
+}

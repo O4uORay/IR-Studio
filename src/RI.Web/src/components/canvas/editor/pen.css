@@ -1,0 +1,41 @@
+/* Shared normalized path surface. Each consumer supplies the displayed pixel dimensions. */
+svg.ir-pen-surface {
+  position:absolute;
+  inset:0;
+  display:block;
+  overflow:visible;
+  user-select:none;
+  touch-action:none;
+  pointer-events:auto;
+  cursor:crosshair;
+  fill:none;
+  stroke:none;
+  shape-rendering:geometricPrecision;
+}
+.ir-pen-surface :is(path,line,rect,circle){vector-effect:non-scaling-stroke}
+.ir-pen-surface :is(.pen-halo,.pen-edge,.pen-hit){fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ir-pen-surface :is(.pen-halo,.pen-edge,line){pointer-events:none}
+.ir-pen-surface .pen-halo{stroke:#10243ed1;stroke-width:3px}
+.ir-pen-surface .pen-edge{stroke:#80caff;stroke-width:1.45px}
+.ir-pen-surface .pen-hit{stroke:transparent;stroke-width:12px;pointer-events:stroke;cursor:copy}
+.ir-pen-surface g:has(>.pen-hit:hover)>.pen-edge{stroke:#ffe19b;stroke-width:2px}
+.ir-pen-surface rect[data-act=knot] {
+  fill:#f3faff;
+  stroke:#157dd0;
+  stroke-width:1.75px;
+  cursor:move;
+  filter:drop-shadow(0 0 1px #08162c);
+}
+.ir-pen-surface rect[data-act=knot][data-selected=true]{fill:#288af2;stroke:#e3f5ff}
+.ir-pen-surface rect[data-act=knot][rx="4"]{fill:#82ccff;stroke:#122b4f;cursor:pointer}
+.ir-pen-surface rect[data-act=knot]:hover{fill:#e3f7ff;stroke:#0979ef;stroke-width:2px}
+.ir-pen-surface line{stroke:#ffc56d;stroke-width:1.25px;filter:drop-shadow(0 0 1px #161622)}
+.ir-pen-surface circle[data-act]{fill:#ffbf51;stroke:#51360f;stroke-width:1.2px;cursor:grab}
+.ir-pen-surface circle[data-act]:hover{fill:#ffc95d;stroke:#fff5d6;stroke-width:1.7px}
+.ir-pen-surface circle[data-act]:active{cursor:grabbing}
+.ir-pen-surface.pen-direct{cursor:default}
+.ir-pen-surface.pen-corner rect[data-act=knot]{cursor:crosshair}
+.ir-pen-surface.pen-remove rect[data-act=knot]{cursor:pointer}
+.ir-pen-surface.pen-remove rect[data-act=knot]:hover{stroke:#ff8174;fill:#552633}
+svg.ir-pen-surface:is([disabled],[aria-disabled=true],[style*="pointer-events: none"]),
+svg.ir-pen-surface:is([disabled],[aria-disabled=true],[style*="pointer-events: none"]) *{pointer-events:none!important}

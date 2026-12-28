@@ -1,0 +1,48 @@
+/* Record sleeves pick up the surrounding canvas and theme. */
+.ir-music {padding:22px clamp(22px,4%,64px) 160px;max-width:1560px;margin:auto;--wash:color-mix(in srgb,var(--text-primary) 6%,transparent);font-variant-numeric:tabular-nums}
+.ir-music button,.ir-cover-actions button,.ir-cover-grid button {background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:0}
+.ir-music button:disabled {opacity:.45;cursor:default}
+.ir-music-head,.ir-music nav,.ir-filters,.ir-music header,.ir-return,.ir-cover-actions {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ir-music nav,.ir-music-head>button,.ir-cover-actions button {background:var(--wash,#98887324);border:1px solid #a28a6b28;padding:4px;border-radius:99px;gap:4px;backdrop-filter:blur(18px);box-shadow:inset 0 1px #fff2}
+.ir-music nav button,.ir-music-head>button,.ir-cover-actions button {padding:8px 19px;border-radius:24px;display:flex;align-items:center;gap:7px}
+.ir-music-head>button {margin-left:auto;font-size:12px}
+.ir-music nav button[aria-pressed=true],.ir-music header nav button:first-child {background:var(--text-primary);color:#27231e;box-shadow:0 2px 6px #0002}
+:root[data-theme=light] .ir-music nav button[aria-pressed=true],:root[data-theme=light] .ir-music header nav button:first-child {color:#fffbf5}
+.ir-music small,.ir-music p,.ir-track span:not(.ir-sleeve) {color:var(--text-secondary);font-size:12px}
+.ir-music button:hover,.ir-cover-actions button:hover {color:var(--accent)}
+.ir-filters {margin:24px 0 0;gap:24px}
+.ir-filters button {font-size:13px;padding-bottom:6px;opacity:.62;border-bottom:2px solid transparent}
+.ir-filters button[aria-pressed=true] {opacity:1;border-color:#c79457}
+.ir-music h3 {margin:26px 0 16px;letter-spacing:.04em;font-size:17px}
+.ir-music h3 small {font-weight:400;margin-left:6px}
+.ir-records {display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:26px}
+.ir-records button {text-align:left;transition:transform .19s;position:relative;min-width:0;isolation:isolate;content-visibility:auto;contain-intrinsic-size:auto 228px}
+.ir-records .album {padding-right:13%}
+.ir-records .album:before {content:'';position:absolute;top:3%;right:1%;width:79%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#161514aa 0 1px,#0001 1.5px 2px),conic-gradient(#161413,#6c6965,#212121,#171616,#999,#191817);box-shadow:1px 3px 7px #0003}
+.ir-sleeve {aspect-ratio:1;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:10%;border-radius:5px;box-shadow:inset 2px 0 2px #fff5,0 6px 12px #24190926;color:#39332b;background-image:repeating-linear-gradient(47deg,#fff1 0 1px,transparent 1px 3px),radial-gradient(circle at 72% 42%,#ffffff38 0 24%,transparent 24.5%)}
+.ir-sleeve strong {font:600 19px/1.28 Georgia,'Songti SC',serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ir-sleeve small {color:inherit;letter-spacing:.1em;font-size:10px}
+.ir-sleeve img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ir-records .artist {text-align:center}
+.artist .ir-sleeve {border-radius:50%;width:86%;margin:auto;justify-content:center;gap:12px}
+.ir-records b,.ir-records button>small,.ir-track>span,.ir-track button {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ir-records b {margin:13px 0 4px;font-size:14px}
+.ir-music header {margin:26px 0;gap:32px}
+.ir-music header>.ir-sleeve {width:164px;padding:16px}
+.ir-music header h2 {font-size:26px;margin:0;overflow-wrap:anywhere}
+.ir-track {display:grid;grid-template-columns:28px 40px 2fr 1fr 55px 28px;align-items:center;gap:14px;border-top:1px solid var(--wash);padding:9px 6px}
+.ir-track:hover {background:var(--wash)}
+.ir-track button {text-align:left;padding:8px 0}
+.ir-track .ir-sleeve {padding:3px;justify-content:center}
+.ir-track .ir-sleeve small {display:none}
+.ir-track strong {font-size:10px}
+.ir-edit-layer {position:fixed;inset:0;z-index:2600}
+.ir-cover-actions {font-size:12px;gap:5px}
+.ir-cover-actions button {padding:6px 10px}
+.ir-cover-grid {display:grid;grid-template-columns:repeat(6,1fr);gap:6px;overflow:auto;min-height:80px;max-height:160px}
+.ir-cover-grid img {width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px}
+.cs-vms-meta-modal {overflow:auto}
+@media(prefers-reduced-motion:reduce){.ir-records button{transform:none!important}}
+
+.cs-vms-center-label .ir-sleeve {width:100%;height:100%;align-items:center;justify-content:space-around;text-align:center}
+.ir-sleeve:has(img) :is(strong,small) {visibility:hidden}

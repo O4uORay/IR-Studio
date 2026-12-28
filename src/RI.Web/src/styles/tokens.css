@@ -1,0 +1,219 @@
+/* ==========================================================================
+   IR Studio Design System — Direction C: 浮岛画廊 (Canvas Studio)
+   Warm Charcoal (Dark) & Ivory Paper (Light) + Amber Gold-Bronze Accent
+   ========================================================================== */
+
+:root {
+  /* Typography — System & local-first sans stack (safe under WebView2 about:blank) */
+  --font-ui: "Inter", "Segoe UI Variable Text", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --leading-tight: 1.28;
+  --leading-base: 1.5;
+  --leading-relaxed: 1.65;
+
+  /* Spacing scale (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius scale */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Structural dimensions — slim Japanese minimalist drawers, full-height gallery without bottom statusbar */
+  --size-titlebar: 38px;
+  --size-sidebar: 196px;
+  --size-inspector: 256px;
+  --size-bottom-bar: 0px;
+  --drawer-float-gap: 10px;
+  --island-top: 42px;
+  --island-radius: 16px;
+
+  /* Z-index hierarchy */
+  --z-base: 1;
+  --z-sticky: 15;
+  --z-floating-bar: 30;
+  --z-drawer: 45;
+  --z-dropdown: 65;
+  --z-context-menu: 85;
+  --z-modal: 110;
+  --z-toast: 140;
+  --z-viewer: 160;
+  --z-tooltip: 180;
+  --z-resize-edge: 200;
+
+  /* Motion tokens — unified 160ms–260ms Japanese minimalist curve */
+  --dur-instant: 120ms;
+  --dur-fast: 160ms;
+  --dur-normal: 220ms;
+  --dur-slow: 260ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-press: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Unified Japanese Minimalist Frosted Glass Material Family */
+  --glass-blur: 22px;
+  --glass-saturate: 125%;
+
+  /* Dark Theme (Default): Pure Matte Charcoal Ink (Flat Frosted Glass) */
+  --surface-canvas: #101216;
+  --surface-titlebar: #101216;
+  --surface-panel: #121418;
+  --surface-elevated: #1a1d23;
+  --surface-floating: rgba(18, 20, 24, 0.84);
+  --island-surface: rgba(18, 20, 24, 0.82);
+  --island-surface-pill: rgba(18, 20, 24, 0.82);
+  --glass-surface-elevated: rgba(20, 22, 27, 0.90);
+  --island-border-subtle: rgba(255, 255, 255, 0.085);
+  --glass-border-rim: rgba(255, 255, 255, 0.085);
+  --popover-surface: rgba(22, 25, 31, 0.93);
+  --popover-border: rgba(255, 255, 255, 0.12);
+  --popover-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 4px 12px rgba(0, 0, 0, 0.26);
+  --popover-radius: 12px;
+  --popover-backdrop: blur(20px) saturate(140%);
+  --island-highlight: inset 0 0 0 transparent;
+  --glass-highlight-top: inset 0 0 0 transparent;
+  --island-shadow-card: 0 10px 28px rgba(0, 0, 0, 0.34), 0 2px 8px rgba(0, 0, 0, 0.20);
+  --island-shadow-pill: 0 6px 18px rgba(0, 0, 0, 0.26), 0 1px 4px rgba(0, 0, 0, 0.16);
+  --glass-shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.24);
+  --card-border-subtle: rgba(255, 255, 255, 0.07);
+  --card-highlight-top: inset 0 0 0 transparent;
+  --card-shadow-rest: 0 4px 14px rgba(0, 0, 0, 0.34), 0 1px 3px rgba(0, 0, 0, 0.22);
+  --card-shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.46), 0 3px 10px rgba(0, 0, 0, 0.26);
+  --surface-hover: rgba(255, 255, 255, 0.065);
+  --surface-active: rgba(255, 255, 255, 0.11);
+  --surface-media: #121418;
+  --surface-input: rgba(0, 0, 0, 0.28);
+  --surface-scrim: rgba(10, 12, 16, 0.72);
+  --surface-lightbox: rgba(10, 12, 16, 0.94);
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-accent: rgba(217, 155, 67, 0.55);
+
+  --text-primary: rgba(246, 247, 249, 0.94);
+  --text-secondary: rgba(224, 228, 236, 0.82);
+  --text-muted: rgba(174, 182, 196, 0.58);
+  --text-on-accent: #17130E;
+
+  --accent: #D99B43;
+  --accent-hover: #E5AA54;
+  --accent-soft: rgba(217, 155, 67, 0.15);
+  --accent-ring: rgba(217, 155, 67, 0.32);
+  --ir-accent-start: #edb664;
+  --ir-accent-end: #bf7d28;
+  --ir-accent-gradient: linear-gradient(135deg, var(--ir-accent-start), var(--ir-accent-end));
+  --ir-accent-gradient-h: linear-gradient(90deg, var(--ir-accent-start), var(--ir-accent-end));
+  --ir-accent-soft: rgba(217, 155, 67, 0.16);
+  --ir-accent-border: rgba(217, 155, 67, 0.42);
+  --ir-accent-glow: rgba(217, 155, 67, 0.34);
+  --ir-accent-ink: #1c1917;
+
+  --semantic-danger: #E06C65;
+  --semantic-danger-soft: rgba(224, 108, 101, 0.15);
+  --semantic-favorite: #E87A90;
+  --semantic-success: #58B88A;
+  --semantic-ai: #C99A5B;
+  --semantic-ai-soft: rgba(201, 154, 91, 0.16);
+
+  /* Window controls (product semantics) */
+  --win-minimize: #28C840;
+  --win-maximize: #FEBC2E;
+  --win-close: #FF5F57;
+
+  /* Elevation shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.52);
+
+  --scrollbar-thumb: rgba(235, 226, 214, 0.26);
+  --scrollbar-thumb-hover: rgba(235, 226, 214, 0.46);
+  --scrollbar-thumb-active: rgba(217, 167, 106, 0.76);
+  --scrollbar-track-hover: rgba(235, 226, 214, 0.045);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  /* Light Theme: Warm Washi Paper Gallery */
+  --glass-blur: 20px;
+  --glass-saturate: 138%;
+  --surface-canvas: #F1EDE6;
+  --surface-titlebar: #F1EDE6;
+  --surface-panel: #FCF9F4;
+  --surface-elevated: #FFFFFF;
+  --surface-floating: rgba(252, 249, 244, 0.86);
+  --island-surface: rgba(252, 249, 244, 0.84);
+  --island-surface-pill: rgba(252, 249, 244, 0.78);
+  --glass-surface-elevated: rgba(252, 249, 244, 0.90);
+  --island-border-subtle: rgba(92, 74, 54, 0.135);
+  --glass-border-rim: rgba(88, 70, 50, 0.165);
+  --popover-surface: rgba(252, 249, 243, 0.93);
+  --popover-border: rgba(118, 100, 78, 0.18);
+  --popover-shadow: 0 14px 36px rgba(46, 36, 26, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --popover-radius: 12px;
+  --popover-backdrop: blur(20px) saturate(140%);
+  --island-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  --glass-highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --island-shadow-card: 0 12px 32px rgba(52, 40, 26, 0.105), 0 2px 7px rgba(52, 40, 26, 0.05);
+  --island-shadow-pill: 0 6px 20px rgba(52, 40, 26, 0.095), 0 1px 4px rgba(52, 40, 26, 0.045);
+  --glass-shadow-popover: 0 16px 38px rgba(48, 36, 24, 0.16), 0 4px 12px rgba(48, 36, 24, 0.08);
+  --card-border-subtle: rgba(88, 70, 50, 0.105);
+  --card-highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.56);
+  --card-shadow-rest: 0 2px 8px rgba(48, 36, 24, 0.075), 0 1px 2px rgba(48, 36, 24, 0.045);
+  --card-shadow-hover: 0 14px 30px rgba(48, 36, 24, 0.145), 0 3px 10px rgba(48, 36, 24, 0.07);
+  --surface-hover: #ECE8E0;
+  --surface-active: #E3DDD2;
+  --surface-media: #E8E4DC;
+  --surface-input: #F2EFE9;
+  --surface-scrim: rgba(28, 24, 20, 0.36);
+  --surface-lightbox: rgba(20, 18, 16, 0.93);
+
+  --border-subtle: rgba(38, 32, 24, 0.09);
+  --border-strong: rgba(38, 32, 24, 0.18);
+  --border-accent: rgba(180, 123, 43, 0.5);
+
+  --text-primary: #221E1A;
+  --text-secondary: #5D554B;
+  --text-muted: #847B70;
+  --text-on-accent: #FFFFFF;
+
+  --accent: #B47B2B;
+  --accent-hover: #9C6820;
+  --accent-soft: rgba(180, 123, 43, 0.12);
+  --accent-ring: rgba(180, 123, 43, 0.24);
+  --ir-accent-start: #c68937;
+  --ir-accent-end: #935c19;
+  --ir-accent-soft: rgba(180, 123, 43, 0.13);
+  --ir-accent-border: rgba(180, 123, 43, 0.34);
+  --ir-accent-glow: rgba(180, 123, 43, 0.26);
+  --ir-accent-ink: #ffffff;
+
+  --semantic-danger: #C74B44;
+  --semantic-danger-soft: rgba(199, 75, 68, 0.12);
+  --semantic-favorite: #D65772;
+  --semantic-success: #2F8E62;
+  --semantic-ai: #9E6B24;
+  --semantic-ai-soft: rgba(180, 123, 43, 0.13);
+
+  --shadow-sm: 0 2px 8px rgba(34, 28, 20, 0.08);
+  --shadow-md: 0 10px 28px rgba(34, 28, 20, 0.12);
+  --shadow-lg: 0 20px 52px rgba(34, 28, 20, 0.18);
+
+  --scrollbar-thumb: rgba(45, 38, 28, 0.24);
+  --scrollbar-thumb-hover: rgba(45, 38, 28, 0.42);
+  --scrollbar-thumb-active: rgba(180, 123, 43, 0.72);
+  --scrollbar-track-hover: rgba(45, 38, 28, 0.045);
+  color-scheme: light;
+}

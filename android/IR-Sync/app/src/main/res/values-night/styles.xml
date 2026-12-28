@@ -1,0 +1,10 @@
+<resources>
+    <style name="IrTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowBackground">#151727</item>
+        <item name="android:colorAccent">#B9C5FF</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+</resources>
+

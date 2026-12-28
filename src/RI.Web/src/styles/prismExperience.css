@@ -1,0 +1,48 @@
+/* Leave the photo edges visible below the two floating islands. Fade only the scroll surface. */
+.cs-shell:not(.zen-mode,.wall3d-mode) .cs-stage > .cs-canvas-scroll:has(.cs-masonry-stage,.cs-track-list) {
+  mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.1) 15px,rgba(0,0,0,.74) 52px,#000 88px);
+}
+.cs-shell:not(.zen-mode,.wall3d-mode)::after {
+  content:''; position:absolute; inset:0; z-index:54; pointer-events:none;
+  box-shadow:inset 0 1px 0 #ffffff36,inset 0 0 0 1px color-mix(in srgb,var(--text-primary) 9%,transparent);
+}
+:root[data-theme] :is(.cs-shell, .cs-anchored-modal) .cs-primary-btn:not(:disabled) {
+  color:var(--ir-action-ink,#fff); background:var(--ir-action-fill,#4b529b);
+}
+:root :where(button,[role="button"],select,input,textarea,[role="separator"],[data-effect-node]):focus-visible {
+  outline:2px solid var(--accent,currentColor); outline-offset:2px
+}
+:where(button:enabled,[role="button"]:not([aria-disabled="true"])):active {
+  filter:brightness(.9); box-shadow:inset 0 0 0 1px var(--accent-ring)
+}
+:where(button,[role="button"])[aria-pressed="true"]:not(:disabled) { border-color:var(--border-accent) }
+:where(button,[role="button"])[aria-busy="true"] {cursor:progress}
+.cs-gallery-card:not(.dragging-slot):active .cs-card-surface {
+  box-shadow:inset 0 0 0 2px var(--accent);filter:brightness(.93)
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion-off]) :where(button:not(:disabled),[role="button"]):not([draggable="true"]):active {scale:.976}
+  :root:not([data-motion-off]) .cs-card-fav[aria-pressed="true"] svg {
+    animation:ir-heart-hit calc(.26s * var(--motion-scale,1)) ease-out
+  }
+}
+@keyframes ir-heart-hit { 45% {scale:1.24} }
+.cs-shell .cs-toast.visible, .ir-task-notice {
+  position:fixed;z-index:9500;max-width:min(70vw,580px);overflow-wrap:anywhere;
+  color:var(--text-primary); background:var(--surface-elevated); border:1px solid var(--border-strong);
+  border-radius:12px; padding:10px 16px; box-shadow:var(--shadow-md);
+  pointer-events:none; font:500 13px/1.45 var(--font-ui);
+  display:flex; align-items:center;gap:10px
+}
+.cs-shell .cs-toast.visible {bottom:96px; opacity:1;visibility:visible}
+.cs-shell .cs-toast.visible button {
+  pointer-events:auto; border:0; color:var(--ir-action-ink); background:var(--ir-action-fill);
+  padding:4px 10px; border-radius:6px; flex:none;cursor:pointer
+}
+.ir-task-notice {right:20px;bottom:24px}
+.ir-task-notice::before {content:'';width:8px;height:8px;flex:none;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ir-task-notice[role=alert]::before {background:#cf4b46}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion-off]) .ir-task-notice[role=status]::before {animation:ir-active 1s ease-in-out alternate infinite}
+}
+@keyframes ir-active {to{opacity:.4;scale:.76}}

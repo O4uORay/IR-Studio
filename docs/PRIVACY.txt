@@ -1,0 +1,35 @@
+IR Studio · 隐私说明
+
+图库、笔记和创作工程保存在本机。媒体缓存与原始文件分开。请把用户资料目录当作私人文件保管，不要连同日志、数据库、二维码和 WebView2 资料一起发送。
+
+独立查看器可以读取同目录的媒体和字幕。最近播放、进度、按目录保存的偏好、模板和封面可能包含本地路径。可关闭连续浏览、清理播放历史。浏览默认不把文件加入素材库。勾选自动引用或手动收录后，素材库将记录源文件位置。编辑时可能生成本地合成图和临时转码。完整 .irprism 包含原图和图层数据，.ircut 可含源文件路径。分享前请检查另存的成图或视频。
+
+查看器、Prism 和 Cut 会在当前本机配置中保留编辑草稿，可能包括文件名、路径、图层、文字、时间轴和素材引用。在各自的「本地草稿」中管理记录。删除草稿不会删除源素材、引用资源、播放历史、正式工程或备份。私密相册用于隐藏，不能代替磁盘加密。卸载保留数据和缓存。
+
+本地诊断记录版本、时间、事件代码、运行环境和必要的性能数据。它不会自动上传或截屏。可在“偏好设置 → 状态与关于”预览、生成和清理报告。只分享自己检查过的 IR-Report-*.zip。留存上限为 7 天、10 份，在程序运行时清理。自己另存的副本需要自行管理。
+
+检查更新会匿名访问 GitHub 公开发行接口，服务端可能接收 IP 地址等常规网络信息。默认关闭自动检查，可在状态与关于页启用或关闭。不会发送资料库或账号信息。
+
+联网歌词查询、外部 AI 客户端和网页链接可能访问第三方服务。请先查看相关操作的提示和授权范围。IR Sync 使用明文局域网传输，手机会把所选素材、路径、时间和应用生成的标识发送给配对电脑。请只在可信网络使用，完成后停止接收。
+
+Windows 组件的同意记录只放在当前资料目录。文件名由 Windows 账户标识和应用位置的摘要派生。记录只含条款摘要、入口、时间和本地绑定信息，不包含账户明文、素材或密码，不会上传。换账号、更换程序目录、删除记录或条款更新后会重新询问。安装器和便携版不会把一份已同意的记录打入发行文件。
+
+WebView2 是微软运行环境。依照系统配置，它可能向微软发送必要和可选的诊断数据，也可接收自动更新。可选诊断设置见 Windows「隐私与安全性 → 诊断和反馈」。微软的收集说明见 https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy 。
+
+IR Studio · Privacy notice
+
+Your library, notes and projects stay on your device. Keep the data folder private. Do not share logs, databases, pairing codes or browser profiles.
+
+The viewer can read neighboring files and subtitles. Recent playback, progress, folder settings, templates and covers may contain local paths. You can disable folder browsing or clear playback history. By default, the viewer adds no files to the library. Manual or automatic references record source locations. Editing can create local composites and temporary transcodes. Complete .irprism snapshots contain original files and layers. An .ircut project may include file paths. Review rendered media before sharing.
+
+The viewer, Prism and Cut retain local project drafts in your current profile. These can contain file names, paths, text, layers, timelines and asset references. Manage them under Local drafts in each editor. Removing a draft does not remove files, linked resources, history, saved projects or backups. Private albums hide items without encrypting them. Uninstalling leaves data and caches in place.
+
+Local reports contain version, timing, event codes, environment and performance details. IR does not automatically upload reports or capture your screen for diagnostics. Use Preferences → About to review, generate or clear reports. Share only IR-Report-*.zip files you have checked. IR retains up to 10 reports for up to 7 days, cleaned while the app runs. Manage any copies you save separately.
+
+Update checks contact the public GitHub Releases API without credentials. GitHub may receive the usual network metadata, including your IP address. Automatic checks are off by default. You can change this in About. No library or account information is sent.
+
+Online lyrics, third-party AI clients and web links can contact external services. Review the scope before connecting. IR Sync sends the selected files, paths, timestamps and an app-generated identifier to your paired computer over unencrypted HTTP. Use a trusted local network and stop receiving after the transfer.
+
+Windows component acceptance stays in this profile. Its file name is derived from a digest of the Windows account identifier and application location. It records the terms revision, time, entry point and a local binding, with no plain account name, media or credentials. IR does not upload it. A different account or program folder, a missing record or a change of terms prompts a new decision. No acceptance record ships in the installer or portable ZIP.
+
+Microsoft WebView2 may send required and optional diagnostic data to Microsoft and receive updates according to Windows configuration. Manage optional data in Windows Diagnostics & feedback. See https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy

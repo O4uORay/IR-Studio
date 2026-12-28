@@ -1,0 +1,54 @@
+.ir-cut .ci-right .ci-tabs {height:31px;gap:7px;padding:0 11px}
+.ir-cut .ci-right .ci-tabs>svg:first-child {margin:0;color:var(--cut-accent)}
+.ir-cut .ci-right .ci-title {height:29px;padding-left:10px}
+.ir-cut .ci-right .ci-head {height:27px;background:var(--cut-panel)}
+.ir-cut .ci-right .ci-head:has(button[aria-expanded=true]) {color:var(--cut-text);background:color-mix(in srgb,var(--cut-text) 3%,var(--cut-panel))}
+.ir-cut .ci-right .ci-body {padding:4px 8px 6px;gap:2px}
+.ir-cut .ci-right .ci-row,.ir-cut .ci-right .ci-line {height:24px;gap:3px}
+.ir-cut .cut-inspector .ci-value input {cursor:ew-resize;padding:0 2px;height:21px;color:var(--cut-accent);border-radius:2px}
+.ir-cut .cut-inspector .ci-value input:focus {cursor:text}
+.ir-cut .cut-inspector .ci-value input:not(:hover,:focus) {background:transparent}
+.ir-cut .cut-inspector .ci-value input:hover:not(:focus){text-decoration:underline;text-underline-offset:2px}
+.ir-cut .cut-inspector .ci-value input::-webkit-inner-spin-button {appearance:none}
+.ir-cut .cut-inspector .ci-navigate {margin:1px 0 3px 18px}
+.ir-cut .cut-inspector .ci-open-curve {color:var(--cut-accent);font-size:11px;gap:2px;padding:0 4px}
+.ir-cut .ci-right .ci-align {display:flex;gap:4px;align-items:center;justify-content:space-evenly}
+.ir-cut .ci-right .ci-align button{flex:1}
+.ir-cut .ci-right .ci-align button:nth-of-type(4){margin-left:6px;position:relative}
+.ir-cut .ci-right .ci-align button:nth-of-type(4)::before {content:'';position:absolute;left:-6px;height:14px;border-left:1px solid var(--cut-line)}
+.ir-cut .ci-right .ci-font {justify-content:flex-start}
+.ir-cut .ci-right .ci-font .ci-row{flex:1}
+.ir-cut .ci-right .ci-font .ci-row>span{min-width:30px}
+.ir-cut .ci-right .ci-font input{width:auto;flex:1}
+.ir-cut .ci-right .ci-check{white-space:nowrap}
+.ir-cut .ci-right .ci-row .ci-check{margin-left:8px}
+.ir-cut .ci-left-effects{flex:1;min-height:0}
+.ir-cut .ci-left-effects .ci-effects{min-height:100%}
+@container cut-inspector (max-width:260px){
+  .ir-cut .cut-inspector .ci-navigate {margin-left:2px;flex-wrap:wrap}
+  .ir-cut .cut-inspector .ci-navigate .ci-icon {width:16px}
+  .ir-cut .cut-inspector .ci-navigate .ci-count {padding:0}
+  .ir-cut .cut-inspector .ci-open-curve {padding:1px}
+  .ir-cut .cut-inspector .ci-font .ci-row>span {display:none}
+}
+.ci-context,.ci-prism-flyout{position:fixed;z-index:130;padding:5px;border:1px solid var(--cut-line);border-radius:5px;box-shadow:0 9px 22px #0005;background:var(--cut-panel);color:var(--cut-text)}
+.ci-context{width:206px}
+.ci-prism-flyout{position:absolute;width:214px;max-height:min(360px,calc(100vh - 14px));overflow-y:auto}
+.ci-results{overflow-y:auto}
+.ci-context button,.ci-fx-search{display:flex;align-items:center;gap:9px;min-height:27px;width:100%;border-radius:3px;color:inherit;background:transparent;padding:0 8px;white-space:nowrap;font:inherit;font-size:12px;line-height:1.2}
+.ci-context button{text-align:left;cursor:pointer}
+.ci-context button:hover:not(:disabled),.ci-context button[aria-expanded=true]{color:var(--cut-text);background:var(--cut-hover)}
+.ci-context button i {flex:1}
+.ci-context small{color:var(--cut-muted);font-size:11px}
+.ci-context hr{border:0;height:1px;background:var(--cut-line);margin:4px 1px}
+.ci-fx-search {background:var(--cut-bg);color:var(--cut-muted);margin:0 0 5px}
+.ci-fx-search input {background:none;border:0;outline:0!important;min-width:0;flex:1;color:var(--cut-text);font-size:12px;user-select:text}
+.ci-fx-glyph{font:italic 13px Georgia,serif;width:14px;color:var(--cut-accent)}
+.ci-mini {height:17px;width:24px;overflow:hidden;display:inline-flex;position:relative;border-radius:2px;isolation:isolate}
+.ir-cut .ci-left-effects .ci-node>span {display:inline-flex;justify-content:center;align-items:center}
+.ci-fx-empty {display:grid;justify-items:center;gap:10px;padding:19px 6px;color:var(--cut-muted)}
+.ci-fx-empty .ci-add {min-width:85px}
+.ci-fx-empty>small{text-align:center}
+.ir-cut .ci-left-effects .ci-icon{flex-shrink:0}
+.ir-cut .ci-left-effects .ci-scroll .ci-effects{overflow:visible}
+

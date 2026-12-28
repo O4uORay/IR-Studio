@@ -1,0 +1,51 @@
+Windows 随附组件使用条件
+IR Studio · Microsoft.Windows.SDK.NET.Ref 10.0.19041.57
+
+适用范围
+本页仅适用于随 IR Studio 提供的 Microsoft.Windows.SDK.NET.dll 和 WinRT.Runtime.dll。两项组件的权利归各自权利人所有。请在同意后安装或使用。不同意请退出。以下条件不限制你使用 IR 进行创作、出售自己的作品或行使其他组件的独立许可。用户素材和工程备份数量不受本页限制。
+
+使用与保护
+你同意遵守本页条件，以及微软 Windows SDK 许可中适用于这两个组件的保护规定，特别是第 2(a)、5、7、8 节。仅可在 Windows 上随应用正常安装、运行。组件按许可提供，其他权利由权利人保留。允许保留一份仅供重新安装的组件备份。适用法律或独立许可另有规定的，以其为准。
+
+请保留版权、专利和商标声明，遵守技术限制以及适用的出口、目的地、最终用户和用途规定。不得绕过技术限制、修改、逆向工程、反编译或反汇编这些组件。未经允许不得额外复制、单独发布、转让、出租、出借组件或将其用于商业软件托管。向第三方披露组件本身的基准测试结果时，应遵守微软许可第 7 节的事先书面批准要求及适用例外。
+
+转交与分发
+本页不单独授予再分发权。如另获授权分发，请只在微软允许的范围内，将未经修改的组件连同提供实质主要功能的 Windows 程序、原声明和保护条款一并提供。仅限随特定安装程序分发的代码须保留在该安装程序中。你须先接受适用的分发条件，并要求后续分发者和外部最终用户同意至少提供同等保护的条款。不得以要求披露源码或允许修改组件的许可重新约束这些组件。不得随恶意、欺骗性或非法程序分发，不得以微软商标命名程序或暗示微软认可。发行方仍须独立履行版权声明、抗辩及赔偿等适用义务。
+
+其他运行环境和隐私
+WebView2 运行时和 Visual C++ 运行库适用各自的微软条款。已就绪时不会重复安装。WebView2 可能根据 Windows 设置向微软发送必需和可选诊断数据，并接收更新。可在 Windows 的“诊断和反馈”设置中管理可选数据。IR 的本机故障报告不会自动上传。
+
+本机只保留本次同意所需的版本摘要、时间和入口记录，按当前 Windows 用户和此份程序区分，不发送给作者。可在 Licenses 文件夹中再次阅读本页。
+
+微软 Windows SDK 许可
+https://aka.ms/WinSDKLicenseURL
+允许分发的文件清单
+https://learn.microsoft.com/en-us/legal/windows-sdk/redist#microsoftwindowssdknetref
+WebView2 隐私说明
+https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy
+
+Windows component terms
+IR Studio · Microsoft.Windows.SDK.NET.Ref 10.0.19041.57
+
+Scope
+These terms cover only Microsoft.Windows.SDK.NET.dll and WinRT.Runtime.dll supplied with IR Studio. Their owners retain their rights. Accept these terms before installing or using this build. If you decline, exit. These conditions do not restrict creative work, sales of your output, rights under separate licenses, or backups of your media and projects.
+
+Use and protection
+You agree to these terms and the applicable protective provisions of the Microsoft Windows SDK license, particularly sections 2(a), 5, 7 and 8. Install and run these unmodified components only with the application on Windows. They are licensed and all other rights are reserved. You may keep one backup copy of the components solely for reinstallation. Applicable law and independently granted rights take precedence where they provide otherwise.
+
+Preserve copyright, patent and trademark notices. Respect technical limitations and applicable export controls, including restrictions on destinations, end users and end use. Do not circumvent technical limits, modify, reverse engineer, decompile or disassemble the components. Unless authorized, do not make extra copies, publish them separately, transfer, rent, lease or lend them, or use them for commercial software hosting. Observe the prior written approval requirements and exceptions in section 7 for disclosure of component benchmark results to third parties.
+
+Distribution
+These terms grant no independent right to redistribute. If separately authorized, supply the unmodified components only as Microsoft permits, with a Windows program providing significant primary functionality, retaining the original notices and protections. Keep code distributable only in a particular installer in that installer. Agree to applicable distribution terms first. Require downstream distributors and external end users to agree to terms that provide at least equivalent protection. Do not subject the components to a license requiring disclosure of their source or rights to modify them. Do not distribute them in malicious, deceptive or unlawful programs. Do not name programs using Microsoft trademarks or imply Microsoft endorsement. Distributors remain responsible for applicable notices, defense and indemnity obligations.
+
+Other runtimes and privacy
+WebView2 Runtime and the Visual C++ Redistributable have their own Microsoft terms. Setup reuses compatible installations. WebView2 can send required and optional diagnostic data to Microsoft according to Windows settings and can receive updates. Manage optional data in Windows Diagnostics & feedback. IR does not automatically upload its local issue reports.
+
+A local record keeps the terms revision, time and point of acceptance for this Windows user and copy. It is not sent to the author. You can read these conditions again in Licenses.
+
+Microsoft Windows SDK license
+https://aka.ms/WinSDKLicenseURL
+Redistributable list
+https://learn.microsoft.com/en-us/legal/windows-sdk/redist#microsoftwindowssdknetref
+WebView2 data and privacy
+https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/data-privacy

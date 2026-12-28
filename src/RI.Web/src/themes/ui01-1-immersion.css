@@ -1,0 +1,782 @@
+/* ==========================================================================
+   IR Studio UI-01.1 — Deep Theme Immersion, Interactive Panoramic Scenes,
+   Theme-Specific Logo Hover FX & Personality-Driven Global Micro-Interactions
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. AUTOMATIC RECESSION WHEN GALLERY HAS USER ARTWORK (ARTWORK FIRST!)
+   -------------------------------------------------------------------------- */
+.gm-theme-atmosphere.is-with-assets .gm-sakura-branch {
+  opacity: 0.44;
+  transition: opacity 320ms var(--ease-out);
+}
+
+.gm-theme-atmosphere.is-with-assets.gm-atmo-rich .gm-sakura-branch {
+  opacity: 0.62;
+}
+
+.gm-theme-atmosphere.is-empty-stage .gm-sakura-branch {
+  opacity: 0.90;
+}
+
+.gm-theme-atmosphere.is-with-assets .gm-obs-corner {
+  opacity: 0.24;
+}
+
+.gm-theme-atmosphere.is-empty-stage .gm-obs-corner {
+  opacity: 0.62;
+}
+
+.gm-theme-atmosphere.is-with-assets .gm-obs-ruler {
+  opacity: 0.14;
+}
+
+.gm-theme-atmosphere.is-empty-stage .gm-obs-ruler {
+  opacity: 0.36;
+}
+
+/* --------------------------------------------------------------------------
+   2. PANORAMIC EMPTY-GALLERY STAGE LAYOUT
+   -------------------------------------------------------------------------- */
+.cs-state-box.gm-state-panoramic {
+  max-width: 740px !important;
+  width: min(720px, 94%);
+  margin-inline: auto;
+  padding: 16px 20px 26px;
+  gap: 10px;
+}
+
+.cs-state-box.gm-state-panoramic .gm-state-brand-icon {
+  width: 64px !important;
+  height: 64px !important;
+  margin-bottom: -2px;
+}
+
+.gm-empty-scene {
+  position: relative;
+  width: min(620px, 100%);
+  aspect-ratio: 560 / 236;
+  margin: 4px auto 6px;
+  cursor: default;
+  user-select: none;
+  border-radius: 16px;
+  overflow: hidden;
+  transition:
+    transform calc(360ms * var(--motion-scale, 1)) var(--ease-out),
+    box-shadow calc(360ms * var(--motion-scale, 1)) var(--ease-out);
+}
+
+.gm-empty-scene-hearth {
+  aspect-ratio: 560 / 248;
+  border-radius: 14px;
+}
+
+.gm-empty-scene-obsidian {
+  border-radius: 6px;
+}
+
+.gm-empty-scene .gm-scene-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   3. HANAMI SAKURA PANORAMIC SCENE & INTERACTIVE BLOOMING HOVER
+   -------------------------------------------------------------------------- */
+.gm-empty-scene-sakura {
+  box-shadow: 0 14px 36px rgba(106, 54, 74, 0.12);
+}
+
+.gm-empty-scene-sakura.is-dark {
+  box-shadow: 0 18px 42px rgba(4, 2, 12, 0.56);
+}
+
+.gm-empty-scene-sakura.is-hovered {
+  box-shadow: 0 18px 44px rgba(186, 94, 126, 0.22);
+}
+
+.gm-sak-mist {
+  animation: gm-sak-mist-drift 15s ease-in-out infinite alternate;
+}
+
+.gm-sak-mist-b {
+  animation-duration: 19s;
+  animation-direction: alternate-reverse;
+}
+
+.gm-sak-side-branch {
+  transform-box: fill-box;
+  animation: gm-sak-branch-breeze 7.5s ease-in-out infinite alternate;
+}
+
+.gm-sak-branch-l { transform-origin: left center; }
+.gm-sak-branch-r { transform-origin: right center; animation-delay: -2.8s; }
+
+.gm-sak-moon-halo {
+  transition: opacity 640ms cubic-bezier(0.18, 0.88, 0.28, 1);
+}
+
+.gm-empty-scene-sakura.is-hovered .gm-sak-moon-halo {
+  opacity: 1;
+}
+
+.gm-sak-hero-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 680ms cubic-bezier(0.18, 0.88, 0.28, 1), fill-opacity 680ms ease;
+}
+
+.gm-empty-scene-sakura.is-hovered .gm-sak-hero-aura {
+  transform: scale(1.42);
+  fill-opacity: 0.22;
+}
+
+.gm-sak-outer-petals,
+.gm-sak-inner-petals,
+.gm-sak-stamen {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 680ms cubic-bezier(0.18, 0.88, 0.28, 1);
+}
+
+.gm-empty-scene-sakura.is-hovered .gm-sak-outer-petals {
+  transform: scale(1.18) rotate(14deg);
+}
+
+.gm-empty-scene-sakura.is-hovered .gm-sak-inner-petals {
+  transform: scale(1.25) rotate(-20deg);
+}
+
+.gm-empty-scene-sakura.is-hovered .gm-sak-stamen {
+  transform: scale(1.15) rotate(10deg);
+}
+
+/* Gold-leaf ribbons wave & glide shimmer smoothly on hover */
+.gm-sak-gold-ribbons {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 620ms cubic-bezier(0.18, 0.88, 0.28, 1);
+}
+
+.gm-empty-scene-sakura.is-hovered .gm-sak-gold-ribbons {
+  transform: translateY(-2px) scaleX(1.02);
+}
+
+.gm-sak-gold-shimmer {
+  stroke-dasharray: 28 120;
+  stroke-dashoffset: 120;
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+.gm-empty-scene-sakura.is-hovered .gm-sak-gold-shimmer {
+  opacity: 0.95;
+  animation: gm-gold-ribbon-flow 1.85s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.gm-empty-scene-sakura.is-hovered .gm-sak-gold-shimmer-r {
+  animation-direction: reverse;
+}
+
+/* Gently scattered petals on hover enter (cooldown-throttled, never stacks) */
+.gm-sak-burst-petal {
+  animation: gm-sak-petal-scatter 1.35s cubic-bezier(0.18, 0.88, 0.28, 1) forwards;
+}
+
+.gm-sak-bp-p2 { animation-delay: 45ms; }
+.gm-sak-bp-p3 { animation-delay: 85ms; }
+.gm-sak-bp-p4 { animation-delay: 125ms; }
+.gm-sak-bp-p5 { animation-delay: 65ms; }
+.gm-sak-bp-p6 { animation-delay: 105ms; }
+
+.gm-ss-dot {
+  animation: gm-scene-snow-fall 5.2s linear infinite;
+}
+.gm-ss-2 { animation-delay: -1.6s; animation-duration: 6.4s; }
+.gm-ss-3 { animation-delay: -3.1s; animation-duration: 5.8s; }
+.gm-ss-4 { animation-delay: -4.2s; animation-duration: 7.0s; }
+
+@keyframes gm-sak-mist-drift {
+  from { transform: translateX(-18px); }
+  to { transform: translateX(20px); }
+}
+
+@keyframes gm-sak-branch-breeze {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.5deg); }
+}
+
+@keyframes gm-gold-ribbon-flow {
+  0% { stroke-dashoffset: 120; opacity: 0.2; }
+  35% { opacity: 1; }
+  100% { stroke-dashoffset: -40; opacity: 0.15; }
+}
+
+@keyframes gm-sak-petal-scatter {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.45) rotate(0deg); }
+  18% { opacity: 0.92; }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.08) rotate(var(--rot)); }
+}
+
+@keyframes gm-scene-snow-fall {
+  0% { transform: translate(0, -14px); opacity: 0; }
+  20% { opacity: 0.85; }
+  85% { opacity: 0.65; }
+  100% { transform: translate(-10px, 56px); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   4. NEO OBSIDIAN HUD PANORAMIC HOLOGRAPHIC CORE & INTERACTIVE CHARGE
+   -------------------------------------------------------------------------- */
+.gm-empty-scene-obsidian {
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.68);
+}
+
+.gm-obs-cursor-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    210px circle at var(--hx, 50%) var(--hy, 50%),
+    rgba(34, 211, 238, 0.18),
+    rgba(139, 92, 246, 0.09) 46%,
+    transparent 74%
+  );
+  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gm-empty-scene-obsidian.is-hovered .gm-obs-cursor-field {
+  opacity: 1;
+}
+
+.gm-obs-ring,
+.gm-obs-core-diamond,
+.gm-obs-core-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease, filter 280ms ease;
+}
+
+.gm-obs-ring-outer {
+  animation: gm-obs-spin-cw 28s linear infinite;
+}
+
+.gm-obs-ring-mid {
+  animation: gm-obs-spin-ccw 19s linear infinite;
+}
+
+.gm-obs-ring-inner {
+  animation: gm-obs-spin-cw 13s linear infinite;
+}
+
+.gm-empty-scene-obsidian.is-hovered .gm-obs-ring-outer {
+  transform: scale(1.11);
+  animation-duration: 9s;
+}
+
+.gm-empty-scene-obsidian.is-hovered .gm-obs-ring-mid {
+  transform: scale(1.16);
+  animation-duration: 6s;
+}
+
+.gm-empty-scene-obsidian.is-hovered .gm-obs-ring-inner {
+  transform: scale(1.22);
+  animation-duration: 4.5s;
+}
+
+.gm-empty-scene-obsidian.is-hovered .gm-obs-core-diamond {
+  transform: scale(1.24) rotate(45deg);
+  filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.85));
+}
+
+.gm-empty-scene-obsidian.is-hovered .gm-obs-core-aura {
+  transform: scale(1.28);
+  opacity: 1;
+}
+
+.gm-obs-laser-trace {
+  stroke-dasharray: 22 100;
+  stroke-dashoffset: 100;
+  opacity: 0.25;
+  transition: opacity 220ms ease;
+  animation: gm-obs-conduit-idle 4.8s linear infinite;
+}
+
+.gm-obs-lt-v1,
+.gm-obs-lt-v2 {
+  animation-delay: -2.2s;
+}
+
+.gm-empty-scene-obsidian.is-hovered .gm-obs-laser-trace {
+  opacity: 1;
+  animation: gm-obs-conduit-surge 0.95s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.gm-obs-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), filter 240ms ease;
+}
+
+.gm-empty-scene-obsidian.is-hovered .gm-obs-node {
+  transform: scale(1.28);
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.85));
+}
+
+.gm-obs-energy-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gm-obs-ripple-out 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes gm-obs-spin-cw {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+
+@keyframes gm-obs-spin-ccw {
+  from { rotate: 360deg; }
+  to { rotate: 0deg; }
+}
+
+@keyframes gm-obs-conduit-idle {
+  0% { stroke-dashoffset: 100; opacity: 0.14; }
+  40% { opacity: 0.42; }
+  100% { stroke-dashoffset: -24; opacity: 0.12; }
+}
+
+@keyframes gm-obs-conduit-surge {
+  0% { stroke-dashoffset: 100; opacity: 0.35; }
+  35% { opacity: 1; }
+  100% { stroke-dashoffset: -24; opacity: 0.25; }
+}
+
+@keyframes gm-obs-ripple-out {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  100% { transform: scale(3.5); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   5. NOEL HEARTH PANORAMIC STUDY & INTERACTIVE FIRE / TREE / GIFTS + SIDEBAR WREATH
+   -------------------------------------------------------------------------- */
+.gm-empty-scene-hearth {
+  box-shadow: 0 18px 46px rgba(2, 6, 4, 0.62), inset 0 1px 0 rgba(244, 210, 146, 0.24);
+}
+
+.gm-h-ambient-wash,
+.gm-h-floor-glow,
+.gm-h-embers {
+  transition: opacity 520ms cubic-bezier(0.24, 0.84, 0.34, 1);
+}
+
+.gm-empty-scene-hearth.is-hovered .gm-h-ambient-wash {
+  opacity: 1;
+  filter: brightness(1.22);
+}
+
+.gm-empty-scene-hearth.is-hovered .gm-h-floor-glow {
+  opacity: 0.46;
+}
+
+.gm-h-flame-cluster {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 520ms cubic-bezier(0.24, 0.84, 0.34, 1), filter 480ms ease;
+}
+
+.gm-empty-scene-hearth.is-hovered .gm-h-flame-cluster {
+  transform: scaleY(1.24) scaleX(1.06);
+  filter: brightness(1.16) drop-shadow(0 0 10px rgba(255, 166, 62, 0.55));
+}
+
+/* Window snow slowly drifting outside */
+.gm-ws {
+  animation: gm-win-snow-drop 5.6s linear infinite;
+}
+.gm-ws-2 { animation-delay: -1.9s; animation-duration: 6.8s; }
+.gm-ws-3 { animation-delay: -3.5s; animation-duration: 6.1s; }
+
+/* Extra golden sparks rising when fireplace hovered */
+.gm-hs {
+  animation: gm-hover-spark-rise 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.gm-hs-2 { animation-delay: 80ms; }
+.gm-hs-3 { animation-delay: 160ms; }
+.gm-hs-4 { animation-delay: 240ms; }
+
+/* Sequential bottom-to-top Christmas tree lights cascade on hover! */
+.gm-h-tree-bulb {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.58;
+  transition:
+    opacity 320ms ease calc(var(--step, 1) * 44ms),
+    transform 360ms cubic-bezier(0.24, 0.84, 0.34, 1) calc(var(--step, 1) * 44ms),
+    filter 320ms ease calc(var(--step, 1) * 44ms);
+}
+
+.gm-empty-scene-hearth.is-hovered .gm-h-tree-bulb {
+  opacity: 1;
+  transform: scale(1.38);
+  filter: drop-shadow(0 0 5px rgba(255, 224, 138, 0.92));
+}
+
+.gm-h-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 480ms cubic-bezier(0.24, 0.84, 0.34, 1), filter 420ms ease;
+}
+
+.gm-empty-scene-hearth.is-hovered .gm-h-star {
+  transform: scale(1.24) rotate(12deg);
+  filter: drop-shadow(0 0 9px rgba(255, 224, 130, 0.95));
+}
+
+.gm-h-gift {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.gm-empty-scene-hearth.is-hovered .gm-h-gift-l {
+  animation: gm-gift-rock 680ms cubic-bezier(0.24, 0.84, 0.34, 1) 90ms both;
+}
+
+.gm-empty-scene-hearth.is-hovered .gm-h-gift-c {
+  animation: gm-gift-rock 720ms cubic-bezier(0.24, 0.84, 0.34, 1) 170ms both;
+}
+
+.gm-empty-scene-hearth.is-hovered .gm-h-gift-r {
+  animation: gm-gift-rock 650ms cubic-bezier(0.24, 0.84, 0.34, 1) 250ms both;
+}
+
+/* Sidebar-Exclusive Holly Wreath & Brushed-Brass Bells (Distinct from Center Fireplace!) */
+.gm-hearth-scene-sidebar {
+  height: 70px !important;
+  pointer-events: auto !important;
+  cursor: default;
+  transition: border-color 260ms ease, box-shadow 260ms ease;
+}
+
+.gm-hearth-scene-sidebar:hover {
+  border-color: rgba(240, 198, 122, 0.50);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 174, 0.28), 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.gm-hearth-wreath-plaque {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gm-wreath-bells {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+
+.gm-hearth-scene-sidebar:hover .gm-wreath-bells {
+  animation: gm-bell-chime 760ms cubic-bezier(0.24, 0.84, 0.34, 1);
+}
+
+@media (max-height: 700px) {
+  .gm-hearth-scene-sidebar {
+    height: 26px !important;
+  }
+  .gm-hearth-scene-sidebar .gm-hearth-wreath-plaque {
+    display: none;
+  }
+  .gm-hearth-scene-sidebar .gm-hearth-compact-trim {
+    display: block;
+  }
+}
+
+@keyframes gm-win-snow-drop {
+  0% { transform: translate(0, -10px); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translate(-8px, 68px); opacity: 0; }
+}
+
+@keyframes gm-hover-spark-rise {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translate(4px, -44px) scale(0.35); opacity: 0; }
+}
+
+@keyframes gm-gift-rock {
+  0% { transform: rotate(0deg); }
+  24% { transform: rotate(-3.6deg); }
+  56% { transform: rotate(2.8deg); }
+  80% { transform: rotate(-1.2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes gm-bell-chime {
+  0% { transform: rotate(0deg); }
+  22% { transform: rotate(8deg); }
+  48% { transform: rotate(-7deg); }
+  74% { transform: rotate(3.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* --------------------------------------------------------------------------
+   6. THEME-EXCLUSIVE IR LOGO (06 CAT MARK) HOVER INTERACTIONS
+      Preserves original 06 silhouette 100%; never changes Ray app icon.
+   -------------------------------------------------------------------------- */
+.gm-logo-interactive {
+  position: relative;
+  overflow: visible !important;
+}
+
+.gm-logo-fx-ring,
+.gm-logo-fx-petal {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.gm-logo-fx-ring {
+  inset: -3px;
+  border-radius: inherit;
+  transition: opacity 280ms var(--ease-out), transform 320ms var(--ease-out);
+}
+
+/* Sakura Logo Hover: Gentle ear lift + gold-blossom halo + drifting mini petals */
+:root[data-skin="sakura"] .gm-logo-interactive .gm-logo-fx-ring {
+  border-radius: 999px;
+  border: 1px solid var(--gm-sakura-gold);
+  box-shadow: 0 0 12px var(--accent-soft);
+  transform: scale(0.84);
+}
+
+:root[data-skin="sakura"] .gm-logo-interactive:hover .gm-logo-fx-ring {
+  opacity: 0.92;
+  transform: scale(1.08);
+}
+
+:root[data-skin="sakura"] .gm-logo-interactive:hover :is(.gm-titlebar-logo-06, .gm-empty-cat-mark) {
+  transform: translateY(-1.5px) rotate(-4deg) scale(1.09);
+  color: var(--accent);
+}
+
+:root[data-skin="sakura"] .gm-logo-interactive .gm-logo-fx-petal {
+  width: 6px;
+  height: 4px;
+  border-radius: 80% 0 80% 0;
+  background: var(--gm-sakura-blossom);
+  border: 0.5px solid var(--gm-sakura-blossom-edge);
+  top: 2px;
+  right: 0;
+}
+
+:root[data-skin="sakura"] .gm-logo-interactive .gm-lfp-b {
+  top: 10px;
+  left: -2px;
+  right: auto;
+}
+
+:root[data-skin="sakura"] .gm-logo-interactive:hover .gm-lfp-a {
+  animation: gm-logo-petal-drift-a 880ms cubic-bezier(0.18, 0.88, 0.28, 1) forwards;
+}
+
+:root[data-skin="sakura"] .gm-logo-interactive:hover .gm-lfp-b {
+  animation: gm-logo-petal-drift-b 960ms cubic-bezier(0.18, 0.88, 0.28, 1) 110ms forwards;
+}
+
+/* Obsidian Logo Hover: Cyan-violet optical calibration reticle + crisp precision pulse */
+:root[data-skin="obsidian"] .gm-logo-interactive .gm-logo-fx-ring {
+  border-radius: 4px;
+  border: 1px dashed rgba(34, 211, 238, 0.78);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.28), inset 0 0 8px rgba(139, 92, 246, 0.22);
+  transform: scale(1.18);
+}
+
+:root[data-skin="obsidian"] .gm-logo-interactive:hover .gm-logo-fx-ring {
+  opacity: 1;
+  transform: scale(1.0);
+  animation: gm-obs-logo-lock 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-skin="obsidian"] .gm-logo-interactive:hover :is(.gm-titlebar-logo-06, .gm-empty-cat-mark) {
+  transform: scale(1.08);
+  color: #22D3EE;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.72));
+}
+
+/* Hearth Logo Hover: Warm hearth firelight glow + brushed-brass gleam */
+:root[data-skin="hearth"] .gm-logo-interactive .gm-logo-fx-ring {
+  border-radius: 12px;
+  border: 1px solid rgba(242, 198, 118, 0.65);
+  background: radial-gradient(circle, rgba(242, 160, 62, 0.22), transparent 72%);
+  transform: scale(0.90);
+}
+
+:root[data-skin="hearth"] .gm-logo-interactive:hover .gm-logo-fx-ring {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+:root[data-skin="hearth"] .gm-logo-interactive:hover :is(.gm-titlebar-logo-06, .gm-empty-cat-mark) {
+  transform: translateY(-1.5px) scale(1.08);
+  color: #F6CF80;
+  filter: drop-shadow(0 0 8px rgba(242, 168, 72, 0.56));
+}
+
+@keyframes gm-logo-petal-drift-a {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(12px, -10px) rotate(48deg) scale(1); }
+}
+
+@keyframes gm-logo-petal-drift-b {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-12px, 10px) rotate(-52deg) scale(1); }
+}
+
+@keyframes gm-obs-logo-lock {
+  0% { transform: scale(1.24); opacity: 0.25; }
+  100% { transform: scale(1.0); opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   7. THEME-PERSONALITY MICRO-INTERACTIONS ACROSS ALL CONTROLS
+      Sakura   = Soft, Airy, Graceful (1.12x ease-out, blossom ink glow)
+      Obsidian = Crisp, Mechanical, Fast (0.78x snap, cyan-violet optical lock)
+      Hearth   = Warm, Grounded, Steady (1.06x smooth, amber-brass warmth)
+   -------------------------------------------------------------------------- */
+:root[data-skin="sakura"] {
+  --ease-menu-out: cubic-bezier(0.18, 0.88, 0.28, 1);
+  --dur-menu-in: 178ms;
+  --dur-press: 115ms;
+}
+
+:root[data-skin="obsidian"] {
+  --ease-menu-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-menu-in: 132ms;
+  --dur-press: 85ms;
+}
+
+:root[data-skin="hearth"] {
+  --ease-menu-out: cubic-bezier(0.24, 0.84, 0.34, 1);
+  --dur-menu-in: 168ms;
+  --dur-press: 108ms;
+}
+
+/* Sidebar folding chevrons, navigation indicators & smooth row lift */
+.cs-folder-chevron {
+  transition: transform calc(165ms * var(--motion-scale, 1)) var(--ease-menu-out), color 120ms ease;
+}
+
+:root[data-skin="obsidian"] .cs-folder-chevron {
+  transition-duration: calc(110ms * var(--motion-scale, 1));
+}
+
+:root[data-skin="sakura"] .cs-side-item:not(.cs-media-category-select):hover,
+:root[data-skin="sakura"] .cs-folder-row:hover {
+  transform: translateX(3px);
+}
+
+:root[data-skin="obsidian"] .cs-side-item:not(.cs-media-category-select):hover,
+:root[data-skin="obsidian"] .cs-folder-row:hover {
+  transform: translateX(2px);
+  box-shadow: inset 2px 0 0 rgba(34, 211, 238, 0.55);
+}
+
+:root[data-skin="hearth"] .cs-side-item:not(.cs-media-category-select):hover,
+:root[data-skin="hearth"] .cs-folder-row:hover {
+  background: linear-gradient(90deg, rgba(226, 172, 92, 0.12), transparent 88%);
+}
+
+/* Top search bar focus personality */
+.cs-search-box {
+  transition:
+    border-color calc(160ms * var(--motion-scale, 1)) var(--ease-menu-out),
+    box-shadow calc(180ms * var(--motion-scale, 1)) var(--ease-menu-out),
+    background-color calc(150ms * var(--motion-scale, 1)) ease;
+}
+
+:root[data-skin="sakura"] .cs-search-box.is-focused {
+  border-color: var(--gm-sakura-gold) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+:root[data-skin="obsidian"] .cs-search-box.is-focused {
+  border-color: #22D3EE !important;
+  box-shadow: 0 0 0 1px #22D3EE, 0 0 14px rgba(34, 211, 238, 0.24) !important;
+}
+
+/* Range sliders, checkboxes, radio cards & switch tactile feedback */
+input[type="range"] {
+  transition: filter 120ms ease;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  transition: transform calc(110ms * var(--motion-scale, 1)) var(--ease-menu-out), box-shadow 120ms ease;
+}
+
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  transition: transform calc(95ms * var(--motion-scale, 1)) var(--ease-menu-out), filter 110ms ease;
+}
+
+input[type="checkbox"]:active,
+input[type="radio"]:active {
+  transform: scale(0.9);
+}
+
+.gm-skin-card {
+  transition:
+    transform calc(180ms * var(--motion-scale, 1)) var(--ease-menu-out),
+    border-color calc(160ms * var(--motion-scale, 1)) ease,
+    box-shadow calc(180ms * var(--motion-scale, 1)) ease;
+}
+
+.gm-skin-card:hover {
+  transform: translateY(-2px);
+}
+
+.gm-skin-card:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Theme & light/dark toggle button icon micro-rotation */
+.cs-titlebar-theme-btn svg {
+  transition: transform calc(260ms * var(--motion-scale, 1)) var(--ease-menu-out);
+}
+
+.cs-titlebar-theme-btn:hover svg {
+  transform: rotate(18deg) scale(1.08);
+}
+
+.cs-titlebar-theme-btn:active svg {
+  transform: rotate(45deg) scale(0.92);
+}
+
+/* Toast success / error / status crisp feedback */
+.cs-toast {
+  animation: cs-toast-in calc(190ms * var(--motion-scale, 1)) var(--ease-menu-out) both;
+}
+
+/* Pause & reduced-motion hard guard for all UI-01.1 scenes */
+.gm-empty-scene.is-paused *,
+:root[data-motion-off="true"] .gm-empty-scene *,
+:root[data-ir-background] .gm-empty-scene * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-empty-scene *,
+  .gm-logo-interactive * {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

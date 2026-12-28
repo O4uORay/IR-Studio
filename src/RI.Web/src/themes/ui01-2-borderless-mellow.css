@@ -1,0 +1,1140 @@
+/* ==========================================================================
+   IR Studio UI-01.2 — Borderless Integrated Theme Environments &
+   Mellow Flagship Liquid Aurora Glass Skin
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CLEAN BORDERLESS EMPTY-GALLERY STAGE (ZERO RECTANGULAR CARD BOXES!)
+   -------------------------------------------------------------------------- */
+.cs-state-box.gm-state-borderless {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 20px 24px 36px;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.gm-center-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  user-select: none;
+  margin-bottom: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   2. MELLOW FLAGSHIP · LIQUID AURORA GLASS DYNAMIC ENVIRONMENT
+      Multi-layer Aurora (Daylight + Dark Starlit Night), Bokeh Orbs & Soft Cursor Glow
+      Automatically yields to custom wallpapers (.is-custom-bg) & recedes with assets
+   -------------------------------------------------------------------------- */
+.gm-atmo-mellow {
+  z-index: 0;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 45%;
+  --mellow-cursor-op: 0;
+}
+
+.gm-mellow-aurora-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gm-atmo-mellow.is-with-assets .gm-mellow-aurora-field {
+  opacity: 0.42;
+}
+
+.gm-atmo-mellow.gm-atmo-gentle .gm-mellow-aurora-field {
+  opacity: 0.56;
+}
+
+.gm-atmo-mellow.gm-atmo-rich.is-empty-stage .gm-mellow-aurora-field {
+  opacity: 1;
+}
+
+/* Drifting borderless aurora ribbons (pure GPU transform, zero heavy live blur) */
+.gm-mellow-ribbon {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Light-mode translucent air aurora: closest-side mathematical zero-edge falloff */
+.gm-atmo-mellow.is-light .gm-mellow-ribbon-a {
+  width: 92vw;
+  height: 68vh;
+  top: -22vh;
+  left: -18vw;
+  background: radial-gradient(
+    closest-side,
+    rgba(130, 198, 255, 0.34) 0%,
+    rgba(126, 236, 214, 0.22) 34%,
+    rgba(186, 152, 255, 0.08) 64%,
+    transparent 100%
+  );
+  animation: gm-mellow-aurora-a 26s ease-in-out infinite alternate;
+}
+
+.gm-atmo-mellow.is-light .gm-mellow-ribbon-b {
+  width: 90vw;
+  height: 70vh;
+  right: -18vw;
+  bottom: -22vh;
+  background: radial-gradient(
+    closest-side,
+    rgba(182, 146, 255, 0.32) 0%,
+    rgba(255, 174, 212, 0.22) 36%,
+    rgba(148, 212, 255, 0.08) 66%,
+    transparent 100%
+  );
+  animation: gm-mellow-aurora-b 32s ease-in-out infinite alternate;
+}
+
+.gm-atmo-mellow.is-light .gm-mellow-ribbon-c {
+  width: 78vw;
+  height: 58vh;
+  top: 20vh;
+  left: 12vw;
+  background: radial-gradient(
+    closest-side,
+    rgba(122, 238, 216, 0.22) 0%,
+    rgba(255, 192, 224, 0.14) 42%,
+    transparent 100%
+  );
+  animation: gm-mellow-aurora-c 36s ease-in-out infinite alternate;
+}
+
+/* Dark-mode exclusive Starlit Night Aurora (zero geometric contour) */
+.gm-atmo-mellow.is-dark .gm-mellow-ribbon-a {
+  width: 94vw;
+  height: 70vh;
+  top: -20vh;
+  left: -16vw;
+  background: radial-gradient(
+    closest-side,
+    rgba(56, 224, 200, 0.20) 0%,
+    rgba(96, 152, 255, 0.14) 36%,
+    rgba(148, 114, 255, 0.05) 66%,
+    transparent 100%
+  );
+  animation: gm-mellow-aurora-a 28s ease-in-out infinite alternate;
+}
+
+.gm-atmo-mellow.is-dark .gm-mellow-ribbon-b {
+  width: 92vw;
+  height: 72vh;
+  right: -18vw;
+  bottom: -20vh;
+  background: radial-gradient(
+    closest-side,
+    rgba(154, 118, 255, 0.22) 0%,
+    rgba(228, 128, 204, 0.13) 38%,
+    rgba(72, 186, 228, 0.05) 68%,
+    transparent 100%
+  );
+  animation: gm-mellow-aurora-b 34s ease-in-out infinite alternate;
+}
+
+.gm-atmo-mellow.is-dark .gm-mellow-ribbon-c {
+  width: 80vw;
+  height: 60vh;
+  top: 18vh;
+  left: 14vw;
+  background: radial-gradient(
+    closest-side,
+    rgba(90, 214, 230, 0.13) 0%,
+    rgba(176, 128, 255, 0.08) 44%,
+    transparent 100%
+  );
+  animation: gm-mellow-aurora-c 38s ease-in-out infinite alternate;
+}
+
+/* Soft local cursor aurora response (pure CSS variables, 0 React re-renders) */
+.gm-mellow-cursor-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--mellow-cursor-op, 0);
+  transition: opacity 360ms ease;
+  background: radial-gradient(
+    340px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(164, 198, 255, 0.18) 38%,
+    rgba(232, 184, 255, 0.09) 62%,
+    transparent 78%
+  );
+}
+
+.gm-atmo-mellow.is-dark .gm-mellow-cursor-glow {
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(136, 228, 255, 0.16) 0%,
+    rgba(168, 134, 255, 0.10) 42%,
+    transparent 76%
+  );
+}
+
+/* Depth-of-field Bokeh Orbs (closest-side soft Gaussian falloff, zero hard circle rim!) */
+.gm-mellow-bokeh {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.gm-atmo-mellow.is-light .gm-mellow-bokeh {
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(218, 234, 255, 0.24) 36%,
+    rgba(232, 198, 255, 0.07) 66%,
+    transparent 100%
+  );
+}
+
+.gm-atmo-mellow.is-dark .gm-mellow-bokeh {
+  background: radial-gradient(
+    closest-side,
+    rgba(176, 236, 255, 0.20) 0%,
+    rgba(156, 136, 255, 0.09) 40%,
+    rgba(156, 136, 255, 0.02) 70%,
+    transparent 100%
+  );
+}
+
+.gm-bk-1 { width: 150px; height: 150px; top: 14%; left: 22%; opacity: 0.62; animation: gm-bokeh-drift-1 19s ease-in-out infinite alternate; }
+.gm-bk-2 { width: 210px; height: 210px; top: 58%; right: 14%; opacity: 0.50; animation: gm-bokeh-drift-2 24s ease-in-out infinite alternate; }
+.gm-bk-3 { width: 110px; height: 110px; bottom: 16%; left: 30%; opacity: 0.54; animation: gm-bokeh-drift-1 21s ease-in-out 2s infinite alternate-reverse; }
+.gm-bk-4 { width: 170px; height: 170px; top: 18%; right: 24%; opacity: 0.44; animation: gm-bokeh-drift-2 27s ease-in-out 1.2s infinite alternate; }
+.gm-bk-5 { width: 92px; height: 92px; top: 44%; left: 16%; opacity: 0.48; animation: gm-bokeh-drift-1 17s ease-in-out 3s infinite alternate; }
+
+/* Dark-mode starlit aurora glints */
+.gm-mellow-starfield {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gm-mstar {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #E8F4FF;
+  box-shadow: 0 0 8px rgba(172, 224, 255, 0.85);
+  animation: gm-mstar-twinkle 4.8s ease-in-out infinite;
+}
+
+.gm-ms-1 { top: 16%; left: 28%; animation-delay: 0s; }
+.gm-ms-2 { top: 24%; left: 66%; width: 2.5px; height: 2.5px; animation-delay: 1.1s; }
+.gm-ms-3 { top: 34%; left: 82%; animation-delay: 2.3s; }
+.gm-ms-4 { top: 62%; left: 24%; width: 2px; height: 2px; animation-delay: 0.7s; }
+.gm-ms-5 { top: 72%; left: 74%; animation-delay: 1.9s; }
+.gm-ms-6 { top: 18%; left: 48%; width: 2px; height: 2px; animation-delay: 3.1s; }
+.gm-ms-7 { top: 48%; left: 90%; width: 2.5px; height: 2.5px; animation-delay: 2.7s; }
+.gm-ms-8 { top: 82%; left: 42%; width: 2px; height: 2px; animation-delay: 1.4s; }
+
+/* --------------------------------------------------------------------------
+   3. MELLOW FLAGSHIP IR LOGO · LIQUID GLASS + PRISMATIC RIM + 3D PARALLAX + BEADS
+   -------------------------------------------------------------------------- */
+.gm-center-mellow {
+  padding: 24px 36px 8px;
+}
+
+.gm-mellow-logo-aura {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -56%) scale(0.90);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.54;
+  background: radial-gradient(
+    closest-side,
+    rgba(136, 198, 255, 0.32) 0%,
+    rgba(190, 152, 255, 0.18) 36%,
+    rgba(255, 178, 218, 0.07) 66%,
+    transparent 100%
+  );
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease;
+}
+
+.gm-center-mellow.is-dark .gm-mellow-logo-aura {
+  background: radial-gradient(
+    closest-side,
+    rgba(96, 224, 216, 0.24) 0%,
+    rgba(148, 124, 255, 0.14) 38%,
+    rgba(232, 140, 212, 0.05) 68%,
+    transparent 100%
+  );
+}
+
+.gm-center-mellow.is-hovered .gm-mellow-logo-aura {
+  opacity: 0.96;
+  transform: translate(-50%, -56%) scale(1.16);
+}
+
+.gm-mellow-glass-logo {
+  position: relative;
+  width: 84px !important;
+  height: 84px !important;
+  border-radius: 26px !important;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(244, 248, 255, 0.42) 48%,
+    rgba(226, 232, 255, 0.52) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -10px 18px rgba(132, 154, 242, 0.16),
+    0 14px 32px rgba(96, 108, 188, 0.16),
+    0 2px 8px rgba(114, 126, 210, 0.12) !important;
+  backdrop-filter: blur(16px) saturate(155%);
+  transform:
+    perspective(460px)
+    rotateX(var(--tilt-rx, 0deg))
+    rotateY(var(--tilt-ry, 0deg))
+    translateZ(0);
+  transition: box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1), border-color 300ms ease;
+  animation: gm-mellow-float 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.gm-center-mellow.is-dark .gm-mellow-glass-logo {
+  background: linear-gradient(
+    145deg,
+    rgba(72, 82, 128, 0.46) 0%,
+    rgba(34, 42, 74, 0.52) 52%,
+    rgba(56, 48, 96, 0.48) 100%
+  ) !important;
+  border-color: rgba(196, 224, 255, 0.32) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(220, 238, 255, 0.36),
+    inset 0 -10px 20px rgba(92, 198, 224, 0.14),
+    0 16px 36px rgba(4, 8, 24, 0.48),
+    0 0 22px rgba(122, 146, 255, 0.18) !important;
+}
+
+.gm-center-mellow.is-hovered .gm-mellow-glass-logo {
+  animation-play-state: paused;
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -12px 22px rgba(154, 146, 255, 0.24),
+    0 20px 42px rgba(108, 122, 224, 0.26),
+    0 0 26px rgba(146, 206, 255, 0.34) !important;
+}
+
+.gm-center-mellow.is-dark.is-hovered .gm-mellow-glass-logo {
+  box-shadow:
+    inset 0 1.5px 2px rgba(232, 246, 255, 0.52),
+    inset 0 -12px 24px rgba(96, 226, 214, 0.22),
+    0 20px 44px rgba(4, 8, 26, 0.58),
+    0 0 32px rgba(132, 186, 255, 0.34) !important;
+}
+
+/* Flowing prismatic rainbow edge rim (spins gracefully around glass border on hover) */
+.gm-mellow-prism-rim {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.8px;
+  pointer-events: none;
+  opacity: 0.42;
+  transition: opacity 320ms ease;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  overflow: hidden;
+}
+
+.gm-mellow-prism-rim::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(130, 202, 255, 0.95),
+    rgba(122, 240, 216, 0.92),
+    rgba(255, 178, 220, 0.95),
+    rgba(176, 148, 255, 0.95),
+    rgba(255, 255, 255, 0.95),
+    rgba(130, 202, 255, 0.95)
+  );
+  animation: gm-prism-orbit 7.2s linear infinite;
+}
+
+.gm-center-mellow.is-hovered .gm-mellow-prism-rim {
+  opacity: 1;
+}
+
+.gm-center-mellow.is-hovered .gm-mellow-prism-rim::before {
+  animation-duration: 2.4s;
+}
+
+/* Dynamic optical refraction specular highlight following pointer coordinates */
+.gm-mellow-glass-specular {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.55;
+  background: radial-gradient(
+    circle 52px at var(--spec-x, 32%) var(--spec-y, 26%),
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(216, 236, 255, 0.24) 48%,
+    transparent 76%
+  );
+  transition: opacity 260ms ease;
+}
+
+.gm-center-mellow.is-dark .gm-mellow-glass-specular {
+  background: radial-gradient(
+    circle 56px at var(--spec-x, 32%) var(--spec-y, 26%),
+    rgba(210, 244, 255, 0.44) 0%,
+    rgba(174, 152, 255, 0.16) 52%,
+    transparent 76%
+  );
+}
+
+.gm-center-mellow.is-hovered .gm-mellow-glass-specular {
+  opacity: 0.96;
+}
+
+.gm-mellow-cat-mark {
+  position: relative;
+  z-index: 2;
+  color: #5E68D8;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease, color 260ms ease;
+}
+
+.gm-center-mellow.is-dark .gm-mellow-cat-mark {
+  color: #C2CEFF;
+}
+
+.gm-center-mellow.is-hovered .gm-mellow-cat-mark {
+  transform: translateY(-1px) scale(1.07);
+  filter: drop-shadow(0 4px 12px rgba(114, 128, 242, 0.36));
+}
+
+.gm-center-mellow.is-dark.is-hovered .gm-mellow-cat-mark {
+  color: #E4F2FF;
+  filter: drop-shadow(0 0 12px rgba(132, 224, 246, 0.62));
+}
+
+/* Water ripple + translucent glass beads bursting gently on hover */
+.gm-mellow-logo-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gm-mellow-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 84px;
+  height: 84px;
+  margin: -46px 0 0 -42px;
+  border-radius: 28px;
+  border: 1.2px solid rgba(146, 184, 255, 0.68);
+  animation: gm-mellow-ripple-out 960ms cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+}
+
+.gm-center-mellow.is-dark .gm-mellow-ripple {
+  border-color: rgba(132, 232, 236, 0.56);
+}
+
+.gm-mr-2 {
+  animation-delay: 140ms;
+  border-color: rgba(212, 166, 255, 0.56);
+}
+
+.gm-mellow-bead {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #FFFFFF 0%, rgba(168, 224, 255, 0.88) 48%, rgba(206, 162, 255, 0.54) 100%);
+  box-shadow: 0 2px 8px rgba(126, 146, 240, 0.28), inset 0 1px 1px #FFFFFF;
+}
+
+.gm-mb-1 { width: 9px; height: 9px; animation: gm-bead-float-1 1120ms cubic-bezier(0.18, 0.86, 0.28, 1) forwards; }
+.gm-mb-2 { width: 7px; height: 7px; animation: gm-bead-float-2 1180ms cubic-bezier(0.18, 0.86, 0.28, 1) 70ms forwards; }
+.gm-mb-3 { width: 6px; height: 6px; animation: gm-bead-float-3 1080ms cubic-bezier(0.18, 0.86, 0.28, 1) 120ms forwards; }
+.gm-mb-4 { width: 8px; height: 8px; animation: gm-bead-float-4 1240ms cubic-bezier(0.18, 0.86, 0.28, 1) 90ms forwards; }
+
+/* Delicate prismatic hairline beneath Mellow Logo */
+.gm-mellow-horizon-accent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  opacity: 0.72;
+  transition: opacity 320ms ease, transform 320ms ease;
+}
+
+.gm-center-mellow.is-hovered .gm-mellow-horizon-accent {
+  opacity: 1;
+  transform: scaleX(1.12);
+}
+
+.gm-mh-line {
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(132, 166, 246, 0.68), transparent);
+}
+
+.gm-mh-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #84C8FF, #D6A8FF);
+  box-shadow: 0 0 8px rgba(154, 178, 255, 0.72);
+}
+
+/* Topbar Brand Logo Mellow Liquid Glass Hover FX */
+.gm-mellow-topbar-prism {
+  display: none;
+  position: absolute;
+  inset: -3px;
+  border-radius: 9px;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.84);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  overflow: hidden;
+}
+
+:root[data-skin="mellow"] .gm-mellow-topbar-prism {
+  display: block;
+}
+
+:root[data-skin="mellow"] .gm-mellow-topbar-prism::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(from 0deg, #7CC4FF, #78E8D0, #FFAAD2, #B496FF, #FFFFFF, #7CC4FF);
+  animation: gm-prism-orbit 2.4s linear infinite;
+}
+
+:root[data-skin="mellow"] .gm-logo-interactive:hover .gm-mellow-topbar-prism {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+:root[data-skin="mellow"] .gm-logo-interactive[data-theme-logo="topbar"]:hover .gm-titlebar-logo-06 {
+  transform: translateY(-1px) scale(1.10);
+  color: #6B74E6;
+  filter: drop-shadow(0 0 6px rgba(132, 174, 255, 0.68));
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .gm-logo-interactive[data-theme-logo="topbar"]:hover .gm-titlebar-logo-06 {
+  color: #B4E2FF;
+  filter: drop-shadow(0 0 8px rgba(120, 224, 232, 0.72));
+}
+
+/* --------------------------------------------------------------------------
+   4. MELLOW FLAGSHIP GLOBAL LIQUID GLASS CONTROLS & MICRO-INTERACTIONS
+   -------------------------------------------------------------------------- */
+:root[data-skin="mellow"] {
+  --ease-menu-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-menu-in: 175ms;
+  --dur-press: 105ms;
+}
+
+/* Optical dual-layer glass highlight rims on drawers, islands & popovers */
+:root[data-skin="mellow"][data-theme="light"] :is(.cs-sidebar, .cs-inspector, .cs-floating-bar, .cs-titlebar-pill) {
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(146, 162, 238, 0.14),
+    0 10px 28px rgba(84, 96, 168, 0.10),
+    0 1px 3px rgba(96, 108, 178, 0.08) !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] :is(.cs-sidebar, .cs-inspector, .cs-floating-bar, .cs-titlebar-pill) {
+  border-color: rgba(182, 212, 255, 0.18) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(214, 236, 255, 0.22),
+    inset 0 -1px 0 rgba(124, 112, 230, 0.12),
+    0 12px 32px rgba(4, 8, 24, 0.42) !important;
+}
+
+/* Smooth glass glide on sidebar navigation items */
+:root[data-skin="mellow"] .cs-side-item,
+:root[data-skin="mellow"] .cs-folder-row {
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms ease;
+}
+
+:root[data-skin="mellow"] .cs-side-item:not(.cs-media-category-select):hover,
+:root[data-skin="mellow"] .cs-folder-row:hover {
+  transform: translateX(2.5px);
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-side-item.active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 4px 12px rgba(107, 116, 230, 0.14);
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-side-item.active {
+  box-shadow: inset 0 1px 0 rgba(186, 224, 255, 0.24), 0 4px 14px rgba(106, 132, 255, 0.22);
+}
+
+/* Search box optical focus ring in Mellow */
+:root[data-skin="mellow"] .cs-search-box.is-focused {
+  border-color: rgba(126, 152, 248, 0.72) !important;
+  box-shadow:
+    0 0 0 3px rgba(132, 166, 255, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.76) !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-search-box.is-focused {
+  border-color: rgba(136, 212, 255, 0.62) !important;
+  box-shadow:
+    0 0 0 3px rgba(114, 186, 255, 0.18),
+    inset 0 1px 0 rgba(206, 236, 255, 0.24) !important;
+}
+
+/* Smooth theme polarity transition */
+:root[data-skin="mellow"] .cs-shell {
+  transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1), color 240ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   5. HANAMI SAKURA · BORDERLESS FULL-WIDTH HORIZON + FLOATING CENTER BLOSSOM
+   -------------------------------------------------------------------------- */
+.gm-sakura-horizon-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 420ms ease;
+}
+
+.gm-atmo-sakura.is-with-assets .gm-sakura-horizon-backdrop {
+  opacity: 0.32;
+}
+
+.gm-atmo-sakura.gm-atmo-gentle .gm-sakura-horizon-backdrop {
+  opacity: 0.56;
+}
+
+.gm-sakura-mountains-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(140px, 24vh, 250px);
+  display: block;
+}
+
+.gm-sakura-night-moon {
+  position: absolute;
+  top: 66px;
+  right: 11%;
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 248, 236, 0.88) 0%,
+    rgba(255, 242, 224, 0.42) 24%,
+    rgba(232, 206, 255, 0.13) 52%,
+    transparent 100%
+  );
+  opacity: 0.84;
+  transition: opacity 420ms ease;
+}
+
+.gm-atmo-sakura.is-with-assets .gm-sakura-night-moon {
+  opacity: 0.22;
+}
+
+/* Borderless central sakura blossom & flowing gold ribbons */
+.gm-sakura-ribbon-ornament {
+  width: min(360px, 86vw);
+  height: 82px;
+  margin-top: 2px;
+  cursor: default;
+  pointer-events: auto;
+}
+
+.gm-sakura-ribbon-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gm-sakura-ribbon-ornament .gm-sak-outer-petals,
+.gm-sakura-ribbon-ornament .gm-sak-inner-petals,
+.gm-sakura-ribbon-ornament .gm-sak-stamen,
+.gm-sakura-ribbon-ornament .gm-sak-hero-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform calc(520ms * var(--motion-scale, 1)) cubic-bezier(0.18, 0.88, 0.28, 1),
+    opacity calc(360ms * var(--motion-scale, 1)) ease;
+}
+
+.gm-sakura-ribbon-ornament.is-hovered .gm-sak-outer-petals {
+  transform: scale(1.16) rotate(18deg);
+}
+
+.gm-sakura-ribbon-ornament.is-hovered .gm-sak-inner-petals {
+  transform: scale(1.24) rotate(-24deg);
+}
+
+.gm-sakura-ribbon-ornament.is-hovered .gm-sak-stamen {
+  transform: scale(1.16) rotate(12deg);
+}
+
+.gm-sakura-ribbon-ornament.is-hovered .gm-sak-hero-aura {
+  transform: scale(1.58);
+  opacity: 0.92;
+}
+
+.gm-sakura-ribbon-ornament .gm-sak-gold-shimmer {
+  stroke-dasharray: 28 74;
+  stroke-dashoffset: 102;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.gm-sakura-ribbon-ornament.is-hovered .gm-sak-gold-shimmer {
+  opacity: 1;
+  animation: gm-gold-flow 1.35s cubic-bezier(0.25, 0.82, 0.25, 1) infinite;
+}
+
+.gm-sakura-ribbon-ornament.is-hovered .gm-sak-gold-shimmer-r {
+  animation-delay: 0.14s;
+}
+
+.gm-sakura-ribbon-ornament.is-hovered .gm-sak-gold-base {
+  animation: gm-gold-wave 1.8s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   6. NEO OBSIDIAN HUD · HOLOGRAPHIC CORE FUSED DIRECTLY AROUND IR LOGO
+   -------------------------------------------------------------------------- */
+.gm-center-obsidian {
+  width: min(520px, 92vw);
+  height: 184px;
+  margin-bottom: 2px;
+  --hx: 50%;
+  --hy: 50%;
+}
+
+.gm-obs-fused-field {
+  position: absolute;
+  inset: -72px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    closest-side at var(--hx) var(--hy),
+    rgba(34, 211, 238, 0.16) 0%,
+    rgba(139, 92, 246, 0.08) 44%,
+    transparent 100%
+  );
+}
+
+.gm-center-obsidian.is-hovered .gm-obs-fused-field {
+  opacity: 1;
+}
+
+.gm-obs-fused-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.gm-obs-core-logo {
+  position: relative;
+  z-index: 3;
+  width: 66px !important;
+  height: 66px !important;
+  border-radius: 16px !important;
+  background: radial-gradient(circle, rgba(16, 26, 40, 0.86), rgba(9, 14, 22, 0.72)) !important;
+  border: 1px solid rgba(34, 211, 238, 0.34) !important;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.18), inset 0 0 12px rgba(139, 92, 246, 0.14) !important;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), border-color 240ms ease, box-shadow 260ms ease;
+}
+
+.gm-center-obsidian.is-hovered .gm-obs-core-logo {
+  transform: scale(1.06);
+  border-color: rgba(34, 211, 238, 0.82) !important;
+  box-shadow: 0 0 32px rgba(34, 211, 238, 0.42), inset 0 0 16px rgba(103, 232, 249, 0.24) !important;
+}
+
+.gm-center-obsidian.is-hovered .gm-obs-core-logo .gm-empty-cat-mark {
+  color: #67E8F9;
+  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.82));
+}
+
+/* Fused rings animate smoothly on idle & expand/accelerate on hover */
+.gm-center-obsidian .gm-obs-ring,
+.gm-center-obsidian .gm-obs-core-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform calc(340ms * var(--motion-scale, 1)) cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms ease;
+}
+
+.gm-center-obsidian .gm-obs-ring-outer {
+  animation: gm-spin-cw 28s linear infinite;
+}
+
+.gm-center-obsidian .gm-obs-ring-mid {
+  animation: gm-spin-ccw 19s linear infinite;
+}
+
+.gm-center-obsidian .gm-obs-ring-inner {
+  animation: gm-spin-cw 13s linear infinite;
+}
+
+.gm-center-obsidian.is-hovered .gm-obs-ring-outer {
+  animation-duration: 7.5s;
+  transform: scale(1.08);
+}
+
+.gm-center-obsidian.is-hovered .gm-obs-ring-mid {
+  animation-duration: 5.2s;
+  transform: scale(1.10);
+}
+
+.gm-center-obsidian.is-hovered .gm-obs-ring-inner {
+  animation-duration: 3.6s;
+  transform: scale(1.06);
+}
+
+.gm-center-obsidian.is-hovered .gm-obs-core-aura {
+  transform: scale(1.26);
+  opacity: 1;
+}
+
+.gm-center-obsidian .gm-obs-laser-trace {
+  stroke-dasharray: 22 82;
+  stroke-dashoffset: 104;
+  opacity: 0.42;
+  animation: gm-obs-pulse-out 3.2s linear infinite;
+}
+
+.gm-center-obsidian.is-hovered .gm-obs-laser-trace {
+  opacity: 1;
+  animation-duration: 0.9s;
+  filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.85));
+}
+
+.gm-center-obsidian .gm-obs-lt-r,
+.gm-center-obsidian .gm-obs-lt-v2 {
+  animation-delay: 0.35s;
+}
+
+.gm-center-obsidian .gm-obs-energy-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gm-obs-ripple 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   7. NOEL HEARTH · BORDERLESS FIRESIDE CORNER + BRASS MEDALLION CENTER LOGO
+   -------------------------------------------------------------------------- */
+.gm-hearth-brass-logo {
+  position: relative;
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, rgba(46, 34, 22, 0.88) 0%, rgba(22, 30, 25, 0.92) 55%, rgba(36, 26, 16, 0.90) 100%) !important;
+  border: 1.2px solid rgba(226, 184, 110, 0.56) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 234, 186, 0.44),
+    inset 0 -8px 16px rgba(176, 98, 34, 0.22),
+    0 14px 32px rgba(0, 0, 0, 0.46),
+    0 0 24px rgba(232, 160, 68, 0.16) !important;
+  transition: transform 320ms cubic-bezier(0.24, 0.84, 0.34, 1), border-color 280ms ease, box-shadow 300ms ease;
+}
+
+.gm-hearth-cat-mark {
+  color: #E7BC6C;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  transition: transform 300ms cubic-bezier(0.24, 0.84, 0.34, 1), color 260ms ease, filter 280ms ease;
+}
+
+.gm-center-hearth.is-hovered .gm-hearth-brass-logo {
+  transform: translateY(-2px);
+  border-color: rgba(248, 214, 144, 0.88) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 240, 200, 0.62),
+    inset 0 -10px 20px rgba(238, 134, 46, 0.32),
+    0 18px 36px rgba(0, 0, 0, 0.52),
+    0 0 34px rgba(246, 174, 72, 0.34) !important;
+}
+
+.gm-center-hearth.is-hovered .gm-hearth-cat-mark {
+  color: #FCE09B;
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 10px rgba(248, 184, 82, 0.66));
+}
+
+.gm-hearth-filigree-svg {
+  width: 240px;
+  height: 24px;
+  margin-top: 8px;
+  opacity: 0.78;
+  transition: opacity 280ms ease, transform 300ms ease;
+}
+
+.gm-hearth-filigree-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 340ms cubic-bezier(0.24, 0.84, 0.34, 1), filter 300ms ease;
+}
+
+.gm-center-hearth.is-hovered .gm-hearth-filigree-svg {
+  opacity: 1;
+}
+
+.gm-center-hearth.is-hovered .gm-hearth-filigree-star {
+  transform: scale(1.25) rotate(18deg);
+  filter: drop-shadow(0 0 6px rgba(255, 224, 138, 0.85));
+}
+
+/* Top-right pine bough & warm fairy lights integrated along edge */
+.gm-hearth-top-garland {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  width: 248px;
+  height: 92px;
+  pointer-events: none;
+  opacity: 0.86;
+  transition: opacity 360ms ease;
+}
+
+.gm-atmo-hearth.is-with-assets .gm-hearth-top-garland {
+  opacity: 0.34;
+}
+
+/* Bottom-right borderless Fireside + Tree + Gifts corner vignette (leaves room for bottom-right anchor button!) */
+.gm-hearth-corner-vignette {
+  position: absolute;
+  right: 52px;
+  bottom: 0;
+  width: min(410px, 38vw);
+  aspect-ratio: 430 / 226;
+  pointer-events: auto;
+  cursor: default;
+  z-index: 1;
+  opacity: 0.94;
+  transition: opacity 420ms ease, transform 420ms cubic-bezier(0.24, 0.84, 0.34, 1);
+  /* Feather outer edges seamlessly into the fir-green canvas with zero box boundary */
+  -webkit-mask-image: radial-gradient(ellipse 96% 96% at 56% 74%, #000 66%, rgba(0, 0, 0, 0.45) 84%, transparent 100%);
+  mask-image: radial-gradient(ellipse 96% 96% at 56% 74%, #000 66%, rgba(0, 0, 0, 0.45) 84%, transparent 100%);
+}
+
+.gm-hearth-corner-vignette.is-receded {
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px) scale(0.92);
+}
+
+.gm-hearth-corner-vignette.is-custom-bg {
+  opacity: 0.56;
+}
+
+.gm-hearth-corner-vignette.is-receded.is-custom-bg {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.gm-atmo-hearth.gm-atmo-gentle .gm-hearth-corner-vignette {
+  opacity: 0.64;
+}
+
+.gm-hearth-corner-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Reuse & trigger live hearth flame/spark/tree-bulb/star/gift hover animations on the corner vignette */
+.gm-hearth-corner-vignette .gm-h-flame-cluster,
+.gm-hearth-corner-vignette .gm-h-ambient-wash,
+.gm-hearth-corner-vignette .gm-h-floor-glow,
+.gm-hearth-corner-vignette .gm-h-star,
+.gm-hearth-corner-vignette .gm-h-gift {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  transition: transform calc(420ms * var(--motion-scale, 1)) cubic-bezier(0.24, 0.84, 0.34, 1), opacity 340ms ease, filter 340ms ease;
+}
+
+.gm-hearth-corner-vignette .gm-h-star {
+  transform-origin: center;
+}
+
+.gm-hearth-corner-vignette.is-hovered .gm-h-flame-cluster {
+  transform: scale(1.06, 1.16);
+  filter: drop-shadow(0 0 12px rgba(255, 168, 66, 0.68));
+}
+
+.gm-hearth-corner-vignette.is-hovered .gm-h-ambient-wash {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.gm-hearth-corner-vignette.is-hovered .gm-h-floor-glow {
+  opacity: 0.48;
+  transform: scaleX(1.12);
+}
+
+.gm-hearth-corner-vignette.is-hovered .gm-h-star {
+  transform: scale(1.24) rotate(12deg);
+  filter: drop-shadow(0 0 8px rgba(255, 224, 128, 0.95));
+}
+
+.gm-hearth-corner-vignette .gm-h-tree-bulb {
+  opacity: 0.66;
+  transition: opacity 260ms ease, filter 260ms ease;
+}
+
+.gm-hearth-corner-vignette.is-hovered .gm-h-tree-bulb {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px currentColor);
+  transition-delay: calc(var(--step, 1) * 58ms);
+}
+
+.gm-hearth-corner-vignette.is-hovered .gm-h-gift-l {
+  animation: gm-gift-rock 680ms cubic-bezier(0.24, 0.84, 0.34, 1) 80ms both;
+}
+
+.gm-hearth-corner-vignette.is-hovered .gm-h-gift-c {
+  animation: gm-gift-rock 720ms cubic-bezier(0.24, 0.84, 0.34, 1) 170ms both;
+}
+
+.gm-hearth-corner-vignette.is-hovered .gm-h-gift-r {
+  animation: gm-gift-rock 650ms cubic-bezier(0.24, 0.84, 0.34, 1) 250ms both;
+}
+
+/* --------------------------------------------------------------------------
+   8. KEYFRAMES & REDUCED-MOTION / BACKGROUND PAUSE HARD GUARDS
+   -------------------------------------------------------------------------- */
+@keyframes gm-mellow-aurora-a {
+  0% { transform: translate3d(-3vw, -2vh, 0) rotate(-6deg) scale(1); }
+  50% { transform: translate3d(6vw, 4vh, 0) rotate(4deg) scale(1.08); }
+  100% { transform: translate3d(11vw, -3vh, 0) rotate(-2deg) scale(0.96); }
+}
+
+@keyframes gm-mellow-aurora-b {
+  0% { transform: translate3d(4vw, 3vh, 0) rotate(5deg) scale(1); }
+  50% { transform: translate3d(-6vw, -4vh, 0) rotate(-4deg) scale(1.09); }
+  100% { transform: translate3d(-10vw, 2vh, 0) rotate(2deg) scale(0.97); }
+}
+
+@keyframes gm-mellow-aurora-c {
+  0% { transform: translate3d(-4vw, 2vh, 0) scale(0.96); }
+  100% { transform: translate3d(5vw, -5vh, 0) scale(1.08); }
+}
+
+@keyframes gm-bokeh-drift-1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(26px, -22px, 0) scale(1.12); }
+}
+
+@keyframes gm-bokeh-drift-2 {
+  0% { transform: translate3d(0, 0, 0) scale(1.05); }
+  100% { transform: translate3d(-28px, 18px, 0) scale(0.92); }
+}
+
+@keyframes gm-mstar-twinkle {
+  0%, 100% { opacity: 0.28; transform: scale(0.85); }
+  50% { opacity: 0.96; transform: scale(1.25); }
+}
+
+@keyframes gm-mellow-float {
+  0%, 100% { transform: perspective(460px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) translateY(0px); }
+  50% { transform: perspective(460px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) translateY(-5px); }
+}
+
+@keyframes gm-prism-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gm-mellow-ripple-out {
+  0% { transform: scale(0.94); opacity: 0.85; }
+  100% { transform: scale(1.78); opacity: 0; }
+}
+
+@keyframes gm-bead-float-1 {
+  0% { transform: translate(-4px, -4px) scale(0.35); opacity: 0; }
+  22% { opacity: 0.94; }
+  100% { transform: translate(-54px, -48px) scale(1); opacity: 0; }
+}
+
+@keyframes gm-bead-float-2 {
+  0% { transform: translate(-3px, -3px) scale(0.35); opacity: 0; }
+  22% { opacity: 0.92; }
+  100% { transform: translate(56px, -40px) scale(1); opacity: 0; }
+}
+
+@keyframes gm-bead-float-3 {
+  0% { transform: translate(-3px, -3px) scale(0.35); opacity: 0; }
+  22% { opacity: 0.88; }
+  100% { transform: translate(-48px, 42px) scale(0.95); opacity: 0; }
+}
+
+@keyframes gm-bead-float-4 {
+  0% { transform: translate(-4px, -4px) scale(0.35); opacity: 0; }
+  22% { opacity: 0.90; }
+  100% { transform: translate(52px, 38px) scale(1); opacity: 0; }
+}
+
+/* Pause & reduced-motion hard guard for all UI-01.2 ambient & interactive layers */
+.gm-center-stage.is-paused *,
+.gm-theme-atmosphere.is-paused *,
+:root[data-motion-off="true"] .gm-center-stage *,
+:root[data-motion-off="true"] .gm-theme-atmosphere *,
+:root[data-ir-background] .gm-center-stage *,
+:root[data-ir-background] .gm-theme-atmosphere * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-center-stage *,
+  .gm-theme-atmosphere *,
+  .gm-mellow-topbar-prism::before {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

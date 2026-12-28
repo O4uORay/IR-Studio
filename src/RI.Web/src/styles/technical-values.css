@@ -1,0 +1,6 @@
+/* Technical strings must use an unambiguous backslash glyph independently of the UI font. */
+.cs-shell .cs-technical-value,
+.cs-sv-root .cs-technical-value {
+  font-family: "Segoe UI", Consolas, monospace;
+  font-variant-ligatures: none;
+}

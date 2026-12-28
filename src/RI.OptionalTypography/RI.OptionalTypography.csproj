@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <!-- Keep the 87 MiB of optional faces out of the desktop assembly mapped at startup. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../RI.DesktopHost/Assets/Fonts/SourceHanSansSC-VF.ttf;../RI.DesktopHost/Assets/Fonts/SourceHanSerif-VF.otf"
+                      LogicalName="IR.Fonts.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,35 @@
+.pd[data-maximized=true]{width:100vw;height:100vh;border:0;border-radius:0}
+.pd[data-portrait][open]{grid-template-columns:minmax(0,1fr) 254px}
+.pd[data-portrait] aside{padding:0 13px 14px}
+.pd[data-portrait] .pd-tabs,.pd .pr-modes,.pd .pr-scopes,.pd .pr-ask,.pd .pr-comparison>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.pd[data-portrait] .pd-tabs{position:sticky;top:0;z-index:1;padding:12px 0 10px;background:var(--pd-bg);border-bottom:1px solid var(--pd-line);margin-bottom:11px}
+.pd[data-portrait] .pd-tabs button,.pd-refine button{background:var(--pd-bed);min-height:29px;padding:4px 6px}
+.pd[data-portrait] .pd-tabs [aria-pressed=true],.pd .pd-refine [aria-pressed=true]{color:#9cd2ff;background:#283949;box-shadow:inset 0 0 0 1px #4876a2}
+.pd[data-portrait] [data-refine-region]{position:absolute;pointer-events:none;border:1px solid #fff;outline:1px dashed #1c80ef;box-shadow:inset 0 0 0 1px #0007}
+.pd .pd-refine p{font-size:12px;line-height:1.45;margin:7px 0 10px}
+.pd .pd-refine .pr-check{display:flex;align-items:center;gap:7px;margin:8px 0;cursor:pointer}
+.pd .pd-refine input[type=checkbox]{margin:0;accent-color:var(--pd-blue);width:13px;height:13px}
+.pd .pd-refine .pr-scopes{grid-template-columns:1fr .82fr 1.1fr;gap:2px}
+.pd .pr-scopes button{padding:4px}
+.pd .pr-actions{margin:13px 0 0}
+.pd .pr-actions>button,.pd .pr-box{width:100%}
+.pd .pr-actions [role=alert]{color:#ffaf98}
+.pd .pr-actions [role=status]{color:var(--pd-blue)}
+.pd .pr-comparison>div+div,.pd .pr-ask,.pd .pr-box{margin-top:6px}
+.pd .pd-refine textarea{display:block;width:100%;min-height:50px;max-height:115px;resize:vertical;color:var(--pd-fg);background:var(--pd-bed);padding:7px 8px;border:1px solid var(--pd-line);border-radius:5px;font:inherit;font-size:12px}
+.pd .pd-refine textarea:focus{outline:1px solid var(--pd-blue)}
+.pd .pd-refine button svg{width:14px;height:14px}
+.pd .pd-refine textarea::placeholder{color:#999fa9}
+.pd .pd-refine [data-refine-vision]{color:#a7d4ff}
+.pd[data-portrait] footer{min-width:0}
+.pd[data-portrait] footer>.ir-cutout-zoom{flex:none}
+@media(max-height:720px){
+ .pd[data-portrait] .pd-tabs{padding:7px 0;margin-bottom:6px}
+ .pd .pd-refine p,.pd .pd-refine .pr-check,.pd .pd-refine .pd-slider{margin:5px 0}
+ .pd .pd-refine h4,.pd .pr-actions{margin-top:7px}
+}
+@media(max-width:860px){
+ .pd[data-portrait][open]{grid-template-columns:minmax(0,1fr) 220px}
+ .pd[data-portrait] aside{padding:0 9px 9px}
+ .pd[data-portrait] footer>span[role=status]{display:none}
+}

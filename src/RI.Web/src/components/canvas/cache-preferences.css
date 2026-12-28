@@ -1,0 +1,7 @@
+.ir-cache-preferences > div { width: 100%; min-width: 0 }
+.ir-cache-preferences .ir-cache-size { margin-inline-start: 10px; color: var(--text-secondary); font-variant-numeric: tabular-nums }
+.ir-cache-preferences .ir-cache-path { user-select: text; overflow-wrap: anywhere; margin-block: 5px; font-variant-numeric: tabular-nums }
+.ir-cache-preferences p { margin: 5px 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.55 }
+.ir-cache-preferences p.ir-cache-warning { color: var(--text-primary); font-weight: 600 }
+.ir-cache-preferences p[role="alert"] { color: var(--semantic-danger) }
+.ir-cache-preferences .ir-cache-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px }

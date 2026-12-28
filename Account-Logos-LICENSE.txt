@@ -1,0 +1,33 @@
+IR Studio uses locally drawn letter badges next to the names of supported clients.
+Product names identify their respective products. No affiliation or endorsement is implied.
+The following MIT credit is retained for historical versions of the account artwork.
+Those original third-party images are not included in this build.
+
+Lobe Icons @lobehub/icons-static-svg 1.107.0 — https://github.com/lobehub/lobe-icons
+Trademark rights remain with their respective owners. No endorsement by a provider is implied.
+
+package/icons/codex-color.svg SHA256 4a2f43ce46b5b6e3722c95088f88d26ef91e6a8c2e598e70642a1c54367386e4
+package/icons/antigravity-color.svg SHA256 652128cf55a28bb958563ee372d0bd00208d9e6fd446f523f77aafd811eef8ca
+package/icons/claudecode-color.svg SHA256 670b3d8d749d0815ad8f7e62a59d51cb5e2053cb19403f3541a8aed7036a877f
+
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

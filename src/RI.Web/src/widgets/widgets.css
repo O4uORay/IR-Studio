@@ -1,0 +1,30 @@
+.dw.jr-editor {width:min(660px,100%)}
+.dw h3 {font-size:14px;margin:4px 0 10px}
+.dw-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.dw .dw-choices button {display:grid;grid-template-columns:28px minmax(0,1fr) 16px;text-align:left;background:var(--nb-input-bg);padding:16px 13px;border-radius:12px;gap:8px}
+.dw-choices svg,.dw-item>svg,.dw-controls button {color:var(--jr-green)}
+.dw-choices strong,.dw-choices small {display:block;line-height:1.6}
+.dw-controls,.dw-item,.dw-check,.dw-date {display:flex;gap:9px;align-items:center}
+.dw-controls,.dw-date {flex-wrap:wrap}
+.dw-controls h3,.dw-item strong {margin:0 auto 0 0;min-width:0}
+.dw-item strong {font-weight:500;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.dw-item {padding:6px 2px;border-bottom:1px solid var(--nb-line)}
+.dw-item button,.dw-controls button {font-size:12px}
+.dw-controls {margin-bottom:8px}
+.dw-prefs {margin-top:20px;border-top:1px solid var(--nb-line);padding:12px 2px 3px}
+.dw-check {cursor:pointer;font-size:13px;padding:5px 0}
+.dw-prefs small {display:block;margin-top:8px}
+.dw input {accent-color:var(--jr-green)}
+.dw input[type=checkbox]{width:16px;height:16px}
+.dw-form {display:grid;gap:15px}
+.dw-form label:not(.dw-check) {display:grid;gap:6px;font-size:13px;flex:1}
+.dw-form input:not([type=checkbox]),.dw-form select {border:1px solid var(--nb-line-strong);background:var(--nb-input-bg);width:100%;padding:9px;border-radius:8px}
+.dw-form option {background:var(--nb-rail-bg);color:var(--nb-ink)}
+.dw-form input[type=range] {padding:4px 0}
+.dw-date {align-items:flex-end}
+.dw-form .jr-danger {margin-left:auto}
+.dw [role=alert] {padding:14px 22px}
+@media (max-width:560px){.dw-choices{grid-template-columns:1fr}}
+
+.cs-titlebar-left .dw-launch{flex:0 0 25px;height:23px;border-radius:12px;margin-right:-6px;color:var(--text-primary);cursor:pointer}
+.cs-titlebar-left .dw-launch:hover{background:var(--bg-hover, #93adac38)}

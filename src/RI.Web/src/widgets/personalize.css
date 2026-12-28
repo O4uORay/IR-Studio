@@ -1,0 +1,16 @@
+.dw-form .ir-mini-example{position:sticky;top:-16px;z-index:2;background:var(--nb-paper-bg);padding:16px 0 12px}
+.dw-form .ir-mini-example>div{isolation:isolate;position:relative;overflow:hidden;min-height:56px;min-width:min(300px,100%)}
+.ir-mini-example>div :is(i,img){position:absolute;pointer-events:none;object-fit:contain}
+.ir-mini-example>div i{inset:0;background-size:cover;background-repeat:no-repeat}
+.ir-mini-example>div :is(b,span,small,time){position:relative;z-index:1}
+.dw-personal{display:grid;gap:12px;padding:13px 4px 4px}
+.dw-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dw-form label.dw-file{position:relative;display:inline-flex;flex:none;align-items:center;gap:6px;cursor:pointer;padding:6px 9px;border-radius:8px;background:var(--nb-sage-soft)}
+.dw-file input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.dw-form label input[type=color]{height:34px;padding:2px;border:0;background:transparent;cursor:pointer}
+.dw-form .dw-custom{padding-bottom:10px;border-bottom:1px solid var(--nb-line)}
+.dw-form .dw-custom summary{font-size:13px;font-weight:550;color:var(--nb-ink)}
+.dw-form .dw-custom[open] summary{color:var(--jr-green)}
+.dw .dw-personal>.font-picker{--fp-ink:var(--nb-ink);--fp-bg:var(--nb-input-bg)}
+.dw .dw-row button{font-size:13px;background:var(--nb-sage-soft)}
+.dw .dw-skins button[data-skin-choice]{min-height:42px;border-radius:13px;font-weight:550}

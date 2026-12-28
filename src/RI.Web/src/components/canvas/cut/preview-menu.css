@@ -1,0 +1,24 @@
+.cut-preview-menu{position:relative;flex:none;margin-right:6px}
+.ir-cut .cut-header [data-cut-menu]{font-size:14px;font-weight:650;letter-spacing:.1px}
+.ir-cut .cut-header [data-cut-menu] svg:first-child{color:var(--cut-accent);width:18px;height:18px}
+.ir-cut .cut-header [data-cut-menu] svg:last-child{width:12px;color:var(--cut-muted)}
+.ir-cut .cut-header [data-cut-menu][aria-expanded=true]{background:var(--cut-hover)}
+.cut-preview-menu section{position:absolute;top:calc(100% + 5px);left:-4px;z-index:1000;width:min(322px,94vw);max-height:calc(100vh - 48px);overflow:auto;border:1px solid var(--cut-line);border-radius:8px;box-shadow:0 12px 30px #0006;background:var(--cut-panel);display:grid;gap:10px;padding:14px;font-size:12px}
+.cut-preview-menu :is(label,section>div){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cut-preview-menu hr{width:100%;height:1px;border:0;background:var(--cut-line);margin:1px 0}
+.cut-preview-menu small,.cut-preview-menu span{font-size:11px;line-height:1.55;color:var(--cut-muted)}
+.cut-preview-menu select{background:var(--cut-well);color:var(--cut-text);border:1px solid var(--cut-line);border-radius:4px;padding:4px 7px;min-width:112px}
+.cut-preview-menu progress{width:100%;height:6px;accent-color:#44bd87}
+.ir-cut .cut-header .cut-preview-menu section button{background:var(--cut-well);padding:6px 10px}
+.ir-cut .cut-header .cut-preview-menu section button:hover:not(:disabled){background:var(--cut-hover)}
+.ir-cut .cut-header .cut-preview-menu [data-cut-fill]{color:var(--cut-accent)}
+
+.cut-preview-menu section .cut-auto-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;padding:10px;background:var(--cut-well);border-radius:5px}
+.cut-preview-menu .cut-auto-options label:nth-child(n+4){grid-column:1/-1}
+.cut-preview-menu .cut-auto-options label:nth-child(-n+3){flex-direction:column-reverse;gap:4px;white-space:nowrap}
+.cut-preview-menu input[type=checkbox]{margin:0;cursor:pointer;width:15px;height:15px;accent-color:var(--cut-accent)}
+.cut-preview-menu select:disabled{opacity:.52}
+.cut-preview-menu .cut-auto-switch{font-weight:600;color:var(--cut-accent)}
+.cut-preview-menu .cut-auto-options select{background:var(--cut-panel)}
+.cut-sequences .cut-auto-status{color:var(--cut-muted);white-space:nowrap}
+@media (max-height:760px){.cut-preview-menu section{gap:7px;padding:10px}}

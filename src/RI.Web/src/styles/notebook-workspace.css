@@ -1,0 +1,2697 @@
+/* ==========================================================================
+   Phase 2 Baton 3 (UX/UI Overhaul):
+   High-Opacity Japanese Washi Paper Notebook Workspace + Vertical Index Rail
+   + 68/32 Main/Aside Layout + Compact Alarm Bell Popover + Top-Layer Alarm Portal
+   ========================================================================== */
+
+/* Restrained warm vermilion unread dot (sidebar group, category row, note item) */
+.cs-nb-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #e35d52;
+  box-shadow: 0 0 0 2px rgba(227, 93, 82, 0.22);
+  flex-shrink: 0;
+}
+
+:root[data-theme="light"] .cs-nb-dot {
+  background: #d4463b;
+  box-shadow: 0 0 0 2px rgba(212, 70, 59, 0.18);
+}
+
+/* Outer stage wrapper: leaves breathing space for frameless title bar */
+.cs-nb-workspace {
+  --nb-paper-bg: rgba(18, 20, 24, 0.94);
+  --nb-rail-bg: rgba(15, 17, 21, 0.95);
+  --nb-aside-bg: rgba(16, 18, 22, 0.93);
+  --nb-card-bg: rgba(28, 31, 38, 0.78);
+  --nb-input-bg: rgba(0, 0, 0, 0.28);
+  --nb-line: rgba(255, 255, 255, 0.085);
+  --nb-line-strong: rgba(255, 255, 255, 0.14);
+  --nb-ink: rgba(246, 247, 249, 0.94);
+  --nb-ink-soft: rgba(224, 228, 236, 0.80);
+  --nb-ink-faint: rgba(174, 182, 196, 0.58);
+  --nb-sage: #7ea88f;
+  --nb-sage-soft: rgba(126, 168, 143, 0.16);
+  --nb-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 48px 20px 18px;
+  box-sizing: border-box;
+  color: var(--nb-ink);
+}
+
+:root[data-theme="light"] .cs-nb-workspace {
+  /* ~96% opaque warm Japanese washi / cream paper: blocks vivid wallpaper interference */
+  --nb-paper-bg: rgba(252, 249, 242, 0.96);
+  --nb-rail-bg: rgba(245, 240, 231, 0.965);
+  --nb-aside-bg: rgba(248, 244, 236, 0.955);
+  --nb-card-bg: rgba(255, 253, 248, 0.88);
+  --nb-input-bg: rgba(239, 233, 222, 0.55);
+  --nb-line: rgba(108, 92, 72, 0.12);
+  --nb-line-strong: rgba(108, 92, 72, 0.22);
+  --nb-ink: #24201b;
+  --nb-ink-soft: rgba(58, 50, 40, 0.68);
+  --nb-ink-faint: rgba(78, 68, 56, 0.48);
+  --nb-sage: #4c8266;
+  --nb-sage-soft: rgba(76, 130, 102, 0.13);
+  --nb-shadow: 0 18px 46px rgba(48, 36, 22, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Main unified paper sheet */
+.cs-nb-paper {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 20px;
+  background: var(--nb-paper-bg);
+  border: 1px solid var(--nb-line);
+  box-shadow: var(--nb-shadow);
+  overflow: hidden;
+  backdrop-filter: blur(20px) saturate(118%);
+  -webkit-backdrop-filter: blur(20px) saturate(118%);
+}
+
+/* Compact, clear paper masthead bar */
+.cs-nb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--nb-line);
+  flex-shrink: 0;
+}
+
+.cs-nb-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cs-nb-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--nb-sage-soft);
+  color: var(--nb-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+.cs-nb-cat-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-nb-cat-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--nb-ink-soft);
+}
+
+.cs-nb-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--nb-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-nb-save-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--nb-sage);
+}
+
+.cs-nb-save-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--nb-sage);
+}
+
+.cs-nb-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Unified restrained buttons */
+.cs-nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--nb-line);
+  background: var(--nb-card-bg);
+  color: var(--nb-ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.cs-nb-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--nb-line-strong));
+  background: color-mix(in srgb, var(--accent) 10%, var(--nb-card-bg));
+}
+
+.cs-nb-btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--nb-ink-soft);
+}
+
+.cs-nb-btn.ghost:hover {
+  background: var(--nb-card-bg);
+  border-color: var(--nb-line);
+  color: var(--nb-ink);
+}
+
+.cs-nb-btn.primary {
+  background: color-mix(in srgb, var(--accent) 20%, var(--nb-card-bg));
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+  color: var(--nb-ink);
+}
+
+.cs-nb-btn.primary:hover {
+  background: color-mix(in srgb, var(--accent) 30%, var(--nb-card-bg));
+}
+
+.cs-nb-btn.active {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--nb-card-bg));
+  color: color-mix(in srgb, var(--accent) 92%, var(--nb-ink));
+}
+
+.cs-nb-btn.danger:hover {
+  border-color: rgba(227, 93, 82, 0.5);
+  color: #e35d52;
+}
+
+.cs-nb-btn.danger-solid {
+  background: rgba(214, 76, 66, 0.88);
+  border-color: rgba(227, 93, 82, 0.92);
+  color: #fff;
+}
+
+.cs-nb-btn.danger-solid:hover {
+  background: rgba(227, 84, 74, 0.96);
+  border-color: rgba(240, 108, 98, 0.95);
+  color: #fff;
+}
+
+.cs-nb-btn.sm {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  border-radius: 7px;
+}
+
+.cs-nb-btn.icon-only {
+  width: 30px;
+  padding: 0;
+}
+
+.cs-nb-btn.sm.icon-only {
+  width: 26px;
+  padding: 0;
+}
+
+/* Compact Bell Popover (PortalPopover anchored top-right) */
+.cs-nb-sound-popover {
+  z-index: 2560;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-elevated, #221f1c) 92%, transparent);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border-subtle));
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+:root[data-theme="light"] .cs-nb-sound-popover {
+  background: rgba(252, 249, 242, 0.96);
+  box-shadow: 0 16px 38px rgba(48, 36, 22, 0.16);
+}
+
+.cs-nb-sound-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-nb-sound-popover-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.cs-nb-sound-popover-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.cs-nb-sound-popover-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* Main 3-segment paper body: Vertical Index Rail + 68% Editor + 32% Aside */
+.cs-nb-sheet {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Left Vertical Index Tab Rail (collapsible) */
+.cs-nb-index-rail {
+  width: 212px;
+  flex: 0 0 212px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--nb-rail-bg);
+  border-right: 1px solid var(--nb-line);
+}
+
+.cs-nb-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--nb-ink-soft);
+  letter-spacing: 0.03em;
+}
+
+.cs-nb-rail-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 2px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-nb-note-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px 9px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.cs-nb-note-item::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 9px;
+  bottom: 9px;
+  width: 2.5px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+
+.cs-nb-note-item:hover {
+  background: color-mix(in srgb, var(--nb-ink) 5%, transparent);
+}
+
+.cs-nb-note-item.active {
+  background: var(--nb-card-bg);
+  border-color: var(--nb-line);
+}
+
+.cs-nb-note-item.active::before {
+  background: var(--nb-sage);
+}
+
+.cs-nb-note-item-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cs-nb-note-index {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--nb-ink-faint);
+  flex-shrink: 0;
+}
+
+.cs-nb-note-item.active .cs-nb-note-index {
+  color: var(--nb-sage);
+}
+
+.cs-nb-note-item-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.8px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-nb-note-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 18px;
+  font-size: 10.5px;
+  color: var(--nb-ink-faint);
+}
+
+.cs-nb-alarm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: color-mix(in srgb, var(--accent) 90%, var(--nb-ink));
+}
+
+.cs-nb-alarm-chip.muted {
+  background: color-mix(in srgb, var(--nb-ink) 7%, transparent);
+  color: var(--nb-ink-soft);
+}
+
+/* Split workspace inside paper: Main Writing + Resizer + Enlarged Right Aside (40%, 380-520px) */
+.cs-nb-columns {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cs-nb-paper.is-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+
+/* Main Writing Column */
+.cs-nb-editor-main {
+  flex: 1 1 auto;
+  min-width: 300px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 26px 14px;
+  gap: 12px;
+}
+
+.cs-nb-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--nb-line);
+  flex-shrink: 0;
+}
+
+.cs-nb-title-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--nb-ink);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 2px 0;
+}
+
+.cs-nb-title-input::placeholder {
+  color: var(--nb-ink-faint);
+}
+
+.cs-nb-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--nb-input-bg);
+  border: 1px solid var(--nb-line);
+  flex-shrink: 0;
+}
+
+.cs-nb-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 23px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--nb-ink-soft);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cs-nb-mode-btn.active {
+  background: var(--nb-card-bg);
+  color: var(--nb-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Clean writing canvas: no bare resize handle, smooth reading rhythm */
+.cs-nb-content-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-nb-edit-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cs-nb-textarea-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cs-nb-textarea-mirror {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  padding: 4px 2px 16px;
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  color: transparent;
+  user-select: none;
+}
+
+.cs-nb-mirror-mark {
+  color: transparent;
+  background: rgba(216, 155, 82, 0.24);
+  border-radius: 3px;
+}
+
+.cs-nb-mirror-mark.is-active {
+  background: rgba(216, 155, 82, 0.56);
+  box-shadow: 0 0 0 1px rgba(216, 155, 82, 0.85);
+}
+
+.cs-nb-mirror-mark.is-pulse {
+  background: rgba(216, 155, 82, 0.48);
+  box-shadow: 0 0 0 2px rgba(216, 155, 82, 0.55);
+  animation: cs-nb-pulse-fade 1.25s ease-out forwards;
+}
+
+.cs-nb-content-input {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 220px;
+  resize: none;
+  border: none;
+  outline: none;
+  padding: 4px 2px 16px;
+  box-sizing: border-box;
+  background: transparent;
+  color: var(--nb-ink);
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.cs-nb-content-input::placeholder {
+  color: var(--nb-ink-faint);
+}
+
+/* Clean prose preview mode */
+.cs-nb-content-preview {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 4px 4px 18px;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--nb-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs-nb-preview-h {
+  margin: 6px 0 2px;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--nb-ink);
+}
+
+.cs-nb-preview-quote {
+  margin: 2px 0;
+  padding: 6px 12px;
+  border-left: 3px solid var(--nb-sage);
+  background: var(--nb-sage-soft);
+  border-radius: 0 8px 8px 0;
+  color: var(--nb-ink-soft);
+}
+
+.cs-nb-preview-bullet {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-left: 4px;
+}
+
+.cs-nb-preview-bullet::before {
+  content: '·';
+  font-weight: 700;
+  color: var(--nb-sage);
+}
+
+.cs-nb-preview-p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cs-nb-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--nb-line);
+  font-size: 11.5px;
+  color: var(--nb-ink-faint);
+  flex-shrink: 0;
+}
+
+/* Draggable vertical divider between writing canvas and right aside */
+.cs-nb-resizer {
+  position: relative;
+  width: 7px;
+  flex: 0 0 7px;
+  cursor: col-resize;
+  background: transparent;
+  z-index: 4;
+}
+
+.cs-nb-resizer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 1px;
+  background: var(--nb-line);
+  transition: background-color 140ms ease, width 140ms ease, left 140ms ease;
+}
+
+.cs-nb-resizer:hover::before,
+.cs-nb-resizer.active::before {
+  left: 2px;
+  width: 3px;
+  background: color-mix(in srgb, var(--nb-sage) 68%, var(--accent));
+}
+
+/* Refined Right Aside Column (default ~31%, 315-330px on standard desktops, draggable 280-460px) */
+.cs-nb-aside {
+  width: clamp(296px, 31%, 332px);
+  min-width: 280px;
+  max-width: 460px;
+  flex: 0 0 clamp(296px, 31%, 332px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--nb-aside-bg);
+  padding: 15px 15px 18px;
+  gap: 15px;
+}
+
+.cs-nb-aside-block {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cs-nb-aside-todos {
+  flex: 1 1 auto;
+  min-height: 200px;
+}
+
+.cs-nb-aside-block + .cs-nb-aside-block {
+  padding-top: 14px;
+  border-top: 1px solid var(--nb-line);
+}
+
+.cs-nb-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cs-nb-block-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.cs-nb-block-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--nb-ink);
+  white-space: nowrap;
+}
+
+.cs-nb-block-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--nb-ink-soft);
+}
+
+.cs-nb-block-hint {
+  margin: -3px 0 0;
+  font-size: 11px;
+  line-height: 1.42;
+  color: var(--nb-ink-faint);
+}
+
+/* Compact, refined 2-column reference image cards (single image stays neat, never oversized) */
+.cs-nb-images-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cs-nb-images-grid.is-single {
+  grid-template-columns: minmax(0, 168px);
+}
+
+.cs-nb-image-tile {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: 124px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--nb-line);
+  background: var(--nb-card-bg);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.11);
+}
+
+.cs-nb-image-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+  transition: transform 200ms ease;
+}
+
+.cs-nb-image-tile:hover img {
+  transform: scale(1.04);
+}
+
+.cs-nb-image-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 10px;
+  font-size: 11.5px;
+  color: var(--nb-ink-soft);
+  text-align: center;
+  word-break: break-word;
+}
+
+.cs-nb-image-ext-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(20, 18, 16, 0.72);
+  color: #f4f0e8;
+  pointer-events: none;
+}
+
+.cs-nb-image-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 14px 8px 5px;
+  background: linear-gradient(to top, rgba(16, 14, 12, 0.78), rgba(16, 14, 12, 0));
+  color: #f6f2ea;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.cs-nb-image-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(18, 16, 15, 0.76);
+  color: #f4f0e8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, background-color 140ms ease;
+}
+
+.cs-nb-image-remove:hover {
+  background: rgba(214, 76, 66, 0.92);
+}
+
+.cs-nb-image-tile:hover .cs-nb-image-remove,
+.cs-nb-image-remove:focus-visible {
+  opacity: 1;
+}
+
+.cs-nb-empty-box {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--nb-line-strong);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--nb-ink-faint);
+  text-align: center;
+}
+
+/* Inline asset picker tray (legacy removed; replaced by centered NotebookAssetPickerModal below) */
+.cs-nb-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2580;
+  background: rgba(12, 10, 9, 0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  animation: cs-nb-fade-in 180ms ease both;
+}
+
+@keyframes cs-nb-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cs-nb-picker-modal {
+  width: min(1060px, 84vw);
+  height: min(720px, 80vh);
+  border-radius: 22px;
+  background: rgba(28, 26, 24, 0.965);
+  border: 1px solid rgba(245, 234, 216, 0.12);
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 248, 236, 0.08);
+  color: #f3efe7;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  --nb-ink: #f3efe7;
+  --nb-ink-soft: rgba(235, 226, 212, 0.68);
+  --nb-ink-faint: rgba(225, 214, 198, 0.45);
+  --nb-line: rgba(245, 234, 216, 0.1);
+  --nb-line-strong: rgba(245, 234, 216, 0.18);
+  --nb-card-bg: rgba(42, 39, 36, 0.86);
+  --nb-input-bg: rgba(18, 17, 15, 0.65);
+  --nb-sage: #7ea88f;
+  --nb-sage-soft: rgba(126, 168, 143, 0.18);
+}
+
+:root[data-theme="light"] .cs-nb-picker-modal {
+  background: rgba(252, 249, 242, 0.975);
+  border-color: rgba(108, 92, 72, 0.16);
+  box-shadow: 0 24px 60px rgba(48, 36, 22, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  color: #24201b;
+  --nb-ink: #24201b;
+  --nb-ink-soft: rgba(58, 50, 40, 0.68);
+  --nb-ink-faint: rgba(78, 68, 56, 0.5);
+  --nb-line: rgba(108, 92, 72, 0.12);
+  --nb-line-strong: rgba(108, 92, 72, 0.22);
+  --nb-card-bg: rgba(255, 253, 248, 0.92);
+  --nb-input-bg: rgba(239, 233, 222, 0.68);
+  --nb-sage: #4c8266;
+  --nb-sage-soft: rgba(76, 130, 102, 0.14);
+}
+
+.cs-nb-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--nb-line);
+  flex-shrink: 0;
+}
+
+.cs-nb-picker-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.cs-nb-picker-title strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.cs-nb-picker-title span {
+  font-size: 12px;
+  color: var(--nb-ink-soft);
+}
+
+.cs-nb-picker-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-nb-search-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--nb-line);
+  background: var(--nb-input-bg);
+  min-width: 190px;
+}
+
+.cs-nb-search-box:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.cs-nb-search-box input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--nb-ink);
+  font-size: 12px;
+}
+
+.cs-nb-search-clear {
+  border: none;
+  background: transparent;
+  color: var(--nb-ink-soft);
+  padding: 2px;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.cs-nb-picker-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cs-nb-picker-nav {
+  width: 244px;
+  flex: 0 0 244px;
+  overflow-y: auto;
+  padding: 12px 10px;
+  border-right: 1px solid var(--nb-line);
+  background: rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cs-nb-picker-tree-node {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cs-nb-picker-tree-row {
+  gap: 5px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-right: 8px;
+  box-sizing: border-box;
+}
+
+.cs-nb-picker-chevron {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  flex-shrink: 0;
+  color: var(--nb-ink-faint);
+  transition: transform 140ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.cs-nb-picker-chevron:not(.empty):hover {
+  background: color-mix(in srgb, var(--nb-ink) 10%, transparent);
+  color: var(--nb-ink);
+}
+
+.cs-nb-picker-chevron.open {
+  transform: rotate(90deg);
+}
+
+:root[data-theme="light"] .cs-nb-picker-nav {
+  background: rgba(242, 236, 226, 0.68);
+}
+
+.cs-nb-picker-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cs-nb-picker-nav-label {
+  padding: 2px 9px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nb-ink-faint);
+  letter-spacing: 0.03em;
+}
+
+.cs-nb-picker-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--nb-ink-soft);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.cs-nb-picker-nav-item:hover {
+  background: color-mix(in srgb, var(--nb-ink) 6%, transparent);
+  color: var(--nb-ink);
+}
+
+.cs-nb-picker-nav-item.active {
+  background: var(--nb-sage-soft);
+  color: var(--nb-ink);
+  font-weight: 600;
+}
+
+.cs-nb-picker-nav-item span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-nb-picker-nav-item em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--nb-ink-faint);
+  flex-shrink: 0;
+}
+
+.cs-nb-picker-grid-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 16px 18px 20px;
+}
+
+.cs-nb-picker-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 12px;
+}
+
+.cs-nb-picker-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1.5px solid var(--nb-line);
+  background: var(--nb-card-bg);
+  color: var(--nb-ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 130ms ease, transform 130ms ease, background-color 130ms ease;
+}
+
+.cs-nb-picker-card:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--nb-line-strong));
+  transform: translateY(-1px);
+}
+
+.cs-nb-picker-card.selected {
+  border-color: var(--nb-sage);
+  background: color-mix(in srgb, var(--nb-sage) 14%, var(--nb-card-bg));
+}
+
+.cs-nb-picker-card.already {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.cs-nb-picker-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--nb-input-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-nb-picker-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cs-nb-picker-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  background: rgba(18, 16, 15, 0.45);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-nb-picker-check.checked {
+  background: var(--nb-sage);
+  border-color: var(--nb-sage);
+}
+
+.cs-nb-picker-badge-added {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(20, 18, 16, 0.76);
+  color: #f3efe7;
+}
+
+.cs-nb-picker-name {
+  font-size: 11.5px;
+  color: var(--nb-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 2px;
+}
+
+.cs-nb-picker-load-more {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0 4px;
+}
+
+.cs-nb-picker-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--nb-line);
+  flex-shrink: 0;
+}
+
+.cs-nb-picker-foot-hint {
+  font-size: 12px;
+  color: var(--nb-ink-soft);
+}
+
+/* ==========================================================================
+   Outer High-Density Loose-Leaf Note Card Wall (3-4 columns, 9-16 per screen)
+   ========================================================================== */
+.cs-nb-wall-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 14px;
+  animation: cs-nb-sheet-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cs-nb-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cs-nb-wall-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--nb-paper-bg);
+  border: 1px solid var(--nb-line);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(20px) saturate(124%);
+  -webkit-backdrop-filter: blur(20px) saturate(124%);
+  flex-shrink: 0;
+}
+
+.cs-nb-wall-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.cs-nb-wall-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--nb-ink-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+
+.cs-nb-wall-tab:hover {
+  background: color-mix(in srgb, var(--nb-ink) 6%, transparent);
+  color: var(--nb-ink);
+}
+
+.cs-nb-wall-tab.active {
+  background: var(--nb-sage-soft);
+  border-color: color-mix(in srgb, var(--nb-sage) 38%, transparent);
+  color: var(--nb-ink);
+  font-weight: 600;
+}
+
+.cs-nb-wall-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.cs-nb-wall-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px 16px;
+}
+
+.cs-nb-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+  gap: 13px;
+  align-content: start;
+}
+
+.cs-nb-leaf-card {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+  outline: none;
+  perspective: 860px;
+  user-select: none;
+}
+
+.cs-nb-leaf-card.draggable {
+  cursor: grab;
+}
+
+.cs-nb-leaf-card.is-dragging {
+  cursor: grabbing;
+  z-index: 6;
+}
+
+.cs-nb-leaf-surface {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 15px 12px 17px;
+  border-radius: 15px;
+  border: 1px solid var(--nb-line);
+  background: var(--nb-paper-bg);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+  color: var(--nb-ink);
+  text-align: left;
+  overflow: hidden;
+  transform: var(--card-tilt, none);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: border-color 140ms ease, box-shadow 150ms ease, opacity 140ms ease;
+}
+
+.cs-nb-leaf-surface::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--leaf-spine, var(--nb-sage));
+}
+
+.cs-nb-leaf-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    rgba(255, 252, 244, 0.14),
+    transparent 65%
+  );
+  transition: opacity 180ms ease;
+}
+
+:root[data-theme="light"] .cs-nb-leaf-surface::after {
+  background: radial-gradient(
+    240px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    rgba(255, 255, 255, 0.45),
+    transparent 65%
+  );
+}
+
+.cs-nb-leaf-card:hover .cs-nb-leaf-surface::after {
+  opacity: 1;
+}
+
+.cs-nb-leaf-card.has-unread .cs-nb-leaf-surface::before {
+  background: #e35d52;
+}
+
+.cs-nb-leaf-card:hover .cs-nb-leaf-surface,
+.cs-nb-leaf-card:focus-visible .cs-nb-leaf-surface {
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--nb-line-strong));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+}
+
+.cs-nb-leaf-card.is-dragging .cs-nb-leaf-surface {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--nb-sage) 78%, var(--accent));
+  background: color-mix(in srgb, var(--nb-sage) 10%, var(--nb-paper-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nb-sage) 28%, transparent);
+  opacity: 0.42;
+  transform: none !important;
+}
+
+.cs-nb-leaf-card.is-dragging .cs-nb-leaf-surface > * {
+  visibility: hidden;
+}
+
+.cs-nb-card-grid.is-reordering .cs-nb-leaf-card:not(.is-dragging) .cs-nb-leaf-surface {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease;
+}
+
+/* Floating drag ghost card preview */
+.cs-nb-drag-ghost {
+  position: fixed;
+  z-index: 2585;
+  pointer-events: none;
+  transform: scale(1.03) rotate(-0.8deg);
+  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.34));
+  color: var(--nb-ink, #f3efe7);
+  --nb-paper-bg: rgba(34, 31, 28, 0.94);
+  --nb-line: rgba(245, 234, 216, 0.22);
+  --nb-ink: #f3efe7;
+  --nb-ink-soft: rgba(235, 226, 212, 0.72);
+}
+
+:root[data-theme="light"] .cs-nb-drag-ghost {
+  color: #24201b;
+  --nb-paper-bg: rgba(252, 249, 242, 0.96);
+  --nb-line: rgba(108, 92, 72, 0.24);
+  --nb-ink: #24201b;
+  --nb-ink-soft: rgba(58, 50, 40, 0.72);
+  filter: drop-shadow(0 20px 30px rgba(48, 36, 22, 0.18));
+}
+
+.cs-nb-drag-ghost .cs-nb-leaf-surface {
+  border-color: color-mix(in srgb, var(--accent, #d89b52) 55%, var(--nb-line));
+}
+
+.cs-nb-leaf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-nb-leaf-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cs-nb-leaf-seq {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--nb-ink-faint);
+  flex-shrink: 0;
+}
+
+.cs-nb-leaf-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.cs-nb-leaf-drag-hint {
+  display: inline-flex;
+  align-items: center;
+  color: var(--nb-ink-faint);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.cs-nb-leaf-card:hover .cs-nb-leaf-drag-hint {
+  opacity: 0.65;
+}
+
+.cs-nb-leaf-quick-del {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--nb-ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+
+.cs-nb-leaf-card:hover .cs-nb-leaf-quick-del,
+.cs-nb-leaf-quick-del:focus-visible {
+  opacity: 1;
+}
+
+.cs-nb-leaf-quick-del:hover {
+  background: rgba(227, 93, 82, 0.14);
+  border-color: rgba(227, 93, 82, 0.36);
+  color: #e35d52;
+}
+
+.cs-nb-leaf-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--nb-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cs-nb-leaf-summary {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.56;
+  color: var(--nb-ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 38px;
+}
+
+.cs-nb-leaf-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-nb-leaf-thumb {
+  width: 46px;
+  height: 36px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid var(--nb-line);
+  background: var(--nb-input-bg);
+  flex-shrink: 0;
+}
+
+.cs-nb-leaf-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cs-nb-leaf-thumb-more {
+  font-size: 11px;
+  color: var(--nb-ink-faint);
+  padding-left: 2px;
+}
+
+.cs-nb-leaf-foot {
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px dashed var(--nb-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--nb-ink-faint);
+}
+
+.cs-nb-leaf-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.cs-nb-leaf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--nb-sage-soft);
+  color: var(--nb-ink-soft);
+  font-size: 10.5px;
+}
+
+/* ==========================================================================
+   Smart Todo Extraction Popover (PortalPopover)
+   ========================================================================== */
+.cs-nb-extract-popover {
+  z-index: 2570;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-elevated, #221f1c) 94%, transparent);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border-subtle));
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.38);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+:root[data-theme="light"] .cs-nb-extract-popover {
+  background: rgba(252, 249, 242, 0.975);
+  box-shadow: 0 18px 42px rgba(48, 36, 22, 0.18);
+}
+
+.cs-nb-extract-scope {
+  display: flex;
+  gap: 5px;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-base, var(--surface-elevated)) 55%, transparent);
+}
+
+.cs-nb-extract-scope button {
+  flex: 1 1 0;
+  height: 26px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cs-nb-extract-scope button.active {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface-elevated));
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cs-nb-extract-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.cs-nb-extract-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface-hover) 55%, transparent);
+  font-size: 12px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.cs-nb-extract-row.exists {
+  opacity: 0.52;
+  cursor: default;
+}
+
+.cs-nb-extract-row input {
+  margin-top: 2px;
+}
+
+.cs-nb-extract-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
+}
+
+.cs-nb-paper {
+  animation: cs-nb-sheet-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-nb-wall-shell,
+  .cs-nb-paper,
+  .cs-nb-picker-backdrop {
+    animation: none;
+  }
+}
+
+/* Todo list inside aside */
+.cs-nb-todo-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-nb-todo-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 35px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--nb-line);
+  background: var(--nb-input-bg);
+  color: var(--nb-ink);
+  font-size: 13px;
+  outline: none;
+}
+
+.cs-nb-todo-input:focus {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.cs-nb-todo-input::placeholder {
+  color: var(--nb-ink-faint);
+}
+
+.cs-nb-todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cs-nb-todo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: var(--nb-card-bg);
+  border: 1px solid var(--nb-line);
+  transition: opacity 150ms ease, border-color 140ms ease;
+}
+
+.cs-nb-todo-row.is-done {
+  opacity: 0.52;
+  background: transparent;
+}
+
+.cs-nb-todo-check {
+  margin-top: 1px;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.5px solid var(--nb-line-strong);
+  background: transparent;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cs-nb-todo-check.checked {
+  background: var(--nb-sage);
+  border-color: var(--nb-sage);
+}
+
+.cs-nb-todo-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-nb-todo-text {
+  font-size: 12.5px;
+  line-height: 1.42;
+  word-break: break-word;
+}
+
+.cs-nb-todo-row.is-done .cs-nb-todo-text {
+  text-decoration: line-through;
+  color: var(--nb-ink-soft);
+}
+
+.cs-nb-todo-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+/* Inline alarm editor */
+.cs-nb-alarm-editor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: var(--nb-card-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--nb-line));
+}
+
+.cs-nb-datetime-input,
+.cs-nb-select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--nb-line-strong);
+  background: var(--nb-input-bg);
+  color: var(--nb-ink);
+  font-size: 11.5px;
+  font-family: inherit;
+}
+
+.cs-nb-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--nb-ink-soft);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Empty state */
+.cs-nb-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 20px;
+  color: var(--nb-ink-soft);
+  text-align: center;
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   Top-layer Portal Alarm Reminder Floating Card (document.body, z-index 2600)
+   ========================================================================== */
+.cs-nb-alarm-portal {
+  position: fixed;
+  top: 22px;
+  right: 22px;
+  z-index: 2600;
+  width: min(390px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.cs-nb-alarm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface-elevated, #221f1c) 90%, transparent);
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  border: 1px solid color-mix(in srgb, var(--accent, #d89b52) 45%, rgba(255, 244, 226, 0.16));
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 250, 240, 0.14);
+  color: var(--text-primary, #f4f0e8);
+  animation: cs-nb-alarm-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root[data-theme="light"] .cs-nb-alarm-card {
+  background: rgba(252, 249, 242, 0.96);
+  box-shadow:
+    0 16px 38px rgba(48, 36, 22, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+@keyframes cs-nb-alarm-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cs-nb-alarm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cs-nb-alarm-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent, #d89b52);
+}
+
+.cs-nb-alarm-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #e35d52;
+  animation: cs-nb-pulse-ring 1.6s ease-out infinite;
+}
+
+@keyframes cs-nb-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(227, 93, 82, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(227, 93, 82, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(227, 93, 82, 0); }
+}
+
+.cs-nb-alarm-time {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.cs-nb-alarm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-nb-alarm-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cs-nb-alarm-detail {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.cs-nb-alarm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Notebook modal for category rename/create/delete confirm */
+.cs-nb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2550;
+  background: rgba(12, 10, 9, 0.44);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-nb-modal-card {
+  width: min(380px, calc(100vw - 32px));
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-elevated) 94%, transparent);
+  backdrop-filter: blur(24px);
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 85%, transparent);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text-primary);
+}
+
+.cs-nb-modal-card h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.cs-nb-modal-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.cs-nb-modal-actions button,
+.cs-nb-picker-foot button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cs-nb-modal-actions {
+  flex-wrap: wrap;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* External local reference image lightbox portal */
+.cs-nb-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2610;
+  background: rgba(10, 9, 8, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.cs-nb-lightbox-panel {
+  max-width: min(1080px, 90vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(24, 22, 20, 0.96);
+  border: 1px solid rgba(245, 234, 216, 0.14);
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.56);
+  color: #f3efe7;
+}
+
+:root[data-theme="light"] .cs-nb-lightbox-panel {
+  background: rgba(252, 249, 242, 0.98);
+  border-color: rgba(108, 92, 72, 0.2);
+  color: #24201b;
+}
+
+.cs-nb-lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--nb-line, rgba(245, 234, 216, 0.12));
+}
+
+.cs-nb-lightbox-head strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.cs-nb-lightbox-head span {
+  display: block;
+  font-size: 11px;
+  opacity: 0.62;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 68vw;
+}
+
+.cs-nb-lightbox-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+}
+
+.cs-nb-lightbox-stage img {
+  max-width: 100%;
+  max-height: calc(88vh - 96px);
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+@media (max-width: 1024px) {
+  .cs-nb-index-rail {
+    width: 184px;
+    flex-basis: 184px;
+  }
+  .cs-nb-aside {
+    min-width: 260px;
+  }
+  .cs-nb-editor-main {
+    padding: 16px 20px 12px;
+  }
+}
+
+/* ==========================================================================
+   Top-layer Portal Frosted Alarm Time Picker (z-index 2580, zero clipping)
+   ========================================================================== */
+.cs-nb-alarm-popover {
+  z-index: 2580;
+  border-radius: 16px;
+  background: rgba(30, 27, 24, 0.94);
+  border: 1px solid rgba(255, 246, 234, 0.14);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px) saturate(1.15);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  color: var(--text-primary);
+  overflow: visible;
+}
+
+[data-theme="light"] .cs-nb-alarm-popover {
+  background: rgba(253, 250, 245, 0.96);
+  border-color: rgba(36, 30, 24, 0.12);
+  box-shadow: 0 18px 46px rgba(32, 24, 16, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.cs-nb-alarm-picker-body {
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cs-nb-alarm-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cs-nb-alarm-picker-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cs-nb-alarm-picker-preview {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  white-space: nowrap;
+}
+
+.cs-nb-alarm-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cs-nb-alarm-preset-chip {
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.cs-nb-alarm-preset-chip:hover {
+  background: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.08));
+  border-color: color-mix(in srgb, var(--accent) 46%, transparent);
+}
+
+[data-theme="light"] .cs-nb-alarm-preset-chip {
+  border-color: rgba(36, 30, 24, 0.12);
+  background: rgba(36, 30, 24, 0.04);
+}
+
+.cs-nb-alarm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cs-nb-alarm-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cs-nb-alarm-date-ctrl,
+.cs-nb-alarm-time-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-nb-alarm-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cs-nb-alarm-step-btn {
+  width: 26px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cs-nb-alarm-step-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+[data-theme="light"] .cs-nb-alarm-step-btn {
+  border-color: rgba(36, 30, 24, 0.12);
+  background: rgba(36, 30, 24, 0.04);
+}
+
+.cs-nb-alarm-date-input,
+.cs-nb-alarm-num-select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 14, 12, 0.55);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+}
+
+.cs-nb-alarm-date-input:focus,
+.cs-nb-alarm-num-select:focus {
+  border-color: var(--accent);
+}
+
+[data-theme="light"] .cs-nb-alarm-date-input,
+[data-theme="light"] .cs-nb-alarm-num-select {
+  border-color: rgba(36, 30, 24, 0.14);
+  background: #ffffff;
+  color: #1f1b18;
+}
+
+.cs-nb-alarm-colon {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.65;
+}
+
+.cs-nb-alarm-repeat-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="light"] .cs-nb-alarm-repeat-seg {
+  background: rgba(36, 30, 24, 0.05);
+  border-color: rgba(36, 30, 24, 0.1);
+}
+
+.cs-nb-alarm-seg-btn {
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cs-nb-alarm-seg-btn.active {
+  background: var(--accent);
+  color: #161412;
+  font-weight: 600;
+}
+
+.cs-nb-alarm-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .cs-nb-alarm-picker-footer {
+  border-top-color: rgba(36, 30, 24, 0.08);
+}
+
+.cs-nb-alarm-footer-left,
+.cs-nb-alarm-footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-nb-alarm-picker-footer .cs-nb-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 56px;
+  justify-content: center;
+}
+
+/* ===== Note Date Jump Popover + Ctrl+F In-Note Search Bar ===== */
+.cs-nb-btn-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.cs-nb-date-popover {
+  z-index: 2580 !important;
+  padding: 12px !important;
+  border-radius: 14px !important;
+  background: var(--island-surface, rgba(28, 25, 22, 0.94)) !important;
+  border: 1px solid var(--island-border-subtle, rgba(255, 255, 255, 0.12)) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.36) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  color: var(--nb-ink, #f4efe8);
+}
+
+[data-theme="light"] .cs-nb-date-popover {
+  background: rgba(252, 249, 243, 0.96) !important;
+  border-color: rgba(44, 36, 28, 0.12) !important;
+  box-shadow: 0 14px 36px rgba(42, 32, 22, 0.16) !important;
+  color: #2c2620;
+}
+
+.cs-nb-date-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-nb-date-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-nb-date-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cs-nb-date-total {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.cs-nb-cal {
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .cs-nb-cal {
+  background: rgba(44, 36, 28, 0.035);
+  border-color: rgba(44, 36, 28, 0.08);
+}
+
+.cs-nb-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.cs-nb-cal-month {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cs-nb-cal-weekdays,
+.cs-nb-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cs-nb-cal-weekdays {
+  margin-bottom: 4px;
+  text-align: center;
+  font-size: 10.5px;
+  opacity: 0.52;
+}
+
+.cs-nb-cal-blank {
+  height: 28px;
+}
+
+.cs-nb-cal-day {
+  position: relative;
+  height: 28px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 11.5px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.28;
+  cursor: default;
+  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.cs-nb-cal-day.has-records {
+  opacity: 1;
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  cursor: pointer;
+}
+
+.cs-nb-cal-day.has-records:hover {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  transform: translateY(-1px);
+}
+
+.cs-nb-cal-dot {
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.cs-nb-date-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 218px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.cs-nb-date-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-nb-date-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cs-nb-date-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.cs-nb-date-count {
+  font-size: 10.5px;
+  opacity: 0.62;
+}
+
+.cs-nb-date-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cs-nb-date-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+[data-theme="light"] .cs-nb-date-entry {
+  background: rgba(44, 36, 28, 0.04);
+}
+
+.cs-nb-date-entry:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.cs-nb-date-entry-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-nb-date-entry-line {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  opacity: 0.55;
+}
+
+/* Compact top-right frosted Ctrl+F find bar */
+.cs-nb-find-bar {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px 5px 10px;
+  border-radius: 11px;
+  background: rgba(28, 25, 22, 0.92);
+  border: 1px solid rgba(248, 236, 218, 0.16);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: #f4efe8;
+}
+
+[data-theme="light"] .cs-nb-find-bar {
+  background: rgba(253, 250, 244, 0.96);
+  border-color: rgba(44, 36, 28, 0.14);
+  box-shadow: 0 10px 26px rgba(42, 32, 22, 0.16);
+  color: #2b241d;
+}
+
+.cs-nb-find-icon {
+  flex: 0 0 auto;
+  opacity: 0.65;
+}
+
+.cs-nb-find-input {
+  width: 176px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-size: 12.5px;
+  padding: 2px 0;
+}
+
+.cs-nb-find-input::placeholder {
+  color: currentColor;
+  opacity: 0.44;
+}
+
+.cs-nb-find-count {
+  flex: 0 0 auto;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.cs-nb-find-count.is-empty {
+  background: rgba(224, 98, 92, 0.15);
+  color: #e47d77;
+}
+
+.cs-nb-find-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 4px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="light"] .cs-nb-find-actions {
+  border-left-color: rgba(44, 36, 28, 0.1);
+}
+
+.cs-nb-find-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: background 120ms ease, opacity 120ms ease;
+}
+
+.cs-nb-find-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  opacity: 1;
+}
+
+[data-theme="light"] .cs-nb-find-btn:hover:not(:disabled) {
+  background: rgba(44, 36, 28, 0.08);
+}
+
+.cs-nb-find-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Preview mode keyword highlight marks & 1.2s date jump warm amber pulse */
+.cs-nb-find-mark {
+  background: rgba(216, 155, 82, 0.26);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.cs-nb-find-mark.is-active {
+  background: rgba(216, 155, 82, 0.62);
+  color: #161310;
+  box-shadow: 0 0 0 1px rgba(216, 155, 82, 0.9);
+  font-weight: 600;
+}
+
+[data-theme="light"] .cs-nb-find-mark.is-active {
+  background: rgba(214, 146, 62, 0.48);
+  color: #1f1913;
+}
+
+.cs-nb-line-pulse {
+  border-radius: 7px;
+  animation: cs-nb-line-amber-pulse 1.25s ease-out;
+}
+
+@keyframes cs-nb-line-amber-pulse {
+  0% {
+    background: rgba(216, 155, 82, 0.34);
+    box-shadow: 0 0 0 4px rgba(216, 155, 82, 0.2);
+  }
+  70% {
+    background: rgba(216, 155, 82, 0.16);
+    box-shadow: 0 0 0 2px rgba(216, 155, 82, 0.08);
+  }
+  100% {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@keyframes cs-nb-pulse-fade {
+  0% { opacity: 1; }
+  75% { opacity: 0.85; }
+  100% { opacity: 0; }
+}

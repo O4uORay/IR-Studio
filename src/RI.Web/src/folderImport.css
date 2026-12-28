@@ -1,0 +1,24 @@
+.folder-feedback { position:fixed; inset:0; z-index:15000; pointer-events:none; }
+.folder-feedback .ink-bar {
+  position:absolute; pointer-events:auto; color:var(--text-primary); background:var(--surface-panel,var(--surface-titlebar));
+  border:1px solid var(--border-subtle); box-shadow:0 6px 22px #0002; backdrop-filter:blur(18px);
+  font-size:13px; max-width:calc(100vw - 32px); overflow:hidden;
+}
+.folder-feedback .ir-island { display:flex; align-items:center; padding:4px 10px; border-radius:24px; gap:5px; }
+.folder-feedback .ir-grip { display:flex; color:var(--text-muted); cursor:grab; touch-action:none; }
+.folder-feedback .ir-island button { display:flex; background:none; border:0; color:inherit; align-items:center; gap:8px; padding:6px 3px; min-width:0; cursor:pointer; }
+.folder-feedback .ir-island button:hover { color:var(--accent); }
+.folder-feedback .folder-summary svg:first-child { color:var(--accent); }
+.folder-feedback .folder-summary span,.folder-info strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.folder-feedback .ir-pop { width:min(325px,90vw); overflow:auto; border-radius:16px; }
+.folder-info { padding:16px; line-height:1.8; }
+.folder-info button { margin-top:10px; }
+.folder-track { position:absolute; bottom:0; left:5%; width:90%; height:3px; background:var(--accent-soft); overflow:hidden; }
+.folder-track i { display:block; height:100%; width:35%; background:var(--accent); }
+@keyframes folder-scan { from {transform:translateX(-100%)} to {transform:translateX(300%)} }
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion-off]) .folder-track:not([aria-valuenow]) i { animation:folder-scan calc(1.2s * var(--motion-scale,1)) linear infinite; }
+}
+
+/* A modal viewer must remain operable while imports report background progress. */
+body:has(.iv-embedded) .folder-feedback {z-index:2419}

@@ -1,0 +1,81 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <StartupObject>RI.DesktopHost.Entry</StartupObject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <!-- Keep English (neutral), Simplified Chinese and Traditional Chinese framework UI.
+         This does not change language input, fonts, file names or globalization data. -->
+    <SatelliteResourceLanguages Condition="'$(IRPreviewChannel)' == 'true' Or '$(IRCompactResources)' == 'true'">en;zh-Hans;zh-Hant</SatelliteResourceLanguages>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>RI.DesktopHost</RootNamespace>
+    <AssemblyName>IR</AssemblyName>
+    <Product>IR Studio</Product>
+    <AssemblyTitle>IR Studio</AssemblyTitle>
+    <Authors>Ray</Authors>
+    <Company>Ray</Company>
+    <Copyright>Copyright © 2026 Ray</Copyright>
+    <Description>IR Studio · Designed &amp; Developed by Ray</Description>
+    <RepositoryUrl>https://github.com/O4uORay/IR-Studio</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/O4uORay/IR-Studio</PackageProjectUrl>
+    <ApplicationIcon>Assets\Ray.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <PublishSingleFile>false</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <IRReleaseInputs Condition="'$(IRReleaseInputs)' == ''">$(MSBuildThisFileDirectory)..\..\.local\inputs</IRReleaseInputs>
+    <IRWebHtmlPath Condition="'$(IRWebHtmlPath)' == ''">..\RI.Web\dist\index.html</IRWebHtmlPath>
+    <DefineConstants Condition="'$(IRDistribution)' == 'true'">$(DefineConstants);IR_DISTRIBUTION</DefineConstants>
+    <IRPreviewChannel Condition="'$(IRPreviewChannel)' == ''">true</IRPreviewChannel>
+    <DefineConstants Condition="'$(IRPreviewChannel)' == 'true'">$(DefineConstants);IR_PREVIEW_CHANNEL</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.ML.OnnxRuntime">
+      <HintPath>$(IRReleaseInputs)\tools\cutout\Microsoft.ML.OnnxRuntime.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="System.Numerics.Tensors">
+      <HintPath>$(IRReleaseInputs)\tools\cutout\System.Numerics.Tensors.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <ProjectReference Include="../RI.Snap/RI.Snap.csproj" />
+    <Resource Include="Assets\Ray.ico" />
+    <ProjectReference Include="../RI.OptionalTypography/RI.OptionalTypography.csproj" />
+    <Resource Include="Assets/Fonts/SourceHanSans-VF.ttf" />
+    <EmbeddedResource Include="Assets/Fonts/OFL.txt" LogicalName="IR.Fonts.%(Filename)%(Extension)" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
+    <InternalsVisibleTo Include="RI.SmokeTests" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4191.47" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RI.Core\RI.Core.csproj" />
+    <ProjectReference Include="..\RI.Infrastructure\RI.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../docs/WINDOWS-COMPONENTS.txt" LogicalName="IR.WindowsComponents" />
+    <EmbeddedResource Include="Media/OutputProcessor.js" LogicalName="IR.Media.OutputProcessor.js" />
+    <EmbeddedResource Include="Assets/Guide/*.jpg" LogicalName="IR.Guide.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(IRWebHtmlPath)" LogicalName="IR.DesktopHost.Web.index.html" />
+    <EmbeddedResource Include="$(IRViewerHtmlPath)" LogicalName="IR.DesktopHost.Web.viewer.html" Condition="'$(IRViewerHtmlPath)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(IRReleaseInputs)/tools/cutout/package/Models/Cutout/u2netp.onnx" LogicalName="IR.DesktopHost.Models.u2netp.onnx" />
+    <EmbeddedResource Include="$(IRReleaseInputs)/src/RI.DesktopHost/Assets/IR-Sync.apk" LogicalName="IR.DesktopHost.IR-Sync.apk" />
+  </ItemGroup>
+  <!-- The native package supplies an optional PDB alongside its runtime DLL. Only the DLL is needed at runtime. -->
+  <Target Name="OmitSkiaNativeSymbolsFromSingleFile" BeforeTargets="_ComputeFilesToBundle"
+          Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'libSkiaSharp.pdb'" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <EmbeddedResource Include="../../eng/media.json" LogicalName="IR.Media.json" />
+  </ItemGroup>
+</Project>

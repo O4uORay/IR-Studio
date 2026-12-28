@@ -1,0 +1,39 @@
+IR Studio | local static-image foreground extraction | Windows x64
+The native runtime is stored in Models/Cutout next to IR.exe. The app processes source images locally with the CPU. No installation or background helper is required. The mask has a maximum long edge of 1280 px. The original input file is never modified by this service.
+
+U²-NetP, a small generic salient-object detector from Xuebin Qin et al., Pattern Recognition 106 (2020), 107404.
+https://github.com/xuebinqin/U-2-Net
+U-2-Net-LICENSE.txt contains the upstream project's Apache-2.0 license.
+Converted for IR Studio from the authors' original small U2NETP checkpoint.
+Original model by Xuebin Qin and coauthors. Upstream Apache License 2.0.
+These independent model terms are not subject to the application's sales restriction.
+Original model release and authors' explanation
+https://github.com/xuebinqin/U-2-Net/blob/d9b090276dd7606276b44446ed9a1653d489db8d/README.md
+https://github.com/xuebinqin/U-2-Net/issues/208
+https://drive.google.com/file/d/1rbSTGKAE-MTxBYHd-51l2hMOQPT_7EPy/view
+Checkpoint u2netp.pth, 4,683,258 bytes
+SHA256 E7567CDE013FB64813973CE6E1ECC25A80C05C3CA7ADBC5A54F3C3D90991B854
+
+Changes by IR Studio, 2026-12-28
+Static FP32 ONNX inference graph with 112 folded normalization blocks.
+ONNX IR 6, opset 11, fixed 320 x 320 input, seven saliency outputs.
+No retraining. The converted file carries new producer and source metadata.
+Embedded u2netp.onnx, 4,575,318 bytes
+SHA256 8ADC5371EEE513F4E40898A5FBE7FC5E7094E1466BD970A3AE77967A842D5193
+
+The previous rembg-hosted conversion was used solely for a local comparison.
+The rembg MIT notice concerns its code and is not a grant for model weights.
+No training datasets or image rights are included. Dataset terms remain separate.
+
+Microsoft ONNX Runtime 1.32.0, CPU, win-x64. See ORT-LICENSE.txt (MIT) and ORT-NOTICES.txt for both native and managed libraries. Native DLL from
+https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-1.32.0.zip
+Verified release archive SHA256 AAA1D04FCF86BD31E84B90BC0CBDE80E632BD0720DCC5D8BA05C4FE45C09D127
+onnxruntime.dll SHA256 348C3D29D6995EEE37E3451825EADDB7EA7400BE3AFDA6CA2286B12BC775F042
+onnxruntime_providers_shared.dll SHA256 6CAF57AC07C9CF72FB4E73C5BB0FE156F02DD60BBBD7385530C9A5654F10F950
+https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime.Managed/1.32.0
+Microsoft.ML.OnnxRuntime.dll (net8.0) SHA256 E05BC3AF19364B5CB8DA143A3E0F295E1A277F035DB52DF6AA3FDA3CE4202158
+
+Microsoft System.Numerics.Tensors 9.0.0 (net9.0). See Tensors-LICENSE.txt (MIT) and Tensors-NOTICES.txt.
+https://www.nuget.org/packages/System.Numerics.Tensors/9.0.0
+System.Numerics.Tensors.dll SHA256 9D96DC759FDB54CBC3C26EE65CFD78FF32E3745F418119CC0811E63D3F29ECB9
+The managed assemblies are included in the application.

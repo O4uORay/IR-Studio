@@ -1,0 +1,319 @@
+/* CUT desktop inspector. Animation controls and Prism sliders use the same narrow column. */
+.ir-cut .cut-inspector {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  container:cut-inspector / inline-size;
+  background:var(--cut-panel);
+  color:var(--cut-text);
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  --ci-control:color-mix(in srgb,var(--cut-text) 6%,var(--cut-panel));
+  --ci-soft:color-mix(in srgb,var(--cut-accent) 12%,var(--cut-panel));
+}
+.cut-inspector * {box-sizing:border-box}
+.cut-inspector :is(.ci-input, .ci-value input, .ci-swatch input, textarea, select) {
+  border:1px solid transparent;
+  border-radius:3px;
+  min-width:0;
+  max-width:100%;
+  color:var(--cut-text);
+  background:var(--ci-control);
+  font:inherit;
+  font-variant-numeric:tabular-nums;
+  height:24px;
+  padding:0 5px;
+}
+.cut-inspector :is(input,textarea,select):focus-visible {
+  outline:1px solid var(--cut-accent);
+  outline-offset:0;
+}
+.cut-inspector :is(.ci-value input,.ci-input,textarea) {width:100%;user-select:text}
+.cut-inspector textarea {min-height:50px;height:auto;padding:5px 6px;resize:vertical;line-height:1.55}
+.cut-inspector input[type=checkbox],.cut-inspector input[type=range] {accent-color:var(--cut-accent)}
+.cut-inspector input[type=checkbox] {margin:0;width:13px;height:13px}
+.cut-inspector label {min-width:0}
+.cut-inspector small {font-size:11px;color:var(--cut-muted);line-height:1.5}
+.cut-inspector .ci-scroll {
+  min-inline-size:0;
+  margin:0;
+  padding:0;
+  min-height:0;
+  flex:1;
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--cut-muted) 50%,transparent) transparent;
+  overscroll-behavior:contain;
+  border:0;
+}
+.cut-inspector .ci-scroll:disabled {opacity:.65}
+.cut-inspector :is(.ci-tabs,.ci-title,.ci-head,.ci-tools,.ci-actions,.ci-select-fx,.ci-pair,.ci-format,
+  .ci-row,.ci-line,.ci-navigate,.ci-value,.ci-swatch,.ci-check,.ci-chain li,.ci-pair label,.ci-head label) {
+  display:flex;
+  align-items:center;
+  min-width:0;
+  gap:5px;
+}
+.cut-inspector :is(.ci-icon,.ci-link,.ci-count,.ci-label,.ci-node,.ci-add,.ci-head>button,.ci-tabs button,.ci-catalog button) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  border-radius:3px;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  height:24px;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+}
+.cut-inspector :is(.ci-icon,.ci-link,.ci-count,.ci-add,.ci-catalog button):hover:enabled {
+  color:var(--cut-text);
+  background:var(--cut-hover);
+}
+.cut-inspector button:disabled {cursor:default;opacity:.35}
+.cut-inspector :is(.ci-icon,.ci-link,.ci-count,.ci-label,.ci-node,.ci-add,.ci-head>button,.ci-tabs button,.ci-catalog button):focus-visible {
+  outline:1px solid var(--cut-accent);
+  outline-offset:-1px;
+}
+.cut-inspector .ci-icon {width:24px;flex:none;color:var(--cut-muted)}
+.cut-inspector .ci-icon[aria-pressed=true],.cut-inspector .ci-link[aria-pressed=true] {
+  color:var(--cut-accent);
+  background:var(--ci-soft);
+}
+.cut-inspector .ci-link {font-size:11px;padding:0 5px;flex:none}
+.cut-inspector .ci-count {color:var(--cut-muted);font-size:11px;white-space:nowrap;padding:0 4px;flex:none}
+.cut-inspector .ci-add {padding:0 6px;color:var(--cut-accent);background:var(--ci-soft);white-space:nowrap;flex:none}
+.cut-inspector .ci-tabs {
+  padding:0 10px;
+  height:34px;
+  flex:none;
+  gap:10px;
+  color:var(--cut-muted);
+  border-bottom:1px solid var(--cut-line);
+}
+.cut-inspector .ci-tabs strong {color:var(--cut-text);font-weight:550}
+.cut-inspector .ci-tabs button {
+  height:100%;
+  white-space:nowrap;
+  border-radius:0;
+  padding:0 3px;
+}
+.cut-inspector .ci-tabs button:is(:hover,[aria-pressed=true]) {color:var(--cut-text)}
+.cut-inspector .ci-tabs button[aria-pressed=true] {box-shadow:inset 0 -2px var(--cut-accent)}
+.cut-inspector .ci-tabs button[aria-pressed=true] svg {color:var(--cut-accent)}
+.cut-inspector .ci-tabs>svg {margin-left:auto;flex:none}
+.cut-inspector .ci-title {height:32px;flex:none;padding:0 8px 0 12px;border-bottom:1px solid var(--cut-line);gap:2px}
+.cut-inspector .ci-title small,.cut-inspector .ci-title svg {flex:none;color:var(--cut-muted)}
+.cut-inspector .ci-title .ci-input:not(:hover,:focus) {background:transparent;text-overflow:ellipsis}
+.cut-inspector .ci-title .ci-link, .cut-inspector .ci-title .ci-link svg {color:var(--cut-accent)}
+.cut-inspector .ci-empty {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:4px;
+  font-size:12px;
+  text-align:center;
+  color:var(--cut-muted);
+}
+.cut-inspector .ci-empty strong {font-size:13px;font-weight:500;color:var(--cut-text)}
+.cut-inspector .ci-empty svg {margin-bottom:6px}
+.cut-inspector .ci-section {border-bottom:1px solid var(--cut-line)}
+.cut-inspector .ci-head {
+  height:30px;
+  background:color-mix(in srgb,var(--cut-text) 2.5%,var(--cut-panel));
+  padding:0 9px 0 6px;
+}
+.cut-inspector .ci-head>button:first-child {
+  flex:1;
+  height:100%;
+  font-weight:550;
+  justify-content:flex-start;
+}
+.cut-inspector .ci-head>button:first-child svg {color:var(--cut-muted)}
+.cut-inspector .ci-head>button[aria-expanded=false] svg {transform:rotate(-90deg)}
+.cut-inspector .ci-head>button:first-child:hover {color:var(--cut-accent)}
+.cut-inspector .ci-head select {font-size:11px;height:22px}
+.cut-inspector .ci-body {padding:6px 10px 9px;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:3px}
+.cut-inspector .ci-check {margin:4px 0 2px}
+.cut-inspector :is(.ci-check,.ci-pair label,.ci-head label) {gap:6px;color:var(--cut-muted)}
+.cut-inspector .ci-pair {justify-content:space-between;margin:3px 0}
+.cut-inspector .ci-pair>span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cut-inspector .ci-row,.cut-inspector .ci-line {height:27px;gap:4px}
+.cut-inspector .ci-row>span {color:var(--cut-muted);min-width:62px;white-space:nowrap}
+.cut-inspector .ci-row>:last-child {margin-left:auto}
+.cut-inspector .ci-row select {flex:1}
+.cut-inspector .ci-row>.ci-value {margin-left:auto}
+.cut-inspector .ci-animated {min-width:0}
+.cut-inspector .ci-animated:has(.ci-watch[aria-pressed=true]) {border-radius:3px;background:color-mix(in srgb,var(--cut-accent) 4%,var(--cut-panel))}
+.cut-inspector .ci-watch {width:22px}
+.cut-inspector .ci-watch[aria-pressed=true] {background:transparent}
+.cut-inspector .ci-line .ci-label {
+  display:block;
+  text-align:left;
+  min-width:52px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:var(--cut-muted);
+}
+.cut-inspector .ci-line .ci-label:hover,.cut-inspector .ci-line:has([aria-pressed=true]) .ci-label {color:var(--cut-text)}
+.cut-inspector .ci-line>:last-child:not(.ci-label) {margin-left:auto}
+.cut-inspector .ci-line output {padding-right:5px;color:var(--cut-accent)}
+.cut-inspector :is(.ci-line,.ci-row) input.ci-slider {
+  display:block;
+  flex:1;
+  margin:0;
+  width:0;
+  min-width:0;
+  appearance:none;
+  background:none;
+  height:22px;
+  padding:0 2px;
+  cursor:ew-resize;
+}
+.cut-inspector input.ci-slider::-webkit-slider-runnable-track {height:3px;background:var(--cut-line);border-radius:1px}
+.cut-inspector input.ci-slider::-webkit-slider-thumb {
+  appearance:none;
+  height:13px;
+  width:7px;
+  margin-top:-5px;
+  border-radius:1px;
+  border:1px solid color-mix(in srgb,var(--cut-text) 45%,var(--cut-bg));
+  background:var(--cut-text);
+}
+.cut-inspector .ci-value {
+  width:74px;
+  gap:0;
+  height:24px;
+  background:var(--ci-control);
+  border-radius:3px;
+  overflow:hidden;
+}
+.cut-inspector .ci-value:focus-within {outline:1px solid var(--cut-accent)}
+.cut-inspector .ci-value input {outline:none;text-align:right;color:var(--cut-accent);background:none;padding:0 4px}
+.cut-inspector .ci-value input::-webkit-inner-spin-button {display:none}
+.cut-inspector .ci-value span {font-size:11px;color:var(--cut-muted);padding-right:5px;flex:none}
+.cut-inspector .ci-swatch {gap:8px;color:var(--cut-muted);font-size:11px}
+.cut-inspector .ci-swatch input {width:59px;height:21px;cursor:pointer;padding:0}
+.cut-inspector .ci-swatch input::-webkit-color-swatch-wrapper {padding:0}
+.cut-inspector .ci-swatch input::-webkit-color-swatch {border:none;border-radius:2px}
+.cut-inspector .ci-navigate {margin:0 0 3px 22px;gap:1px}
+.cut-inspector .ci-navigate .ci-icon {width:20px;height:22px}
+.cut-inspector .ci-navigate select {height:22px;margin-left:auto;font-size:11px;padding:0 2px}
+.cut-inspector .ci-curve {
+  padding:4px;
+  margin:0 0 6px 15px;
+  gap:2px 8px;
+  display:grid;
+  grid-template-columns:70px minmax(0,1fr);
+  color:var(--cut-muted);
+  font-size:11px;
+}
+.cut-inspector .ci-curve svg {width:100%;height:100%;grid-row:span 4;background:var(--cut-bg)}
+.cut-inspector .ci-curve label {display:flex;align-items:center;gap:4px}
+.cut-inspector .ci-curve input {width:100%;min-width:0;height:16px;margin:0}
+.cut-inspector summary {padding:5px 0;color:var(--cut-muted);cursor:pointer}
+.cut-inspector .ci-format {justify-content:center;padding:2px 0}
+.cut-inspector :is(.ci-tools,.ci-format) i {width:1px;height:14px;background:var(--cut-line);margin:0 3px}
+/* Prism components retain the original spectrum, sliders, wheels and precise value editors. */
+.cut-inspector .ci-effects {
+  --prism-text:var(--cut-text);
+  --prism-text-muted:var(--cut-muted);
+  --prism-accent:var(--cut-accent);
+  --prism-accent-soft:var(--ci-soft);
+  --prism-accent-ink:var(--cut-bg);
+  --prism-control:var(--ci-control);
+  --prism-control-hover:var(--cut-hover);
+  --prism-border:var(--cut-line);
+  --prism-border-strong:color-mix(in srgb,var(--cut-muted) 30%,transparent);
+  --prism-panel:var(--cut-panel);
+  --prism-canvas:var(--cut-bg);
+  --surface-canvas:var(--cut-bg);
+  --surface-panel:var(--cut-panel);
+  --surface-input:var(--ci-control);
+  --surface-hover:var(--cut-hover);
+  --surface-elevated:var(--ci-control);
+  --accent:var(--cut-accent);
+  --ir-accent-gradient:var(--cut-accent);
+  --ir-accent-ink:var(--cut-bg);
+  --text-primary:var(--cut-text);
+  --text-secondary:var(--cut-muted);
+  --border-subtle:var(--cut-line);
+  --border-strong:var(--prism-border-strong);
+  outline:none;
+}
+.cut-inspector .ci-actions {padding:6px 9px;border-bottom:1px solid var(--cut-line);gap:3px}
+.cut-inspector .ci-actions select {flex:1;font-size:12px}
+.cut-inspector .ci-catalog {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 6px;padding:10px}
+.cut-inspector .ci-catalog button {
+  min-width:0;
+  height:auto;
+  flex-direction:column;
+  gap:3px;
+  white-space:nowrap;
+  font-size:11.5px;
+  line-height:18px;
+}
+.cut-inspector .ci-catalog button>span,.cut-inspector .ci-node>span {
+  position:relative;
+  overflow:hidden;
+  min-width:0;
+  background:#0d0e10;
+  isolation:isolate;
+  border-radius:2px;
+  width:100%;
+  aspect-ratio:1.58;
+}
+.cut-inspector .ci-catalog button:hover {color:var(--cut-accent)}
+.cut-inspector .ci-catalog button:hover>span {outline:1px solid var(--cut-accent)}
+.cut-inspector .ci-chain {list-style:none;margin:0;padding:3px 6px;max-height:142px;overflow:auto;scrollbar-width:thin}
+.cut-inspector .ci-chain li {height:31px;padding:0 3px;gap:3px;cursor:grab;border-radius:2px}
+.cut-inspector .ci-chain li:hover {background:var(--cut-hover)}
+.cut-inspector .ci-chain li[data-active=true] {background:var(--ci-soft);box-shadow:inset 2px 0 var(--cut-accent)}
+.cut-inspector .ci-chain li[data-active=true] .ci-node,.cut-inspector .ci-chain .ci-link {color:var(--cut-accent)}
+.cut-inspector .ci-chain li[data-drag=true] {opacity:.4}
+.cut-inspector .ci-node {flex:1;justify-content:flex-start;gap:8px;height:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab}
+.cut-inspector .ci-node>span {height:20px;flex:none;width:30px;pointer-events:none}
+.cut-inspector .ci-chain .ci-icon {width:20px}
+.cut-inspector .ci-tools {padding:1px 8px 4px;gap:2px}
+.cut-inspector .ci-tools .ci-count {margin-left:auto}
+.cut-inspector .ci-animate-fx {border-block:1px solid var(--cut-line);padding:6px 10px;display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
+.cut-inspector .ci-select-fx span {color:var(--cut-muted);flex:none}
+.cut-inspector .ci-select-fx select {flex:1}
+.cut-inspector .ci-effects .iep-inspector-panel {overflow:visible}
+.cut-inspector .ci-effects :is(.iep-hist-block,.iep-node-header-top) {display:none}
+.cut-inspector .ci-effects .iep-node-header {padding:4px 10px;display:block}
+.cut-inspector .ci-effects .iep-inspector-body {overflow:visible;min-width:0;padding:6px 10px 12px!important;grid-template-columns:minmax(0,1fr)}
+.cut-inspector .ci-effects .irc-slider-stack {gap:1px;grid-template-columns:minmax(0,1fr)}
+.cut-inspector .ci-effects .irc-slider-row {grid-template-columns:66px minmax(20px,1fr) 59px;gap:4px;font-size:12px;min-height:28px}
+.cut-inspector .ci-effects .irc-slider-track-wrap {height:28px}
+.cut-inspector .ci-effects .irc-hsl-dot {width:clamp(18px,10cqi,30px)}
+.cut-inspector .ci-effects .iep-group {min-width:0}
+.cut-inspector .ci-effects .irc-hsl-channel-bar {max-width:100%;min-width:0}
+.cut-inspector .ci-effects .irc-section-title {margin-top:4px}
+.cut-inspector .ci-effects .iep-check-row {white-space:normal}
+.cut-inspector .ci-effects .iep-check-row input {flex:none}
+@container cut-inspector (width < 270px) {
+  .cut-inspector .ci-tabs {gap:7px;padding:0 6px}
+  .cut-inspector .ci-tabs button svg {display:none}
+  .cut-inspector .ci-body {padding-inline:6px}
+  .cut-inspector .ci-value {width:68px}
+  .cut-inspector .ci-curve {margin-left:0;grid-template-columns:54px minmax(0,1fr)}
+  .cut-inspector .ci-actions {padding-inline:4px}
+  .cut-inspector .ci-actions .ci-icon {width:20px}
+  .cut-inspector .ci-catalog {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cut-inspector .ci-tools .ci-icon {width:21px}
+  .cut-inspector .ci-tools i {margin:0}
+  .cut-inspector .ci-navigate {margin-left:0}
+  .cut-inspector .ci-navigate .ci-icon {width:17px}
+  .cut-inspector .ci-effects .irc-slider-row {grid-template-columns:52px minmax(16px,1fr) 54px;gap:2px}
+}

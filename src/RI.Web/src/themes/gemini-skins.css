@@ -1,0 +1,2249 @@
+/* ==========================================================================
+   IR Studio · Gemini Edition — Modular Multi-Skin Design System (DESIGN02)
+   --------------------------------------------------------------------------
+   Orthogonal, separable theme stylesheet:
+     - :root[data-skin="hearth"][data-theme]   : 雪松壁炉 · Noel Hearth (Flagship Tactile Collector's Study)
+     - :root[data-skin="obsidian"][data-theme] : 赛博墨枢 · Neo Obsidian HUD (4px Precision Industrial Darkroom)
+     - :root[data-skin="sakura"][data-theme]   : 花见樱雪 · Hanami Sakura (Kyoto Washi Paper Editorial Light)
+     - html[data-skin="classic"]  : Classic IR Studio baseline (0 override)
+
+   Strict performance & content-first invariants:
+     1. NEVER apply filter/tint to user gallery images or viewer media.
+     2. NEVER add backdrop-filter to .cs-gallery-card items.
+     3. NEVER disrupt .cs-drawer-shell.is-travelling GPU fast-path.
+     4. All wood / leather / paper textures use lightweight static inline SVG patterns.
+   ========================================================================== */
+
+/* Smooth finite skin-switch color crossfade (never transitions transform/size) */
+html.ir-skin-switching .cs-shell,
+html.ir-skin-switching .cs-sidebar,
+html.ir-skin-switching .cs-inspector,
+html.ir-skin-switching .cs-titlebar-pill,
+html.ir-skin-switching .cs-float-toolbar,
+html.ir-skin-switching .cs-modal,
+html.ir-skin-switching .cs-floating-pill-player {
+  transition:
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms ease !important;
+}
+
+/* ==========================================================================
+   SHARED: Gemini Skin Switcher (Settings Panel & Titlebar Popover) + VU Meter
+   ========================================================================== */
+
+.gm-skin-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 0 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 10px;
+}
+
+.gm-skin-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gm-skin-section-head strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+
+.gm-skin-section-sub {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.gm-skin-badge {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ir-accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--ir-accent-border);
+}
+
+.gm-skin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gm-skin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-hover);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 140ms ease;
+}
+
+.gm-skin-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-active);
+}
+
+.gm-skin-card.active {
+  border-color: var(--ir-accent-start);
+  background: var(--ir-accent-soft);
+  box-shadow: 0 0 0 1px var(--ir-accent-border);
+}
+
+.gm-skin-preview {
+  position: relative;
+  height: 76px;
+  border-radius: 7px;
+  border: 1px solid;
+  padding: 7px;
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.gm-pv-sidebar {
+  width: 24%;
+  height: 100%;
+  border-radius: 4px;
+  border: 1px solid;
+  flex: none;
+}
+
+.gm-pv-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.gm-pv-bar {
+  height: 13px;
+  border-radius: 4px;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 3px;
+}
+
+.gm-pv-bar i {
+  width: 16px;
+  height: 7px;
+  border-radius: 2px;
+  display: block;
+}
+
+.gm-pv-cards {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 4px;
+}
+
+.gm-pv-cards i {
+  display: block;
+  border-radius: 3px;
+  border: 1px solid;
+}
+
+.gm-skin-pv-obsidian .gm-pv-sidebar,
+.gm-skin-pv-obsidian .gm-pv-bar,
+.gm-skin-pv-obsidian .gm-pv-cards i {
+  border-radius: 1px;
+}
+
+.gm-skin-pv-sakura .gm-pv-sidebar,
+.gm-skin-pv-sakura .gm-pv-cards i {
+  border-radius: 6px;
+}
+
+.gm-skin-pv-sakura .gm-pv-bar {
+  border-radius: 999px;
+}
+
+.gm-skin-pv-hearth::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% -15%, rgba(232, 168, 73, 0.22), transparent 65%);
+  pointer-events: none;
+}
+
+.gm-skin-check {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--ir-accent-gradient);
+  color: var(--ir-accent-ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.gm-skin-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gm-skin-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.gm-skin-title-row strong {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.gm-skin-title-row span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.gm-skin-info p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.gm-skin-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.gm-skin-traits em {
+  font-style: normal;
+  font-size: 10px;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.14);
+  color: var(--text-muted);
+}
+
+/* Titlebar quick skin trigger & popover */
+.gm-titlebar-skin-btn {
+  width: auto !important;
+  padding: 0 9px !important;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.gm-titlebar-skin-btn svg {
+  color: var(--accent);
+  flex: none;
+}
+
+.gm-titlebar-skin-label {
+  letter-spacing: 0.02em;
+}
+
+.gm-skin-popover {
+  width: 274px;
+  padding: 8px;
+  background: var(--popover-surface, var(--glass-surface-elevated));
+  border: 1px solid var(--popover-border, var(--glass-border-rim));
+  border-radius: var(--popover-radius, var(--radius-lg));
+  box-shadow: var(--popover-shadow, var(--glass-shadow-popover));
+  backdrop-filter: var(--popover-backdrop, blur(20px) saturate(140%));
+  -webkit-backdrop-filter: var(--popover-backdrop, blur(20px) saturate(140%));
+  color: var(--text-primary);
+  isolation: isolate;
+}
+
+.gm-skin-pop-head {
+  padding: 4px 8px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 5px;
+}
+
+.gm-skin-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gm-skin-pop-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.gm-skin-pop-item:hover {
+  background: var(--surface-hover);
+}
+
+.gm-skin-pop-item.active {
+  background: var(--ir-accent-soft);
+  border-color: var(--ir-accent-border);
+}
+
+.gm-skin-pop-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid;
+  flex: none;
+}
+
+.gm-skin-pop-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.gm-skin-pop-meta strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.gm-skin-pop-meta strong em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.gm-skin-pop-meta small {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gm-skin-pop-tick {
+  color: var(--accent);
+  flex: none;
+}
+
+/* Analog VU Meter (visible ONLY in Noel Hearth skin) */
+.gm-vu-meter {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  line-height: 0;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(235, 198, 134, 0.22);
+}
+
+:root[data-skin="hearth"][data-theme] .gm-vu-meter {
+  display: inline-flex;
+}
+
+.gm-vu-needle {
+  transition: transform 60ms linear;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   SKIN 1 (FLAGSHIP): 雪松壁炉 · NOEL HEARTH
+   Walnut Wood × Brushed Antique Brass × Deep Pine-Ink Leather × Desk Blotter
+   ========================================================================== */
+
+:root[data-skin="hearth"][data-theme] {
+  --gm-walnut-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Crect width='120' height='60' fill='%23291a12'/%3E%3Cpath d='M0 8 Q30 4 60 9 T120 8 M0 20 Q40 24 80 18 T120 21 M0 34 Q35 30 70 36 T120 33 M0 49 Q45 53 90 47 T120 50' stroke='%233d271a' stroke-width='2.2' fill='none' opacity='0.65'/%3E%3Cpath d='M0 14 Q50 11 100 15 T120 14 M0 42 Q25 39 65 44 T120 41' stroke='%23190f0a' stroke-width='1.4' fill='none' opacity='0.55'/%3E%3C/svg%3E");
+  --gm-brass-line: rgba(217, 176, 108, 0.34);
+  --gm-brass-bright: rgba(236, 198, 130, 0.72);
+  --gm-brass-grad: linear-gradient(180deg, #e5be79 0%, #c69148 52%, #9a692b 100%);
+  --gm-leather-bg: #131b17;
+  --gm-font-editorial: "Georgia", "Noto Serif SC", "Songti SC", "STSong", serif;
+  --gm-font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+
+  /* Core Design Token Overrides */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --island-radius: 11px;
+
+  --surface-canvas: #0f1613;
+  --surface-titlebar: #121916;
+  --surface-panel: #131b17;
+  --surface-elevated: #1b2420;
+  --surface-floating: rgba(20, 26, 23, 0.94);
+  --island-surface: rgba(19, 27, 23, 0.94);
+  --island-surface-pill: rgba(22, 26, 23, 0.94);
+  --glass-surface-elevated: rgba(21, 27, 24, 0.96);
+  --island-border-subtle: rgba(217, 176, 108, 0.24);
+  --glass-border-rim: rgba(217, 176, 108, 0.24);
+  --popover-surface: linear-gradient(180deg, #1b2420 0%, #131a17 100%);
+  --popover-border: rgba(217, 176, 108, 0.34);
+  --popover-shadow: 0 22px 54px rgba(2, 5, 3, 0.72), inset 0 1px 0 rgba(242, 206, 144, 0.16);
+  --popover-radius: 10px;
+  --popover-backdrop: none;
+  --island-shadow-card: 0 14px 34px rgba(4, 7, 5, 0.56), 0 2px 8px rgba(0, 0, 0, 0.34);
+  --island-shadow-pill: 0 8px 22px rgba(4, 7, 5, 0.48), inset 0 1px 0 rgba(235, 198, 132, 0.16);
+  --glass-shadow-popover: 0 18px 42px rgba(3, 6, 4, 0.64), 0 0 0 1px rgba(217, 176, 108, 0.24);
+
+  --card-border-subtle: rgba(217, 176, 108, 0.16);
+  --card-shadow-rest: 0 5px 16px rgba(4, 8, 6, 0.48), 0 1px 3px rgba(0, 0, 0, 0.36);
+  --card-shadow-hover: 0 16px 34px rgba(3, 6, 4, 0.62), 0 0 0 1px rgba(217, 176, 108, 0.36);
+
+  --surface-hover: rgba(217, 176, 108, 0.085);
+  --surface-active: rgba(217, 176, 108, 0.15);
+  --surface-media: #0d1310;
+  --surface-input: rgba(7, 11, 9, 0.56);
+  --surface-scrim: rgba(8, 12, 10, 0.78);
+  --surface-lightbox: rgba(9, 13, 11, 0.96);
+
+  --border-subtle: rgba(217, 176, 108, 0.16);
+  --border-strong: rgba(217, 176, 108, 0.32);
+  --border-accent: rgba(226, 181, 102, 0.68);
+
+  --text-primary: #f3ece0;
+  --text-secondary: #cbc4b6;
+  --text-muted: #8f968d;
+  --text-on-accent: #1b1208;
+
+  --accent: #dda95a;
+  --accent-hover: #ecc077;
+  --accent-soft: rgba(221, 169, 90, 0.16);
+  --accent-ring: rgba(221, 169, 90, 0.38);
+
+  --scrollbar-thumb: rgba(217, 176, 108, 0.30);
+  --scrollbar-thumb-hover: rgba(217, 176, 108, 0.54);
+  --scrollbar-thumb-active: rgba(235, 194, 118, 0.82);
+
+  /* Compat vars used by pages.css / bookshelf.css */
+  --paper: #161d19;
+  --card: #17201c;
+  --panel: #151d19;
+  --line: rgba(217, 176, 108, 0.22);
+  --hover: rgba(217, 176, 108, 0.10);
+  --text: #f3ece0;
+  --muted: #939a91;
+  --gold: #d9a75a;
+}
+
+/* 1. Desk Blotter Canvas — deep matte cedar green with subtle 2700K top lamp halo (0 filter on cards!) */
+:root[data-skin="hearth"][data-theme] .cs-shell {
+  background:
+    radial-gradient(ellipse 68% 42% at 50% -4%, rgba(224, 164, 78, 0.11), transparent 68%),
+    radial-gradient(ellipse 52% 45% at 15% 100%, rgba(74, 46, 26, 0.14), transparent 70%),
+    repeating-linear-gradient(135deg, rgba(255, 245, 224, 0.012) 0 1px, transparent 1px 6px),
+    #0f1613;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-custom-bg-scrim {
+  background: linear-gradient(180deg, rgba(14, 21, 17, 0.52) 0%, rgba(12, 18, 15, 0.62) 100%);
+}
+
+/* 2. Titlebar Pills — Brushed Brass Nameplate & Walnut Trim */
+:root[data-skin="hearth"][data-theme] .cs-titlebar-pill {
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(36, 44, 39, 0.94) 0%, rgba(20, 26, 23, 0.96) 100%);
+  border: 1px solid rgba(217, 176, 108, 0.30);
+  box-shadow:
+    0 6px 18px rgba(3, 6, 4, 0.48),
+    inset 0 1px 0 rgba(240, 206, 146, 0.20),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  backdrop-filter: none;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-breadcrumb-current,
+:root[data-skin="hearth"][data-theme] .cs-breadcrumb-btn.is-current {
+  font-family: var(--gm-font-editorial);
+  letter-spacing: 0.02em;
+  color: #f6efe2;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-titlebar-count {
+  font-family: var(--gm-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #d9a75a;
+}
+
+/* 3. Left Sidebar & Right Inspector — Stitched Pine-Ink Leather Collector's Binder */
+:root[data-skin="hearth"][data-theme] .cs-sidebar,
+:root[data-skin="hearth"][data-theme] .cs-inspector {
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(28, 37, 32, 0.96) 0%, rgba(18, 25, 21, 0.98) 100%);
+  border: 1px solid rgba(217, 176, 108, 0.28);
+  box-shadow:
+    0 14px 36px rgba(3, 6, 4, 0.56),
+    inset 0 1px 0 rgba(235, 198, 134, 0.16),
+    inset 0 0 0 3px rgba(13, 19, 16, 0.72),
+    inset 0 0 0 4px rgba(217, 176, 108, 0.11);
+  backdrop-filter: none !important;
+}
+
+/* Subtle top walnut inlay strip on both drawers */
+:root[data-skin="hearth"][data-theme] .cs-sidebar::before,
+:root[data-skin="hearth"][data-theme] .cs-inspector::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background-image: var(--gm-walnut-svg);
+  border-bottom: 1px solid rgba(217, 176, 108, 0.36);
+  border-radius: 9px 9px 0 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-side-group-head,
+:root[data-skin="hearth"][data-theme] .cs-inspector-head-title {
+  font-family: var(--gm-font-editorial);
+  letter-spacing: 0.04em;
+  color: #d7b278;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-side-item,
+:root[data-skin="hearth"][data-theme] .cs-folder-row {
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+/* Active nav item: Clean single-layer surface (no nested double bracket or stacked background) */
+:root[data-skin="hearth"][data-theme] .cs-side-item:not(.cs-media-category-select).active,
+:root[data-skin="hearth"][data-theme] .cs-folder-row.active {
+  background: linear-gradient(90deg, rgba(217, 167, 90, 0.20) 0%, rgba(217, 167, 90, 0.08) 100%);
+  border-color: rgba(217, 176, 108, 0.28);
+  box-shadow: none;
+  color: #f8f1e4;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-side-count,
+:root[data-skin="hearth"][data-theme] .cs-folder-count {
+  font-family: var(--gm-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #9da39a;
+}
+
+/* 4. Top Floating Toolbar — Brushed Metal & Walnut Hi-Fi / Camera Control Deck */
+:root[data-skin="hearth"][data-theme] .cs-float-toolbar {
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(35, 42, 38, 0.96) 0%, rgba(21, 27, 24, 0.98) 100%);
+  border: 1px solid rgba(217, 176, 108, 0.34);
+  border-left: 5px solid #4a2f1e;
+  border-right: 5px solid #4a2f1e;
+  box-shadow:
+    0 12px 28px rgba(3, 6, 4, 0.56),
+    inset 0 1px 0 rgba(242, 208, 148, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  backdrop-filter: none;
+}
+
+/* Recessed obsidian optical search slot */
+:root[data-skin="hearth"][data-theme] .cs-toolbar-search {
+  border-radius: 6px;
+  background: rgba(8, 12, 10, 0.64);
+  border: 1px solid rgba(217, 176, 108, 0.20);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.52);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-toolbar-search:focus-within {
+  border-color: #dfa956;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.52), 0 0 0 2px rgba(221, 169, 90, 0.22);
+}
+
+/* Mechanical Rocker Keys for Media Filters & View Mode */
+:root[data-skin="hearth"][data-theme] .cs-toolbar-seg,
+:root[data-skin="hearth"][data-theme] .cs-seg-group,
+:root[data-skin="hearth"][data-theme] .cs-segmented {
+  border-radius: 6px;
+  background: rgba(8, 12, 10, 0.56);
+  border: 1px solid rgba(217, 176, 108, 0.20);
+  padding: 2px;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-toolbar-seg button,
+:root[data-skin="hearth"][data-theme] .cs-seg-group button,
+:root[data-skin="hearth"][data-theme] .cs-segmented button {
+  position: relative;
+  border-radius: 4px;
+  transition: transform 110ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-toolbar-seg button:active,
+:root[data-skin="hearth"][data-theme] .cs-seg-group button:active,
+:root[data-skin="hearth"][data-theme] .cs-segmented button:active {
+  transform: translateY(1.2px);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-toolbar-seg button.active,
+:root[data-skin="hearth"][data-theme] .cs-seg-group button.active,
+:root[data-skin="hearth"][data-theme] .cs-segmented button.active {
+  background: linear-gradient(180deg, #323c36 0%, #232b26 100%);
+  color: #f6e6c4;
+  border: 1px solid rgba(221, 169, 90, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 168, 0.24),
+    0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Warm amber pilot lamp dot on active rocker key */
+:root[data-skin="hearth"][data-theme] .cs-toolbar-seg button.active::after,
+:root[data-skin="hearth"][data-theme] .cs-seg-group button.active::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 2px;
+  border-radius: 99px;
+  background: #f3bd63;
+  box-shadow: 0 0 5px rgba(243, 189, 99, 0.85);
+}
+
+/* Optical Calibrated Ruler Zoom Slider & Knurled Brass Knob */
+:root[data-skin="hearth"][data-theme] .cs-zoom-slider,
+:root[data-skin="hearth"][data-theme] .cs-toolbar-zoom input[type="range"] {
+  background:
+    repeating-linear-gradient(90deg, rgba(217, 176, 108, 0.34) 0 1px, transparent 1px 7px),
+    rgba(8, 12, 10, 0.65);
+  height: 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(217, 176, 108, 0.22);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-zoom-slider::-webkit-slider-thumb,
+:root[data-skin="hearth"][data-theme] .cs-toolbar-zoom input[type="range"]::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--gm-brass-grad);
+  border: 1px solid #4a3014;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 240, 200, 0.5);
+}
+
+/* Brushed Antique Brass "+ 添加" Action Plate (rectangular beveled, NOT pill!) */
+:root[data-skin="hearth"][data-theme] .cs-add-btn,
+:root[data-skin="hearth"][data-theme] .cs-primary-btn {
+  border-radius: 6px !important;
+  background: var(--gm-brass-grad) !important;
+  color: #1c1207 !important;
+  font-weight: 700;
+  border: 1px solid rgba(255, 224, 166, 0.45) !important;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 242, 208, 0.45) !important;
+  letter-spacing: 0.02em;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-add-btn:hover,
+:root[data-skin="hearth"][data-theme] .cs-primary-btn:hover {
+  filter: brightness(1.07);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-add-btn:active,
+:root[data-skin="hearth"][data-theme] .cs-primary-btn:active {
+  transform: translateY(1px);
+}
+
+/* 5. Gallery Cards — 100% True Original Color + SIGNATURE BRASS CORNER MOUNTS on Select! */
+:root[data-skin="hearth"][data-theme] .cs-gallery-card .cs-card-surface {
+  border-radius: 7px;
+  border: 1px solid rgba(217, 176, 108, 0.16);
+  background: #0d1310;
+  box-shadow: var(--card-shadow-rest);
+}
+
+/* Strict content-first guarantee: NEVER tint or filter user artwork */
+:root[data-skin="hearth"][data-theme] .cs-gallery-card .cs-card-media img,
+:root[data-skin="hearth"][data-theme] .cs-gallery-card .cs-card-media video,
+:root[data-skin="hearth"][data-theme] .cs-viewer-frame img,
+:root[data-skin="hearth"][data-theme] .cs-viewer-frame video {
+  filter: none !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-gallery-card:hover .cs-card-surface {
+  border-color: rgba(226, 184, 112, 0.46);
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* SIGNATURE DETAIL: 4 L-Shaped Antique Brass Corner Mounts on Selected Cards */
+:root[data-skin="hearth"][data-theme] .cs-gallery-card.selected .cs-card-surface {
+  border-color: rgba(226, 181, 102, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(226, 181, 102, 0.45),
+    0 14px 32px rgba(2, 5, 3, 0.65);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-gallery-card.selected::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  z-index: 6;
+  border-radius: 9px;
+  background:
+    /* Top-left brass L-corner */
+    linear-gradient(#ecc37b, #c58e42) top left / 14px 2.5px no-repeat,
+    linear-gradient(#ecc37b, #c58e42) top left / 2.5px 14px no-repeat,
+    /* Top-right brass L-corner */
+    linear-gradient(#ecc37b, #c58e42) top right / 14px 2.5px no-repeat,
+    linear-gradient(#ecc37b, #c58e42) top right / 2.5px 14px no-repeat,
+    /* Bottom-left brass L-corner */
+    linear-gradient(#ecc37b, #c58e42) bottom left / 14px 2.5px no-repeat,
+    linear-gradient(#ecc37b, #c58e42) bottom left / 2.5px 14px no-repeat,
+    /* Bottom-right brass L-corner */
+    linear-gradient(#ecc37b, #c58e42) bottom right / 14px 2.5px no-repeat,
+    linear-gradient(#ecc37b, #c58e42) bottom right / 2.5px 14px no-repeat;
+  animation: gm-brass-snap 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes gm-brass-snap {
+  from { opacity: 0; transform: scale(1.03); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 6. Bottom Audio Dock — Miniature Walnut & Brushed Aluminum Hi-Fi Console + VU Meter */
+:root[data-skin="hearth"][data-theme] .cs-floating-pill-player {
+  border-radius: 11px !important;
+  background:
+    linear-gradient(180deg, rgba(34, 41, 37, 0.97) 0%, rgba(19, 25, 22, 0.98) 100%) !important;
+  border: 1px solid rgba(217, 176, 108, 0.36) !important;
+  border-left: 9px solid #482d1c !important;
+  border-right: 9px solid #482d1c !important;
+  box-shadow:
+    0 16px 38px rgba(2, 5, 3, 0.68),
+    inset 0 1px 0 rgba(242, 208, 148, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-pill-play-btn {
+  border-radius: 7px !important;
+  background: var(--gm-brass-grad) !important;
+  color: #1c1207 !important;
+  border: 1px solid rgba(255, 232, 180, 0.45) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 218, 0.42) !important;
+}
+
+/* Hide redundant flat bars in expanded dock so the Analog VU Meter owns the stage */
+:root[data-skin="hearth"][data-theme] .cs-floating-pill-player:not(.compact) .cs-island-spectrum {
+  display: none;
+}
+
+/* 7. 3D Vinyl Music Stage — Walnut Hi-Fi Plinth + Brass Trim */
+:root[data-skin="hearth"][data-theme] .cs-vms-overlay {
+  background:
+    radial-gradient(ellipse 65% 50% at 32% 42%, rgba(224, 162, 74, 0.14), transparent 68%),
+    #0d1411;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-vms-deck-surface {
+  background-image:
+    linear-gradient(180deg, rgba(56, 35, 22, 0.88) 0%, rgba(34, 21, 13, 0.94) 100%),
+    var(--gm-walnut-svg) !important;
+  border: 1px solid rgba(217, 176, 108, 0.34) !important;
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(242, 206, 144, 0.26) !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-vms-pill-btn {
+  border-radius: 6px;
+  border-color: rgba(217, 176, 108, 0.30);
+  background: rgba(24, 31, 27, 0.88);
+  color: #efe6d6;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-vms-play-btn {
+  background: var(--gm-brass-grad) !important;
+  color: #1c1207 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 242, 210, 0.45) !important;
+}
+
+/* 8. Bookshelf & Notebook — American Walnut Shelves + Leather-Gold Editorial */
+:root[data-skin="hearth"][data-theme] .bk-shelf {
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(217, 167, 90, 0.08), transparent 65%),
+    #111815;
+}
+
+:root[data-skin="hearth"][data-theme] .bk-grid {
+  background: repeating-linear-gradient(
+    transparent 0 252px,
+    #6b472d 252px,
+    #4c301c 256px,
+    #2e1b10 264px,
+    rgba(0, 0, 0, 0.55) 265px,
+    transparent 280px,
+    transparent 322px
+  );
+}
+
+:root[data-skin="hearth"][data-theme] .cs-nb-workspace {
+  background: #101714;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-nb-paper {
+  background: #171e1a;
+  border-color: rgba(217, 176, 108, 0.22);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44);
+}
+
+/* 9. Viewer, Video Player, Context Menu, Modals, Settings, Prompt/Model/Forge */
+:root[data-skin="hearth"][data-theme] .cs-viewer-shade {
+  background: rgba(8, 12, 10, 0.95);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-context-menu,
+:root[data-skin="hearth"][data-theme] .cs-modal,
+:root[data-skin="hearth"][data-theme] .bk-dialog,
+:root[data-skin="hearth"][data-theme] .cs-popover {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #1b2420 0%, #131a17 100%);
+  border: 1px solid rgba(217, 176, 108, 0.30);
+  box-shadow: 0 22px 54px rgba(2, 5, 3, 0.72), inset 0 1px 0 rgba(242, 206, 144, 0.16);
+  backdrop-filter: none;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-modal-head {
+  border-bottom: 1px solid rgba(217, 176, 108, 0.20);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-modal-head h2,
+:root[data-skin="hearth"][data-theme] .cs-modal-head h3,
+:root[data-skin="hearth"][data-theme] .page-intro h1 {
+  font-family: var(--gm-font-editorial);
+  letter-spacing: 0.02em;
+}
+
+:root[data-skin="hearth"][data-theme] .prompt-card,
+:root[data-skin="hearth"][data-theme] .library-card {
+  border-radius: 8px;
+  background: #161f1b;
+  border: 1px solid rgba(217, 176, 108, 0.20);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-inspector-meta-head span,
+:root[data-skin="hearth"][data-theme] .cs-num {
+  font-family: var(--gm-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-empty-state {
+  border: 1px dashed rgba(217, 176, 108, 0.24);
+  border-radius: 12px;
+  background: rgba(20, 28, 24, 0.56);
+}
+
+/* ==========================================================================
+   SKIN 2: 赛博墨枢 · NEO OBSIDIAN HUD
+   4px Sharp Precision Chamfers · Engineering Dot Matrix · Monospace Telemetry
+   ========================================================================== */
+
+:root[data-skin="obsidian"][data-theme] {
+  --gm-font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --island-radius: 6px;
+
+  --dur-fast: 110ms;
+  --dur-normal: 140ms;
+
+  --surface-canvas: #080b0f;
+  --surface-titlebar: #0b0f15;
+  --surface-panel: #0d1219;
+  --surface-elevated: #131a24;
+  --surface-floating: rgba(12, 16, 23, 0.94);
+  --island-surface: rgba(13, 18, 25, 0.94);
+  --island-surface-pill: rgba(13, 18, 25, 0.94);
+  --glass-surface-elevated: rgba(15, 20, 29, 0.96);
+  --island-border-subtle: rgba(148, 163, 184, 0.20);
+  --glass-border-rim: rgba(148, 163, 184, 0.20);
+  --popover-surface: rgba(12, 16, 23, 0.96);
+  --popover-border: rgba(148, 163, 184, 0.26);
+  --popover-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+  --popover-radius: 5px;
+  --popover-backdrop: none;
+  --card-border-subtle: rgba(148, 163, 184, 0.14);
+
+  --surface-hover: rgba(34, 211, 238, 0.08);
+  --surface-active: rgba(34, 211, 238, 0.14);
+  --surface-input: rgba(4, 7, 11, 0.72);
+
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-accent: rgba(34, 211, 238, 0.65);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #7c8da3;
+  --text-on-accent: #04131c;
+
+  --accent: #22d3ee;
+  --accent-hover: #38e0fa;
+  --accent-soft: rgba(34, 211, 238, 0.14);
+  --accent-ring: rgba(34, 211, 238, 0.34);
+
+  --paper: #0d1219;
+  --card: #101620;
+  --panel: #0e131b;
+  --line: rgba(148, 163, 184, 0.20);
+  --hover: rgba(34, 211, 238, 0.08);
+  --text: #f1f5f9;
+  --muted: #7c8da3;
+  --gold: #22d3ee;
+}
+
+/* Precision engineering coordinate dot-matrix canvas (2% opacity, ultra low GPU) */
+:root[data-skin="obsidian"][data-theme] .cs-shell {
+  background:
+    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px) 0 0 / 24px 24px,
+    #080b0f;
+}
+
+:root[data-skin="obsidian"][data-theme] .cs-titlebar-pill,
+:root[data-skin="obsidian"][data-theme] .cs-float-toolbar,
+:root[data-skin="obsidian"][data-theme] .cs-sidebar,
+:root[data-skin="obsidian"][data-theme] .cs-inspector,
+:root[data-skin="obsidian"][data-theme] .cs-floating-pill-player,
+:root[data-skin="obsidian"][data-theme] .cs-modal,
+:root[data-skin="obsidian"][data-theme] .cs-context-menu,
+:root[data-skin="obsidian"][data-theme] .cs-popover {
+  border-radius: 5px !important;
+  backdrop-filter: none !important;
+  background: rgba(12, 16, 23, 0.95) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.56) !important;
+}
+
+:root[data-skin="obsidian"][data-theme] .cs-toolbar-search,
+:root[data-skin="obsidian"][data-theme] .cs-toolbar-seg,
+:root[data-skin="obsidian"][data-theme] .cs-add-btn,
+:root[data-skin="obsidian"][data-theme] .cs-primary-btn,
+:root[data-skin="obsidian"][data-theme] .cs-ghost-btn,
+:root[data-skin="obsidian"][data-theme] .cs-side-item,
+:root[data-skin="obsidian"][data-theme] .cs-folder-row,
+:root[data-skin="obsidian"][data-theme] .cs-pill-play-btn {
+  border-radius: 3px !important;
+}
+
+:root[data-skin="obsidian"][data-theme] .cs-side-item:not(.cs-media-category-select).active,
+:root[data-skin="obsidian"][data-theme] .cs-folder-row.active {
+  background: rgba(34, 211, 238, 0.14);
+  box-shadow: none;
+  color: #f8fafc;
+}
+
+:root[data-skin="obsidian"][data-theme] .cs-gallery-card .cs-card-surface {
+  border-radius: 3px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+:root[data-skin="obsidian"][data-theme] .cs-gallery-card.selected .cs-card-surface {
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 1px #22d3ee, 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-skin="obsidian"][data-theme] .cs-titlebar-count,
+:root[data-skin="obsidian"][data-theme] .cs-side-count,
+:root[data-skin="obsidian"][data-theme] .cs-folder-count,
+:root[data-skin="obsidian"][data-theme] .cs-num {
+  font-family: var(--gm-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   SKIN 3: 花见樱雪 · HANAMI SAKURA
+   Kyoto Early-Spring Washi Paper · Soft Editorial Serif · Maple Wood Shelves
+   ========================================================================== */
+
+:root[data-skin="sakura"][data-theme] {
+  --gm-font-editorial: "Georgia", "Noto Serif SC", "Songti SC", "STSong", serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --island-radius: 20px;
+
+  --surface-canvas: #faf4f6;
+  --surface-titlebar: #faf4f6;
+  --surface-panel: #fffbfd;
+  --surface-elevated: #ffffff;
+  --surface-floating: rgba(255, 251, 253, 0.90);
+  --island-surface: rgba(255, 250, 252, 0.88);
+  --island-surface-pill: rgba(255, 251, 253, 0.90);
+  --glass-surface-elevated: rgba(255, 252, 253, 0.95);
+  --island-border-subtle: rgba(164, 96, 118, 0.16);
+  --glass-border-rim: rgba(164, 96, 118, 0.16);
+  --popover-surface: rgba(255, 250, 252, 0.95);
+  --popover-border: rgba(164, 96, 118, 0.22);
+  --popover-shadow: 0 16px 38px rgba(132, 68, 92, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  --popover-radius: 16px;
+  --popover-backdrop: blur(18px) saturate(135%);
+  --card-border-subtle: rgba(164, 96, 118, 0.14);
+  --card-shadow-rest: 0 6px 20px rgba(132, 68, 92, 0.08), 0 1px 3px rgba(132, 68, 92, 0.06);
+  --card-shadow-hover: 0 14px 32px rgba(132, 68, 92, 0.14), 0 0 0 1px rgba(217, 107, 140, 0.32);
+
+  --surface-hover: rgba(217, 107, 140, 0.08);
+  --surface-active: rgba(217, 107, 140, 0.14);
+  --surface-media: #f5ebf0;
+  --surface-input: rgba(164, 96, 118, 0.06);
+  --surface-scrim: rgba(47, 31, 38, 0.34);
+
+  --border-subtle: rgba(164, 96, 118, 0.14);
+  --border-strong: rgba(164, 96, 118, 0.26);
+  --border-accent: rgba(217, 107, 140, 0.56);
+
+  --text-primary: #2f1f26;
+  --text-secondary: #624954;
+  --text-muted: #967b87;
+  --text-on-accent: #ffffff;
+
+  --accent: #d96b8c;
+  --accent-hover: #e57c9c;
+  --accent-soft: rgba(217, 107, 140, 0.14);
+  --accent-ring: rgba(217, 107, 140, 0.28);
+
+  --paper: #fffafd;
+  --card: #ffffff;
+  --panel: #fffbfd;
+  --line: rgba(164, 96, 118, 0.16);
+  --hover: rgba(217, 107, 140, 0.08);
+  --text: #2f1f26;
+  --muted: #8c707d;
+  --gold: #d96b8c;
+}
+
+:root[data-skin="sakura"][data-theme] .cs-shell {
+  background:
+    radial-gradient(ellipse 64% 46% at 82% 8%, rgba(242, 166, 141, 0.14), transparent 65%),
+    radial-gradient(ellipse 58% 44% at 14% 92%, rgba(230, 123, 156, 0.12), transparent 68%),
+    #faf4f6;
+}
+
+:root[data-skin="sakura"][data-theme] .cs-sidebar,
+:root[data-skin="sakura"][data-theme] .cs-inspector {
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(132, 68, 92, 0.09);
+}
+
+:root[data-skin="sakura"][data-theme] .cs-gallery-card .cs-card-surface {
+  border-radius: 13px;
+}
+
+:root[data-skin="sakura"][data-theme] .cs-breadcrumb-current,
+:root[data-skin="sakura"][data-theme] .cs-side-group-head,
+:root[data-skin="sakura"][data-theme] .cs-modal-head h2,
+:root[data-skin="sakura"][data-theme] .page-intro h1 {
+  font-family: var(--gm-font-editorial);
+}
+
+:root[data-skin="sakura"][data-theme] .bk-grid {
+  background: repeating-linear-gradient(
+    transparent 0 252px,
+    #ebd9d3 252px,
+    #dfc4bc 256px,
+    #c7a49a 263px,
+    rgba(116, 62, 78, 0.14) 264px,
+    transparent 279px,
+    transparent 322px
+  );
+}
+
+
+/* ==========================================================================
+   HIGH-SPECIFICITY PRECISION OVERRIDES (Matches exact canvas-studio.css DOM)
+   Overrides base :root:not([data-theme="light"]) !important rules cleanly
+   without touching Classic skin (data-skin="classic").
+   ========================================================================== */
+
+/* --- 1. NOEL HEARTH (雪松壁炉) --- */
+.gm-skin-popover {
+  z-index: 3200 !important;
+  pointer-events: auto !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-sidebar,
+:root[data-skin="hearth"][data-theme] .cs-inspector,
+:root[data-skin="hearth"][data-theme] .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="hearth"][data-theme] .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)),
+:root[data-skin="hearth"][data-theme] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="hearth"][data-theme] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)) {
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, rgba(26, 36, 31, 0.97) 0%, rgba(15, 22, 18, 0.99) 100%) !important;
+  border: 1px solid rgba(217, 176, 108, 0.30) !important;
+  box-shadow:
+    0 16px 36px rgba(3, 6, 4, 0.58),
+    inset 0 1px 0 rgba(235, 198, 134, 0.18),
+    inset 0 0 0 3px rgba(12, 18, 15, 0.66),
+    inset 0 0 0 4px rgba(217, 176, 108, 0.11) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-titlebar-pill,
+:root[data-skin="hearth"][data-theme] .cs-shell.has-custom-bg .cs-titlebar-pill {
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, rgba(34, 44, 38, 0.95) 0%, rgba(19, 26, 22, 0.97) 100%) !important;
+  border: 1px solid rgba(217, 176, 108, 0.32) !important;
+  box-shadow:
+    0 6px 18px rgba(3, 6, 4, 0.48),
+    inset 0 1px 0 rgba(242, 208, 148, 0.22) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-floating-bar-wrap .cs-floating-bar:not(.collapsed) {
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, rgba(35, 44, 39, 0.96) 0%, rgba(20, 27, 23, 0.98) 100%) !important;
+  border: 1px solid rgba(217, 176, 108, 0.36) !important;
+  border-left: 6px solid #523320 !important;
+  border-right: 6px solid #523320 !important;
+  box-shadow:
+    0 12px 28px rgba(3, 6, 4, 0.56),
+    inset 0 1px 0 rgba(242, 208, 148, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.52) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="hearth"][data-theme] :is(.cs-floating-bar, .cs-toolbar-search-sheet) .cs-search-box {
+  border-radius: 6px !important;
+  background: rgba(8, 13, 10, 0.68) !important;
+  border: 1px solid rgba(217, 176, 108, 0.24) !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55) !important;
+  color: #e8e0d0 !important;
+}
+
+:root[data-skin="hearth"][data-theme] :is(.cs-floating-bar, .cs-toolbar-search-sheet) .cs-search-box.is-focused {
+  border-color: #dfa956 !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(221, 169, 90, 0.24) !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-floating-bar .cs-media-filter-group {
+  border-radius: 6px !important;
+  background: rgba(8, 13, 10, 0.58) !important;
+  border: 1px solid rgba(217, 176, 108, 0.22) !important;
+  padding: 2px !important;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-floating-bar .cs-media-pill {
+  position: relative;
+  border-radius: 4px !important;
+  color: #b7b0a0 !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-floating-bar .cs-media-pill.active {
+  background: linear-gradient(180deg, #334038 0%, #222c26 100%) !important;
+  color: #f6e6c4 !important;
+  border: 1px solid rgba(221, 169, 90, 0.48) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 168, 0.26) !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-floating-bar .cs-media-pill.active::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 2px;
+  border-radius: 99px;
+  background: #f3bd63;
+  box-shadow: 0 0 5px rgba(243, 189, 99, 0.9);
+}
+
+:root[data-skin="hearth"][data-theme] .cs-floating-bar .cs-bar-add-btn {
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #e5be79 0%, #c69148 52%, #9a692b 100%) !important;
+  color: #1c1207 !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255, 224, 166, 0.48) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 242, 208, 0.45) !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-floating-pill-player.cs-media-island {
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, rgba(36, 26, 20, 0.96) 0%, rgba(22, 16, 12, 0.98) 100%) !important;
+  border: 1px solid rgba(217, 176, 108, 0.42) !important;
+  border-left: 7px solid #4e2f1d !important;
+  border-right: 7px solid #4e2f1d !important;
+  box-shadow:
+    0 18px 40px rgba(2, 5, 3, 0.68),
+    inset 0 1px 0 rgba(242, 206, 142, 0.26) !important;
+  backdrop-filter: none !important;
+}
+
+/* Gallery cards in Hearth: antique brass corner viewfinders on selected state, 0 filter on media */
+:root[data-skin="hearth"][data-theme] .cs-gallery-card .cs-card-surface {
+  border-radius: 7px !important;
+  border: 1px solid rgba(217, 176, 108, 0.16) !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-gallery-card.selected .cs-card-surface {
+  border-color: rgba(226, 181, 102, 0.85) !important;
+  box-shadow: 0 0 0 2px rgba(226, 181, 102, 0.28), 0 14px 32px rgba(3, 6, 4, 0.58) !important;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-gallery-card.selected::before,
+:root[data-skin="hearth"][data-theme] .cs-gallery-card.selected::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-gallery-card.selected::before {
+  top: -3px;
+  left: -3px;
+  border-top: 2.5px solid #ecc074;
+  border-left: 2.5px solid #ecc074;
+  border-radius: 3px 0 0 0;
+}
+
+:root[data-skin="hearth"][data-theme] .cs-gallery-card.selected::after {
+  bottom: -3px;
+  right: -3px;
+  border-bottom: 2.5px solid #ecc074;
+  border-right: 2.5px solid #ecc074;
+  border-radius: 0 0 3px 0;
+}
+
+/* --- 2. NEO OBSIDIAN HUD (赛博墨枢) --- */
+:root[data-skin="obsidian"][data-theme] .cs-sidebar,
+:root[data-skin="obsidian"][data-theme] .cs-inspector,
+:root[data-skin="obsidian"][data-theme] .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="obsidian"][data-theme] .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)),
+:root[data-skin="obsidian"][data-theme] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="obsidian"][data-theme] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)) {
+  border-radius: 4px !important;
+  background: rgba(13, 18, 25, 0.96) !important;
+  border: 1px solid rgba(94, 211, 243, 0.24) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(94, 211, 243, 0.16) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="obsidian"][data-theme] .cs-titlebar-pill,
+:root[data-skin="obsidian"][data-theme] .cs-shell.has-custom-bg .cs-titlebar-pill,
+:root[data-skin="obsidian"][data-theme] .cs-floating-bar-wrap .cs-floating-bar:not(.collapsed) {
+  border-radius: 4px !important;
+  background: rgba(13, 19, 27, 0.96) !important;
+  border: 1px solid rgba(94, 211, 243, 0.30) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(94, 211, 243, 0.18) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="obsidian"][data-theme] .cs-floating-bar .cs-bar-add-btn,
+:root[data-skin="obsidian"][data-theme] :is(.cs-floating-bar, .cs-toolbar-search-sheet) .cs-search-box,
+:root[data-skin="obsidian"][data-theme] .cs-floating-bar .cs-media-filter-group,
+:root[data-skin="obsidian"][data-theme] .cs-floating-bar .cs-media-pill,
+:root[data-skin="obsidian"][data-theme] .cs-gallery-card .cs-card-surface {
+  border-radius: 3px !important;
+}
+
+:root[data-skin="obsidian"][data-theme] .cs-floating-pill-player.cs-media-island {
+  border-radius: 4px !important;
+  background: rgba(12, 18, 26, 0.97) !important;
+  border: 1px solid rgba(94, 211, 243, 0.36) !important;
+  backdrop-filter: none !important;
+}
+
+/* --- 3. HANAMI SAKURA (花见樱雪) --- */
+:root[data-skin="sakura"][data-theme] .cs-sidebar,
+:root[data-skin="sakura"][data-theme] .cs-inspector,
+:root[data-skin="sakura"][data-theme] .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="sakura"][data-theme] .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)),
+:root[data-skin="sakura"][data-theme] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="sakura"][data-theme] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)) {
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, rgba(255, 250, 249, 0.96) 0%, rgba(252, 243, 244, 0.97) 100%) !important;
+  border: 1px solid rgba(201, 93, 122, 0.22) !important;
+  box-shadow: 0 10px 28px rgba(120, 66, 82, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="sakura"][data-theme] .cs-titlebar-pill,
+:root[data-skin="sakura"][data-theme] .cs-floating-bar-wrap .cs-floating-bar:not(.collapsed) {
+  background: rgba(255, 250, 250, 0.95) !important;
+  border: 1px solid rgba(201, 93, 122, 0.24) !important;
+  box-shadow: 0 8px 24px rgba(128, 68, 86, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+:root[data-skin="sakura"][data-theme] .cs-floating-pill-player.cs-media-island {
+  border-radius: 16px !important;
+  background: linear-gradient(180deg, rgba(255, 251, 250, 0.97) 0%, rgba(252, 242, 244, 0.98) 100%) !important;
+  border: 1px solid rgba(201, 93, 122, 0.28) !important;
+  box-shadow: 0 14px 34px rgba(128, 68, 86, 0.16) !important;
+}
+
+
+/* ==========================================================================
+   BRAND LOGO 06 & SEAMLESS MELLOW HANDOFF CURTAIN (DESIGN03)
+   ========================================================================== */
+
+.gm-titlebar-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), color 160ms ease;
+}
+
+.gm-titlebar-brand-btn:hover .gm-titlebar-logo-06 {
+  /* Subtle cat-like alert ear tilt on hover (restrained, never cartoonish) */
+  transform: translateY(-1px) rotate(-3deg) scale(1.06);
+}
+
+.gm-titlebar-brand-btn:active .gm-titlebar-logo-06 {
+  transform: scale(0.94);
+}
+
+.gm-titlebar-logo-06 {
+  display: block;
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gm-state-brand-icon {
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 22px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+.gm-empty-cat-mark {
+  opacity: 0.78;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease;
+}
+
+.cs-state-box:hover .gm-empty-cat-mark {
+  opacity: 0.96;
+  transform: translateY(-2px);
+}
+
+.gm-about-brand-badge {
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 14px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  color: #161d36;
+  background: linear-gradient(135deg, #fef5e6 0%, #bce7e1 38%, #f1cbf3 72%, #8288ec 100%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 12px 28px rgba(84, 92, 172, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Seamless Mellow WebView handoff curtain (matches single-window native StartupCurtain in Light & Dark) */
+.gm-mellow-handoff {
+  background: linear-gradient(135deg, #FEF5E8 0%, #BAE8E4 38%, #F2CAF6 72%, #8086EC 100%) !important;
+  color: #161D36;
+}
+
+:root[data-theme="dark"] .gm-mellow-handoff {
+  background: linear-gradient(135deg, #252333 0%, #15343F 38%, #432C49 72%, #292E67 100%) !important;
+  color: #EEF2FF;
+}
+
+.gm-handoff-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.gm-handoff-rail {
+  width: 176px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.48);
+  overflow: hidden;
+  display: block;
+}
+
+.gm-handoff-rail i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 99px;
+  background: currentColor;
+}
+
+.gm-handoff-sub {
+  font-size: 10.5px;
+  letter-spacing: 0.36em;
+  color: currentColor;
+  opacity: 0.84;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Mellow Settings Controls Panel */
+.gm-mellow-controls {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.gm-mellow-ctrl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gm-mellow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.gm-mellow-toggle input {
+  accent-color: #6b74e6;
+}
+
+.gm-mellow-ctrl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  align-items: center;
+}
+
+.gm-mellow-ctrl-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.gm-mellow-ctrl-item b {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gm-mellow-colors-row {
+  grid-column: 1 / -1;
+}
+
+.gm-mellow-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gm-mellow-swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 6px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.gm-mellow-swatch:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+}
+
+.gm-mellow-swatch input[type="color"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.gm-mellow-swatch i {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 36, 66, 0.18);
+  display: block;
+}
+
+.gm-mellow-swatch em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.gm-mellow-range {
+  width: 132px;
+  accent-color: #6b74e6;
+}
+
+.gm-splash-preview-btn {
+  font-size: 11.5px !important;
+  padding: 4px 10px !important;
+  gap: 5px !important;
+}
+
+/* ==========================================================================
+   MELLOW FOUR-COLOR DYNAMIC BACKDROP LAYER
+   ========================================================================== */
+
+.gm-mellow-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.gm-mellow-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: auto;
+  transform: translateZ(0);
+}
+
+.gm-mellow-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.024;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Mellow expandable per-region opacity panel */
+.gm-region-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px !important;
+  padding: 5px 11px !important;
+}
+
+.gm-mellow-region-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.gm-mellow-region-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.gm-mellow-region-panel .gm-mellow-range {
+  width: 96px;
+  max-width: 108px;
+  min-width: 68px;
+  flex-shrink: 1;
+}
+
+.gm-mellow-region-row b {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   SKIN 0 (FLAGSHIP · DESIGN04): MELLOW · 柔光 (LIGHT & DARK DUAL SYSTEM)
+   Live Translucent Material Variables + Full Mellow Dark + Restrained Cat Grace
+   ========================================================================== */
+
+/* Shared structural geometry & motion language for both Mellow Light & Mellow Dark */
+:root[data-skin="mellow"] {
+  --radius-xs: 8px;
+  --radius-sm: 11px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --island-radius: 20px;
+  --surface-canvas: transparent;
+  --surface-titlebar: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   MELLOW LIGHT (:root[data-skin="mellow"][data-theme="light"])
+   Airy translucent cool-white panels over warm cream / mint / sakura / indigo mist
+   -------------------------------------------------------------------------- */
+:root[data-skin="mellow"][data-theme="light"] {
+  --gm-mellow-panel-rgb: 253, 253, 255;
+  --gm-mellow-modal-rgb: 254, 254, 255;
+
+  --surface-panel: rgba(253, 253, 255, var(--gm-mellow-op-left, 0.55));
+  --surface-elevated: rgba(255, 255, 255, var(--gm-mellow-op-modal, 0.85));
+  --surface-floating: rgba(253, 253, 255, var(--gm-mellow-op-top, 0.65));
+  --island-surface: rgba(253, 253, 255, var(--gm-mellow-op-top, 0.65));
+  --island-surface-pill: rgba(253, 254, 255, var(--gm-mellow-op-tl, 0.50));
+  --glass-surface-elevated: rgba(254, 254, 255, var(--gm-mellow-op-modal, 0.85));
+
+  --island-border-subtle: rgba(116, 124, 198, 0.14);
+  --glass-border-rim: rgba(255, 255, 255, 0.62);
+  --island-shadow-card: 0 10px 28px rgba(70, 76, 148, 0.08), 0 1px 4px rgba(42, 48, 96, 0.04);
+  --island-shadow-pill: 0 6px 20px rgba(72, 80, 156, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  --glass-shadow-popover: 0 16px 38px rgba(62, 68, 138, 0.14), 0 0 0 1px rgba(124, 132, 206, 0.18);
+
+  --card-border-subtle: rgba(255, 255, 255, 0.64);
+  --card-shadow-rest: 0 6px 18px rgba(68, 74, 148, 0.08), 0 1px 3px rgba(36, 42, 86, 0.04);
+  --card-shadow-hover: 0 14px 32px rgba(72, 78, 166, 0.16), 0 0 0 1.5px rgba(107, 116, 230, 0.42);
+
+  --surface-hover: rgba(107, 116, 230, 0.095);
+  --surface-active: rgba(107, 116, 230, 0.16);
+  --surface-media: rgba(244, 245, 253, 0.72);
+  --surface-input: rgba(236, 239, 252, 0.56);
+  --surface-scrim: rgba(26, 32, 60, 0.28);
+  --surface-lightbox: rgba(22, 26, 46, 0.94);
+
+  --border-subtle: rgba(114, 122, 196, 0.15);
+  --border-strong: rgba(107, 116, 230, 0.30);
+  --border-accent: rgba(107, 116, 230, 0.62);
+
+  --text-primary: #1B233D;
+  --text-secondary: #485072;
+  --text-muted: #6C7496;
+  --text-on-accent: #FFFFFF;
+
+  --accent: #6B74E6;
+  --accent-hover: #5A64DD;
+  --accent-soft: rgba(107, 116, 230, 0.14);
+  --accent-ring: rgba(107, 116, 230, 0.34);
+
+  --scrollbar-thumb: rgba(107, 116, 230, 0.28);
+  --scrollbar-thumb-hover: rgba(107, 116, 230, 0.48);
+  --scrollbar-thumb-active: rgba(91, 100, 218, 0.72);
+
+  --paper: rgba(253, 253, 255, 0.78);
+  --card: rgba(255, 255, 255, 0.80);
+  --panel: rgba(252, 253, 255, var(--gm-mellow-op-left, 0.55));
+  --line: rgba(114, 122, 196, 0.16);
+  --hover: rgba(107, 116, 230, 0.095);
+  --text: #1B233D;
+  --muted: #626B8D;
+  --gold: #6B74E6;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-shell {
+  background: linear-gradient(135deg, #FEF5E6 0%, #BCE7E1 38%, #F1CBF3 72%, #868CEB 100%);
+}
+
+/* Mellow Light — Left Drawer (live --gm-mellow-op-left) */
+:root[data-skin="mellow"][data-theme="light"] .cs-sidebar,
+:root[data-skin="mellow"][data-theme="light"] .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="mellow"][data-theme="light"] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-sidebar {
+  border-radius: 20px !important;
+  background: rgba(254, 254, 255, var(--gm-mellow-op-left, 0.55)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.58) !important;
+  box-shadow: 0 10px 28px rgba(72, 78, 152, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(14px) saturate(135%)) !important;
+}
+
+/* Mellow Light — Right Inspector Drawer (live --gm-mellow-op-right) */
+:root[data-skin="mellow"][data-theme="light"] .cs-inspector,
+:root[data-skin="mellow"][data-theme="light"] .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)),
+:root[data-skin="mellow"][data-theme="light"] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)) {
+  border-radius: 20px !important;
+  background: rgba(254, 254, 255, var(--gm-mellow-op-right, 0.55)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.58) !important;
+  box-shadow: 0 10px 28px rgba(72, 78, 152, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(14px) saturate(135%)) !important;
+}
+
+/* Mellow Light — Top-Left Path Pill & Top-Right Window Control Pill */
+:root[data-skin="mellow"][data-theme="light"] .cs-titlebar-left.cs-titlebar-pill,
+:root[data-skin="mellow"][data-theme="light"] .cs-shell.has-custom-bg .cs-titlebar-left.cs-titlebar-pill {
+  border-radius: 999px !important;
+  background: rgba(254, 254, 255, var(--gm-mellow-op-tl, 0.50)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.58) !important;
+  box-shadow: 0 6px 18px rgba(72, 80, 158, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.68) !important;
+  color: #1B233D !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(14px) saturate(135%)) !important;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-titlebar-right.cs-titlebar-pill,
+:root[data-skin="mellow"][data-theme="light"] .cs-shell.has-custom-bg .cs-titlebar-right.cs-titlebar-pill {
+  border-radius: 999px !important;
+  background: rgba(254, 254, 255, var(--gm-mellow-op-tr, 0.50)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.58) !important;
+  box-shadow: 0 6px 18px rgba(72, 80, 158, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.68) !important;
+  color: #1B233D !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(14px) saturate(135%)) !important;
+}
+
+/* Mellow Light — Top Floating Toolbar (live --gm-mellow-op-top) */
+:root[data-skin="mellow"][data-theme="light"] .cs-floating-bar-wrap .cs-floating-bar:not(.collapsed) {
+  border-radius: 999px !important;
+  background: rgba(254, 254, 255, var(--gm-mellow-op-top, 0.65)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.64) !important;
+  box-shadow: 0 8px 24px rgba(74, 82, 162, 0.09), 0 1px 4px rgba(42, 48, 98, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(14px) saturate(135%)) !important;
+}
+
+:root[data-skin="mellow"][data-theme="light"] :is(.cs-floating-bar, .cs-toolbar-search-sheet) .cs-search-box {
+  border-radius: 999px !important;
+  background: rgba(230, 234, 250, 0.44) !important;
+  border: 1px solid rgba(124, 132, 206, 0.20) !important;
+  color: #1B233D !important;
+}
+
+:root[data-skin="mellow"][data-theme="light"] :is(.cs-floating-bar, .cs-toolbar-search-sheet) .cs-search-box.is-focused {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(107, 116, 230, 0.56) !important;
+  box-shadow: 0 0 0 3px rgba(107, 116, 230, 0.14) !important;
+}
+
+/* Mellow Light — Bottom Audio Island (live --gm-mellow-op-bottom) */
+:root[data-skin="mellow"][data-theme="light"] .cs-floating-pill-player.cs-media-island {
+  border-radius: 22px !important;
+  background: rgba(254, 254, 255, var(--gm-mellow-op-bottom, 0.65)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.66) !important;
+  box-shadow: 0 12px 32px rgba(74, 82, 164, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.76) !important;
+  color: #1B233D !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(14px) saturate(135%)) !important;
+}
+
+/* Mellow Light — Modals, Menus & Popovers (live --gm-mellow-op-modal) */
+:root[data-skin="mellow"][data-theme="light"] {
+  --popover-surface: rgba(254, 254, 255, var(--gm-mellow-op-modal, 0.85));
+  --popover-border: rgba(255, 255, 255, 0.72);
+  --popover-shadow: 0 20px 48px rgba(64, 70, 146, 0.16), 0 0 0 1px rgba(114, 122, 196, 0.15);
+  --popover-radius: 20px;
+  --popover-backdrop: var(--gm-mellow-backdrop-filter, blur(14px) saturate(135%));
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-modal,
+:root[data-skin="mellow"][data-theme="light"] .cs-context-menu,
+:root[data-skin="mellow"][data-theme="light"] .cs-ctx-menu,
+:root[data-skin="mellow"][data-theme="light"] .gm-skin-popover {
+  border-radius: 20px;
+  background: var(--popover-surface);
+  border: 1px solid var(--popover-border);
+  box-shadow: var(--popover-shadow);
+  color: #1B233D;
+  backdrop-filter: var(--popover-backdrop);
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-side-item,
+:root[data-skin="mellow"][data-theme="light"] .cs-folder-row {
+  color: #313A5E;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-side-item:not(.cs-media-category-select):hover,
+:root[data-skin="mellow"][data-theme="light"] .cs-folder-row:hover {
+  background: rgba(107, 116, 230, 0.10);
+  color: #151C36;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-side-item:not(.cs-media-category-select).active,
+:root[data-skin="mellow"][data-theme="light"] .cs-folder-row.active {
+  background: linear-gradient(90deg, rgba(107, 116, 230, 0.16) 0%, rgba(155, 134, 236, 0.09) 100%);
+  color: #151C3A;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-folder-row.active .cs-side-icon,
+:root[data-skin="mellow"][data-theme="light"] .cs-side-item.active .cs-side-icon {
+  color: #5460DC;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-gallery-card .cs-card-surface {
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.68) !important;
+  box-shadow: 0 6px 18px rgba(68, 74, 148, 0.09), 0 1px 3px rgba(32, 38, 82, 0.04) !important;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-vms-overlay {
+  background: linear-gradient(135deg, #FEF6E9 0%, #C3EAE4 38%, #F0D0F5 70%, #8C92EE 100%) !important;
+  color: #1B233D !important;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-vms-dock,
+:root[data-skin="mellow"][data-theme="light"] .cs-vms-info-card {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.76) !important;
+  box-shadow: 0 12px 32px rgba(74, 80, 156, 0.12) !important;
+  color: #1B233D !important;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-vms-title,
+:root[data-skin="mellow"][data-theme="light"] .cs-vms-sub,
+:root[data-skin="mellow"][data-theme="light"] .cs-vms-top-bar button,
+:root[data-skin="mellow"][data-theme="light"] .cs-vms-icon-btn {
+  color: #1B233D !important;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .cs-state-box .gm-state-brand-icon {
+  background: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 10px 26px rgba(76, 84, 166, 0.10) !important;
+  color: #1B233D !important;
+}
+
+:root[data-skin="mellow"][data-theme="light"] .bs-plank,
+:root[data-skin="mellow"][data-theme="light"] .nb-shelf-plank {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(232, 234, 248, 0.90) 100%) !important;
+  box-shadow: 0 10px 24px rgba(72, 80, 158, 0.14) !important;
+}
+
+/* --------------------------------------------------------------------------
+   MELLOW DARK (:root[data-skin="mellow"][data-theme="dark"])
+   Midnight Blue (#252333) × Dark Teal (#15343F) × Dusk Purple (#432C49) × Indigo (#292E67)
+   High-contrast crisp moonlight typography (> 11:1 primary / > 6.5:1 secondary)
+   -------------------------------------------------------------------------- */
+:root[data-skin="mellow"][data-theme="dark"] {
+  --surface-panel: rgba(20, 22, 38, var(--gm-mellow-op-left, 0.60));
+  --surface-elevated: rgba(26, 29, 48, var(--gm-mellow-op-modal, 0.88));
+  --surface-floating: rgba(22, 25, 42, var(--gm-mellow-op-top, 0.68));
+  --island-surface: rgba(22, 25, 42, var(--gm-mellow-op-top, 0.68));
+  --island-surface-pill: rgba(22, 25, 42, var(--gm-mellow-op-tl, 0.56));
+  --glass-surface-elevated: rgba(24, 27, 46, var(--gm-mellow-op-modal, 0.88));
+
+  --island-border-subtle: rgba(182, 192, 246, 0.15);
+  --glass-border-rim: rgba(206, 214, 255, 0.16);
+  --island-shadow-card: 0 14px 36px rgba(5, 7, 18, 0.48), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --island-shadow-pill: 0 8px 24px rgba(5, 7, 18, 0.44), inset 0 1px 0 rgba(210, 218, 255, 0.12);
+  --glass-shadow-popover: 0 20px 50px rgba(4, 6, 16, 0.62), 0 0 0 1px rgba(170, 182, 248, 0.18);
+
+  --card-border-subtle: rgba(196, 206, 255, 0.13);
+  --card-shadow-rest: 0 6px 20px rgba(4, 6, 18, 0.36), 0 1px 3px rgba(0, 0, 0, 0.24);
+  --card-shadow-hover: 0 16px 36px rgba(4, 6, 20, 0.52), 0 0 0 1.5px rgba(143, 152, 255, 0.52);
+
+  --surface-hover: rgba(160, 172, 255, 0.11);
+  --surface-active: rgba(143, 152, 255, 0.20);
+  --surface-media: rgba(18, 20, 34, 0.82);
+  --surface-input: rgba(12, 14, 26, 0.52);
+  --surface-scrim: rgba(6, 8, 18, 0.64);
+  --surface-lightbox: rgba(8, 10, 20, 0.96);
+
+  --border-subtle: rgba(182, 192, 246, 0.14);
+  --border-strong: rgba(164, 176, 248, 0.30);
+  --border-accent: rgba(148, 158, 255, 0.68);
+
+  /* Crisp moonlight white & lavender-gray ink hierarchy (WCAG AAA/AA verified) */
+  --text-primary: #EEF2FF;
+  --text-secondary: #C2CAE6;
+  --text-muted: #939DC2;
+  --text-on-accent: #FFFFFF;
+
+  --accent: #8F98FF;
+  --accent-hover: #A4ACFF;
+  --accent-soft: rgba(143, 152, 255, 0.20);
+  --accent-ring: rgba(143, 152, 255, 0.42);
+
+  --scrollbar-thumb: rgba(176, 186, 246, 0.26);
+  --scrollbar-thumb-hover: rgba(176, 186, 246, 0.46);
+  --scrollbar-thumb-active: rgba(148, 158, 255, 0.72);
+
+  --paper: rgba(20, 23, 38, 0.84);
+  --card: rgba(24, 27, 45, 0.86);
+  --panel: rgba(20, 22, 38, var(--gm-mellow-op-left, 0.60));
+  --line: rgba(182, 192, 246, 0.16);
+  --hover: rgba(160, 172, 255, 0.11);
+  --text: #EEF2FF;
+  --muted: #9BA5C9;
+  --gold: #8F98FF;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-shell {
+  background: linear-gradient(135deg, #252333 0%, #15343F 38%, #432C49 72%, #292E67 100%);
+}
+
+/* Mellow Dark — Left Drawer */
+:root[data-skin="mellow"][data-theme="dark"] .cs-sidebar,
+:root[data-skin="mellow"][data-theme="dark"] .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="mellow"][data-theme="dark"] .cs-shell .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="mellow"][data-theme="dark"] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-sidebar,
+:root[data-skin="mellow"][data-theme="dark"] .cs-shell .cs-drawer-shell.open > .cs-sidebar {
+  border-radius: 20px !important;
+  background: rgba(19, 22, 38, var(--gm-mellow-op-left, 0.60)) !important;
+  border: 1px solid rgba(196, 206, 255, 0.14) !important;
+  box-shadow: 0 14px 36px rgba(4, 6, 18, 0.46), inset 0 1px 0 rgba(214, 222, 255, 0.10) !important;
+  color: #EEF2FF !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(16px) saturate(135%)) !important;
+}
+
+/* Mellow Dark — Right Inspector Drawer */
+:root[data-skin="mellow"][data-theme="dark"] .cs-inspector,
+:root[data-skin="mellow"][data-theme="dark"] .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)),
+:root[data-skin="mellow"][data-theme="dark"] .cs-shell .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)),
+:root[data-skin="mellow"][data-theme="dark"] .cs-shell.has-custom-bg .cs-drawer-shell > .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open)),
+:root[data-skin="mellow"][data-theme="dark"] .cs-shell .cs-drawer-shell.open > .cs-inspector {
+  border-radius: 20px !important;
+  background: rgba(19, 22, 38, var(--gm-mellow-op-right, 0.60)) !important;
+  border: 1px solid rgba(196, 206, 255, 0.14) !important;
+  box-shadow: 0 14px 36px rgba(4, 6, 18, 0.46), inset 0 1px 0 rgba(214, 222, 255, 0.10) !important;
+  color: #EEF2FF !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(16px) saturate(135%)) !important;
+}
+
+/* Mellow Dark — Top-Left Path Pill & Top-Right Window Control Pill */
+:root[data-skin="mellow"][data-theme="dark"] .cs-titlebar-left.cs-titlebar-pill,
+:root[data-skin="mellow"][data-theme="dark"] .cs-shell.has-custom-bg .cs-titlebar-left.cs-titlebar-pill {
+  border-radius: 999px !important;
+  background: rgba(20, 23, 40, var(--gm-mellow-op-tl, 0.56)) !important;
+  border: 1px solid rgba(196, 206, 255, 0.16) !important;
+  box-shadow: 0 8px 24px rgba(4, 6, 18, 0.42), inset 0 1px 0 rgba(214, 222, 255, 0.12) !important;
+  color: #EEF2FF !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(16px) saturate(135%)) !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-titlebar-right.cs-titlebar-pill,
+:root[data-skin="mellow"][data-theme="dark"] .cs-shell.has-custom-bg .cs-titlebar-right.cs-titlebar-pill {
+  border-radius: 999px !important;
+  background: rgba(20, 23, 40, var(--gm-mellow-op-tr, 0.56)) !important;
+  border: 1px solid rgba(196, 206, 255, 0.16) !important;
+  box-shadow: 0 8px 24px rgba(4, 6, 18, 0.42), inset 0 1px 0 rgba(214, 222, 255, 0.12) !important;
+  color: #EEF2FF !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(16px) saturate(135%)) !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-titlebar-pill :is(.cs-win-btn, .cs-breadcrumb-btn, .cs-breadcrumb-current, .cs-flat-mark-btn) {
+  color: #E8ECFA !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-titlebar-count,
+:root[data-skin="mellow"][data-theme="dark"] .cs-breadcrumb-sep {
+  color: #A2ACD0 !important;
+}
+
+/* Mellow Dark — Top Floating Toolbar (midnight pill, NEVER white!) */
+:root[data-skin="mellow"][data-theme="dark"] .cs-floating-bar-wrap .cs-floating-bar:not(.collapsed) {
+  border-radius: 999px !important;
+  background: rgba(22, 25, 44, var(--gm-mellow-op-top, 0.68)) !important;
+  border: 1px solid rgba(196, 206, 255, 0.16) !important;
+  box-shadow: 0 12px 32px rgba(4, 6, 18, 0.48), inset 0 1px 0 rgba(214, 222, 255, 0.12) !important;
+  color: #EEF2FF !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(16px) saturate(135%)) !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-floating-bar :is(button, .cs-icon-btn, .cs-media-pill, .cs-sort-trigger) {
+  color: #D2DAF4 !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-floating-bar .cs-media-pill.active,
+:root[data-skin="mellow"][data-theme="dark"] .cs-floating-bar .cs-icon-btn.active {
+  background: rgba(143, 152, 255, 0.22) !important;
+  color: #FFFFFF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] :is(.cs-floating-bar, .cs-toolbar-search-sheet) .cs-search-box {
+  border-radius: 999px !important;
+  background: rgba(10, 12, 24, 0.46) !important;
+  border: 1px solid rgba(186, 198, 255, 0.14) !important;
+  color: #EEF2FF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] :is(.cs-floating-bar, .cs-toolbar-search-sheet) .cs-search-box input {
+  color: #EEF2FF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] :is(.cs-floating-bar, .cs-toolbar-search-sheet) .cs-search-box input::placeholder {
+  color: #96A0C6 !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] :is(.cs-floating-bar, .cs-toolbar-search-sheet) .cs-search-box.is-focused {
+  background: rgba(14, 17, 32, 0.72) !important;
+  border-color: rgba(148, 158, 255, 0.62) !important;
+  box-shadow: 0 0 0 3px rgba(143, 152, 255, 0.20) !important;
+}
+
+/* Mellow Dark — Sidebar Navigation & Inspector Text Readability */
+:root[data-skin="mellow"][data-theme="dark"] .cs-side-item,
+:root[data-skin="mellow"][data-theme="dark"] .cs-folder-row {
+  color: #D0D8F2 !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-side-heading,
+:root[data-skin="mellow"][data-theme="dark"] .cs-side-group-head,
+:root[data-skin="mellow"][data-theme="dark"] .cs-side-count,
+:root[data-skin="mellow"][data-theme="dark"] .cs-folder-count {
+  color: #9BA5CA !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-side-item:not(.cs-media-category-select):hover,
+:root[data-skin="mellow"][data-theme="dark"] .cs-folder-row:hover {
+  background: rgba(154, 166, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-side-item:not(.cs-media-category-select).active,
+:root[data-skin="mellow"][data-theme="dark"] .cs-folder-row.active {
+  background: linear-gradient(90deg, rgba(143, 152, 255, 0.22) 0%, rgba(178, 157, 255, 0.11) 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-folder-row.active .cs-side-icon,
+:root[data-skin="mellow"][data-theme="dark"] .cs-side-item.active .cs-side-icon {
+  color: #AEB6FF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-inspector :is(h1, h2, h3, h4, strong, .cs-inspector-head-title, .cs-inspector-name) {
+  color: #F2F5FF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-inspector :is(p, span, label, .cs-inspector-micro-meta, .cs-meta-date-btn, .cs-size-disclosure-btn) {
+  color: #B8C2E2;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-inspector-note-box {
+  background: rgba(12, 14, 26, 0.46) !important;
+  border: 1px solid rgba(186, 198, 255, 0.16) !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-inspector-note-input {
+  color: #EEF2FF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-inspector-note-input::placeholder {
+  color: #8E98BD !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-segmented,
+:root[data-skin="mellow"][data-theme="dark"] .cs-fit-toggle {
+  background: rgba(10, 12, 24, 0.50) !important;
+  border: 1px solid rgba(186, 198, 255, 0.14) !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-segmented button,
+:root[data-skin="mellow"][data-theme="dark"] .cs-fit-toggle button {
+  color: #BCC6E6 !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-segmented button.active,
+:root[data-skin="mellow"][data-theme="dark"] .cs-fit-toggle button.active {
+  background: rgba(143, 152, 255, 0.28) !important;
+  color: #FFFFFF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-tag-chip,
+:root[data-skin="mellow"][data-theme="dark"] .cs-ghost-btn {
+  background: rgba(164, 176, 255, 0.10) !important;
+  border-color: rgba(186, 198, 255, 0.18) !important;
+  color: #E2E8FA !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-ghost-btn:hover {
+  background: rgba(164, 176, 255, 0.18) !important;
+  color: #FFFFFF !important;
+}
+
+/* Mellow Dark — Bottom Audio Island */
+:root[data-skin="mellow"][data-theme="dark"] .cs-floating-pill-player.cs-media-island {
+  border-radius: 22px !important;
+  background: rgba(20, 23, 40, var(--gm-mellow-op-bottom, 0.70)) !important;
+  border: 1px solid rgba(196, 206, 255, 0.18) !important;
+  box-shadow: 0 16px 40px rgba(4, 6, 18, 0.54), inset 0 1px 0 rgba(214, 222, 255, 0.12) !important;
+  color: #EEF2FF !important;
+  backdrop-filter: var(--gm-mellow-backdrop-filter, blur(16px) saturate(135%)) !important;
+}
+
+/* Mellow Dark — 3D Vinyl Music Stage (Midnight Four-Color Gradient Stage) */
+:root[data-skin="mellow"][data-theme="dark"] .cs-vms-overlay {
+  background: linear-gradient(135deg, #252333 0%, #15343F 38%, #432C49 70%, #292E67 100%) !important;
+  color: #EEF2FF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-vms-dock,
+:root[data-skin="mellow"][data-theme="dark"] .cs-vms-info-card {
+  background: rgba(18, 21, 36, 0.72) !important;
+  border: 1px solid rgba(196, 206, 255, 0.18) !important;
+  box-shadow: 0 16px 40px rgba(4, 6, 18, 0.52) !important;
+  color: #EEF2FF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-vms-title,
+:root[data-skin="mellow"][data-theme="dark"] .cs-vms-top-bar button,
+:root[data-skin="mellow"][data-theme="dark"] .cs-vms-icon-btn {
+  color: #EEF2FF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-vms-sub {
+  color: #B4BEE0 !important;
+}
+
+/* Mellow Dark — Modals, Menus & Popovers */
+:root[data-skin="mellow"][data-theme="dark"] {
+  --popover-surface: rgba(22, 25, 44, var(--gm-mellow-op-modal, 0.88));
+  --popover-border: rgba(196, 206, 255, 0.18);
+  --popover-shadow: 0 22px 54px rgba(4, 6, 18, 0.64), 0 0 0 1px rgba(170, 182, 248, 0.16);
+  --popover-radius: 20px;
+  --popover-backdrop: var(--gm-mellow-backdrop-filter, blur(16px) saturate(135%));
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-modal,
+:root[data-skin="mellow"][data-theme="dark"] .cs-context-menu,
+:root[data-skin="mellow"][data-theme="dark"] .cs-ctx-menu,
+:root[data-skin="mellow"][data-theme="dark"] .gm-skin-popover {
+  border-radius: 20px;
+  background: var(--popover-surface);
+  border: 1px solid var(--popover-border);
+  box-shadow: var(--popover-shadow);
+  color: #EEF2FF;
+  backdrop-filter: var(--popover-backdrop);
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-gallery-card .cs-card-surface {
+  border-radius: 14px !important;
+  border: 1px solid rgba(196, 206, 255, 0.14) !important;
+  box-shadow: 0 6px 20px rgba(4, 6, 18, 0.36) !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .cs-state-box .gm-state-brand-icon {
+  background: rgba(24, 28, 48, 0.64) !important;
+  border: 1px solid rgba(196, 206, 255, 0.18) !important;
+  box-shadow: 0 12px 32px rgba(4, 6, 18, 0.44) !important;
+  color: #EEF2FF !important;
+}
+
+:root[data-skin="mellow"][data-theme="dark"] .bs-plank,
+:root[data-skin="mellow"][data-theme="dark"] .nb-shelf-plank {
+  background: linear-gradient(180deg, rgba(40, 44, 72, 0.90) 0%, rgba(22, 25, 44, 0.94) 100%) !important;
+  box-shadow: 0 10px 26px rgba(4, 6, 18, 0.48) !important;
+}
+
+/* --------------------------------------------------------------------------
+   MELLOW SHARED INTERACTION & PERFORMANCE INVARIANTS (BOTH LIGHT & DARK)
+   -------------------------------------------------------------------------- */
+
+/* Performance guard: disable live drawer backdrop-filter ONLY during active 240ms slide travel */
+:root[data-skin="mellow"][data-theme] .cs-shell .cs-drawer-shell.is-travelling > :is(.cs-sidebar, .cs-inspector:is(.pinned, .overlay):is(.open, :not(.open))) {
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="mellow"] .cs-side-item:not(.cs-media-category-select),
+:root[data-skin="mellow"] .cs-folder-row {
+  border-radius: 12px;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms ease, color 160ms ease;
+}
+
+:root[data-skin="mellow"] .cs-side-item:not(.cs-media-category-select):hover,
+:root[data-skin="mellow"] .cs-folder-row:hover {
+  transform: translateX(2px);
+}
+
+:root[data-skin="mellow"] .cs-floating-bar .cs-bar-add-btn,
+:root[data-skin="mellow"] .cs-primary-btn {
+  border-radius: 999px !important;
+  background: var(--ir-accent-gradient) !important;
+  color: var(--ir-accent-ink) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 6px 18px rgba(107, 116, 230, 0.26) !important;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease, filter 160ms ease !important;
+}
+
+:root[data-skin="mellow"] .cs-floating-bar .cs-bar-add-btn:hover,
+:root[data-skin="mellow"] .cs-primary-btn:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+}
+
+:root[data-skin="mellow"] .cs-floating-bar .cs-bar-add-btn:active,
+:root[data-skin="mellow"] .cs-primary-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+:root[data-skin="mellow"] .cs-icon-btn,
+:root[data-skin="mellow"] .cs-ghost-btn {
+  border-radius: 11px;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms ease, color 150ms ease;
+}
+
+:root[data-skin="mellow"] .cs-icon-btn:hover,
+:root[data-skin="mellow"] .cs-ghost-btn:hover {
+  transform: translateY(-1px);
+}
+
+:root[data-skin="mellow"] .cs-icon-btn:active,
+:root[data-skin="mellow"] .cs-ghost-btn:active {
+  transform: scale(0.94);
+}
+
+:root[data-skin="mellow"] .cs-gallery-card.selected .cs-card-surface {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-ring), 0 14px 32px rgba(72, 78, 166, 0.22) !important;
+}
+
+:root[data-skin="mellow"] .cs-gallery-card img,
+:root[data-skin="mellow"] .cs-gallery-card video,
+:root[data-skin="mellow"] .cs-sv-stage img,
+:root[data-skin="mellow"] .cs-sv-stage video {
+  filter: none !important;
+}
+
+:root[data-skin="mellow"] .cs-vms-veil {
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
+:root[data-skin="mellow"] .cs-vms-ambient {
+  opacity: 0.16 !important;
+}

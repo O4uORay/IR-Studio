@@ -1,0 +1,14 @@
+@import './styles/tokens.css';
+@import './styles/motion.css';
+@import './styles/canvas-studio.css';
+@import './themes/gemini-skins.css';
+@import './themes/ui01-themes.css';
+@import './themes/ui01-1-immersion.css';
+@import './themes/ui01-2-borderless-mellow.css';
+@import './styles/snap-design04.css';
+
+.ir-language-setting select {padding:6px 12px;border-radius:6px;background:var(--surface-input);color:var(--text-primary);border:1px solid var(--border-strong);min-width:145px}
+:lang(en) .cs-setting-row {gap:12px}
+:lang(en) .cs-setting-row > div:first-child {min-width:0;overflow-wrap:anywhere}
+:lang(en) .cs-setting-row :is(button,select) {max-width:100%}
+:lang(en) .cs-side-item {font-size:12.5px}

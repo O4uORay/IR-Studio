@@ -1,0 +1,41 @@
+.ir-about-window {max-height:min(70vh,640px);overflow:auto;padding:0 12px 0 4px;overscroll-behavior:contain}
+.ir-signed {color:var(--text-primary);font-size:var(--text-sm);line-height:1.55;overflow-wrap:anywhere;padding:4px 0 16px;border-bottom:1px solid var(--border-subtle, #87899d33)}
+.ir-signed header,.ir-contact,.ir-signed-links,.ir-signed button,.ir-signed summary {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ir-signed header {gap:15px;line-height:1.35;margin:6px 0 15px}
+.ir-signed .ir-signed-symbol {color:var(--accent);display:grid;place-items:center}
+.ir-signed h2 {margin:0 0 3px;font-size:calc(var(--text-lg,18px) * 1.28);font-weight:650;letter-spacing:-.03em}
+.ir-signed header div>span,.ir-signed p {color:var(--text-secondary)}
+.ir-signed p {margin:6px 0 12px;user-select:text}
+.ir-signed small {color:var(--text-muted);font-size:var(--text-xs);display:block;margin-top:12px}
+.ir-signed header>small {margin:0 0 0 auto;font-variant-numeric:tabular-nums;user-select:text}
+.ir-signed button,.ir-signed summary {border:0;color:inherit;cursor:pointer;background:none;font:inherit;border-radius:6px;min-height:29px;gap:4px}
+.ir-signed summary {list-style:none}
+.ir-signed summary::-webkit-details-marker {display:none}
+.ir-signed button {color:var(--accent);padding:3px 7px}
+.ir-signed .ir-copy {padding:3px 5px;margin-inline-end:6px}
+.ir-signed button:hover,.ir-signed summary:hover {background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.ir-signed button:focus-visible,.ir-signed summary:focus-visible {outline:2px solid var(--accent)}
+.ir-signed details[open]>summary svg {transform:rotate(90deg)}
+.ir-signed details p,.ir-signed-links {margin-left:18px}
+.ir-contact {margin:0 0 8px;gap:3px}
+.ir-contact span {user-select:text;font-weight:550}
+.ir-release-actions,.ir-release-actions label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ir-release-controls{padding:7px 0 3px;font-size:var(--text-xs)}
+.ir-release-controls small{margin:1px 0 4px}
+.ir-release-notice{position:fixed;right:20px;bottom:22px;z-index:80;max-width:min(350px,88vw);padding:16px;border-radius:15px;background:var(--surface-elevated);color:var(--text-primary);box-shadow:0 6px 36px #10133224}
+.ir-release-notice button{border:0;background:none;color:var(--accent);cursor:pointer}
+.ir-release-notice p,.ir-release-controls details p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:145px;overflow:auto}
+.ir-signed-result:not(:empty) {font-size:var(--text-xs);color:var(--accent);margin:4px 0 8px}
+
+.ir-author-dialog {width:min(414px,90vw);max-height:85vh;margin:auto;padding:0;border-radius:18px;background:var(--surface-elevated);color:var(--text-primary);border:1px solid var(--border-subtle);box-shadow:0 15px 55px #13183238}
+.ir-author-dialog::backdrop {background:#151a3545;backdrop-filter:blur(5px)}
+.ir-author-dialog>div {padding:18px 22px 22px}
+.ir-author-dialog header,.ir-recipient,.ir-compose {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ir-author-dialog header {margin:0 0 13px;font-size:var(--text-lg)}
+.ir-author-dialog header button {font-size:22px;line-height:1;color:var(--text-secondary);padding:3px 9px}
+.ir-recipient {padding:8px 10px 8px 15px;border:1px solid var(--border-subtle);border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.ir-recipient span {font-size:var(--text-md,15px);font-weight:550;user-select:text;cursor:text}
+.ir-author-dialog p {margin:18px 0 12px}
+.ir-compose button {flex:1 1 136px;border:1px solid var(--border-subtle);justify-content:center;color:var(--text-primary);min-height:40px;border-radius:10px}
+.ir-local-mail {margin:9px -6px 0}
+.ir-author-dialog small {font-size:var(--text-xs);line-height:1.55;margin-top:8px}

@@ -1,0 +1,84 @@
+.ir-forge{
+  --line:var(--border-subtle);--wash:color-mix(in srgb,var(--text-primary) 4%,transparent);
+  --tint:color-mix(in srgb,var(--ir-accent-start) 12%,transparent);
+  margin:auto;padding:0;width:min(990px,95vw);max-width:none;max-height:94vh;overflow:hidden;
+  border:1px solid var(--line);border-radius:20px;background:var(--surface-panel);color:var(--text-primary);
+  box-shadow:0 24px 85px #0004;font:inherit;font-size:13px;font-variant-numeric:tabular-nums
+}
+.ir-forge::backdrop{background:#10101666;backdrop-filter:blur(8px)}
+.ir-forge article{display:flex;flex-direction:column;height:min(690px,92vh)}
+.ir-forge :is(header,nav,footer,.ff-inline,.ff-file,.ff-presets,.ff-path){display:flex;align-items:center;gap:10px}
+.ir-forge header{padding:18px 23px 10px;position:relative}
+.ir-forge header strong{font-size:18px;flex:1}
+.ir-forge button,.forge-mini.cs-primary-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:inherit;font:inherit;border:0;background:transparent}
+.ir-forge button:disabled{opacity:.46;cursor:default}
+.ir-forge button:enabled:hover{background-color:var(--surface-hover)}
+.ir-forge button.cs-ghost-btn,.ir-forge button.cs-icon-btn{border-radius:9px;padding:7px 10px;color:var(--text-secondary);white-space:nowrap}
+.ir-forge button.cs-icon-btn{padding:6px;flex:none}
+.ir-forge button.cs-primary-btn,.forge-mini.cs-primary-btn{background:var(--ir-accent-gradient);color:var(--ir-accent-ink);border-radius:10px;padding:11px 18px;font-weight:600}
+.ir-forge button.cs-primary-btn:enabled:hover{filter:brightness(1.06)}
+.ir-forge :focus-visible{outline:2px solid var(--ir-accent-start);outline-offset:1px}
+.ir-forge nav{padding:0 24px;gap:16px;border-bottom:1px solid var(--line)}
+.ir-forge nav button{border-bottom:2px solid transparent;padding:13px 9px;color:var(--text-secondary)}
+.ir-forge nav button[aria-pressed=true]{border-color:var(--ir-accent-start);color:var(--text-primary);font-weight:600}
+.ir-forge nav button[aria-pressed=true] svg{color:var(--ir-accent-start)}
+.ir-forge nav small{border-radius:8px;padding:1px 6px;background:var(--wash)}
+.ir-forge main{display:grid;grid-template-columns:minmax(0,1fr) 350px;min-height:0;flex:1}
+.ir-forge :is(form,.ff-queue){padding:22px 24px;overflow:auto;min-width:0;scrollbar-width:thin}
+.ir-forge form{border-left:1px solid var(--line);background:var(--wash)}
+.ir-forge fieldset{display:grid;gap:16px;margin:0;padding:0;border:0;min-width:0}
+.ir-forge label,.ir-forge b{font-weight:550}
+.ir-forge :is(select,input[type=number]){font:inherit;font-weight:400;width:100%;display:block;box-sizing:border-box;color:inherit;background:var(--surface-panel);border:1px solid var(--line);border-radius:9px;padding:9px;margin-top:7px}
+.ir-forge input{accent-color:var(--ir-accent-start)}
+.ir-forge input[type=range]{display:block;width:100%;margin:7px 0 0;height:15px}
+.ir-forge .ff-check{display:flex;align-items:center;gap:6px;font-weight:400}
+.ir-forge input[type=checkbox]{margin:0;width:15px;height:15px}
+.ir-forge .ff-presets{gap:2px;background:var(--wash);padding:4px;border-radius:11px}
+.ff-presets button{flex:1;padding:7px;border-radius:8px}
+.ir-forge .ff-presets [aria-pressed=true]{background:var(--surface-panel);font-weight:600;box-shadow:inset 0 0 0 1px var(--ir-accent-border),0 1px 4px #0002}
+.ir-forge .ff-inline,.ir-forge .ff-path{justify-content:space-between}
+.ir-forge .ff-path{flex-wrap:wrap;gap:4px;border-top:1px solid var(--line);padding-top:12px}
+.ff-path p,.ff-grid p{width:100%;overflow-wrap:anywhere;grid-column:1/-1}
+.ir-forge :is(p,small){font-size:12px;line-height:1.6;color:var(--text-secondary);margin:0}
+.ir-forge summary{cursor:pointer;font-weight:550}
+.ff-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;align-items:center;margin-top:14px}
+.ir-forge .ff-drop{width:100%;min-height:68px;gap:10px;padding:14px;border:1px dashed color-mix(in srgb,var(--text-primary) 25%,transparent);border-radius:14px;background:var(--wash)}
+.ir-forge .ff-drop.empty{flex:1;flex-direction:column;min-height:136px}
+.ir-forge .ff-drop.empty b{font-size:16px}
+.ir-forge .ff-drop svg,.ir-forge .ff-file i{color:var(--ir-accent-start)}
+.ir-forge .ff-drop span,.ir-forge .ff-file span,.ir-forge footer span{color:var(--text-secondary);font-size:12px}
+.ir-forge .ff-drop:is(.over,:enabled:hover){background:var(--tint);border-color:var(--ir-accent-start)}
+.ff-queue{display:flex;flex-direction:column;gap:12px}
+.ff-list{overflow:auto;scrollbar-width:thin;min-height:92px;flex:1}
+.ff-file{padding:11px 0;border-bottom:1px solid var(--line)}
+.ff-file i{width:36px;height:42px;border-radius:9px;background:var(--tint);display:grid;place-items:center}
+.ff-file>div{flex:1;min-width:0}
+.ff-file :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ff-file[data-status=失败] :is(span,.ff-info){font-weight:650;color:var(--text-primary);white-space:normal;overflow-wrap:anywhere}
+.ff-file[data-status=处理中] span{font-weight:600}
+.ir-forge .ff-file[data-status=成功] span{background:var(--ir-accent-soft);color:var(--text-primary);border-radius:6px;padding:3px 7px}
+.ir-forge .ff-file[data-status=失败] span{border:1px solid var(--text-secondary);border-radius:6px;padding:3px 7px}
+.ir-forge .ff-file i{color:color-mix(in srgb,var(--ir-accent-start) 70%,var(--text-primary))}
+.ir-forge .ff-drop.empty{background:linear-gradient(150deg,var(--wash),var(--ir-accent-soft));border-color:var(--ir-accent-border)}
+.ir-forge footer{border-top:1px solid var(--line);padding:15px 24px;flex-wrap:wrap}
+.ir-forge footer div{flex:1;min-width:160px;overflow-wrap:anywhere}
+.ir-forge footer small{display:block;margin-top:4px}
+.ir-forge footer span{margin-left:12px}
+.ir-forge progress{width:100%;height:5px;accent-color:var(--ir-accent-start)}
+.ff-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ff-pair figure{margin:0;min-width:0}
+.ff-pair p{grid-column:1/-1;overflow-wrap:anywhere}
+.ff-pair img{width:100%;height:min(16vh,140px);object-fit:contain;background:var(--wash);border-radius:10px}
+.ff-history{position:absolute;z-index:2;top:95%;right:18px;padding:18px;max-width:85%;max-height:45vh;overflow:auto;background:var(--surface-panel);border:1px solid var(--line);box-shadow:0 12px 36px #0003;border-radius:14px}
+.ff-history p,.ff-recover p{margin:12px 0}
+.ff-recover{padding:32px}
+.forge-mini.cs-primary-btn{position:fixed;right:22px;bottom:52px;z-index:9900;box-shadow:0 6px 18px #0002}
+@media(max-width:820px){
+  .ir-forge main{display:block;overflow:auto}
+  .ir-forge :is(form,.ff-queue){padding:14px 16px}
+  .ir-forge form{border-left:none}
+  .ir-forge .ff-list{flex:auto;max-height:200px}
+  .ir-forge nav{padding:0 10px;gap:2px;flex-wrap:wrap}
+  .ir-forge nav button{padding:10px 6px;font-size:12px}
+  .ir-forge footer{padding:10px 14px;gap:5px}
+}

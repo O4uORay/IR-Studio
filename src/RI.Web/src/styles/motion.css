@@ -1,0 +1,123 @@
+/* ==========================================================================
+   IR Studio Motion System — Calibrated, GPU-friendly, Reduced-motion Safe
+   Only animates transform / opacity / border-color; never transition: all
+   ========================================================================== */
+
+@keyframes cs-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cs-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cs-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cs-drawer-right-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cs-drawer-left-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cs-viewer-frame-in {
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cs-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes cs-spin {
+  to { transform: rotate(360deg); }
+}
+
+.cs-spin {
+  animation: cs-spin 900ms linear infinite;
+}
+
+.cs-anim-fade {
+  animation: cs-fade-in var(--dur-fast) var(--ease-out) both;
+}
+
+.cs-anim-pop {
+  animation: cs-pop-in var(--dur-fast) var(--ease-out) both;
+}
+
+.cs-anim-modal {
+  animation: cs-modal-in var(--dur-normal) var(--ease-out) both;
+}
+
+.cs-anim-drawer-right {
+  animation: cs-drawer-right-in var(--dur-normal) var(--ease-out) both;
+}
+
+.cs-anim-drawer-left {
+  animation: cs-drawer-left-in var(--dur-normal) var(--ease-out) both;
+}
+
+.cs-anim-viewer {
+  animation: cs-viewer-frame-in var(--dur-normal) var(--ease-out) both;
+}
+
+.cs-anim-toast {
+  animation: cs-toast-in var(--dur-normal) var(--ease-out) both;
+}
+
+/* Global reduced-motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

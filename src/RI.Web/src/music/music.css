@@ -1,0 +1,56 @@
+html[data-ir-background] *,html[data-ir-background] *::before,html[data-ir-background] *::after { animation-play-state: paused !important }
+.cs-media-island .ir-lyrics-switch { width:25px; height:25px; font:600 12px var(--font-ui); color:var(--text-muted); border-radius:50% }
+.cs-media-island .ir-lyrics-switch[aria-pressed=true] { background:var(--ir-accent-soft); color:var(--ir-accent-start) }
+.ir-music-options select { font:inherit; padding:6px 10px; color:inherit; background:var(--surface-panel); border:1px solid var(--border-strong); border-radius:10px }
+.ir-music-options .cs-setting-row { min-height:45px; padding:8px 0 }
+.ir-music-options p { color:var(--text-muted); font-size:12px }
+.ir-verse-sample { padding:15px; border-radius:12px; background:linear-gradient(115deg,#393734,#201f21); overflow:hidden; line-height:1.25 }
+.ir-verse-sample span { background-clip:text; color:transparent; paint-order:stroke fill }
+.ir-verse-sample small { display:block }
+.ir-ink-switch,.ir-ink-switch button { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.ir-ink-switch i { width:19px; height:19px; border-radius:4px; box-shadow:inset 0 0 0 1px #8884 }
+.ir-ink-switch [aria-pressed=true] { background:var(--ir-accent-soft); outline:1px solid var(--ir-accent-start) }
+.ir-ink-fields,.ir-verse-types { display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:12px; margin-top:14px }
+.ir-ink-fields label,.ir-verse-types .cs-setting-row { display:flex; flex-direction:column; align-items:stretch; gap:6px; font-size:12px; min-width:0 }
+.ir-ink-fields label div { display:flex; align-items:center; padding:4px 6px; border:1px solid var(--border-strong); border-radius:9px; gap:5px }
+.ir-ink-fields input[type=color] { padding:0; background:none; border:0; width:28px; height:29px; cursor:pointer }
+.ir-ink-fields input[type=text] { min-width:0; width:100%; padding:0; background:none; border:0; color:inherit; font:12px Consolas,monospace }
+.ir-verse-colors { display:flex; gap:9px; align-items:center; padding:14px 2px; flex-wrap:wrap }
+.ir-verse-colors button { width:33px; height:20px; border-radius:10px; border:1px solid #8883 }
+.ir-verse-colors [aria-pressed=true] { outline:2px solid var(--ir-accent-start); outline-offset:2px }
+.ir-verse-colors input { width:32px; background:transparent; border:none }
+.ir-verse-ranges { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 22px; margin:14px 0 }
+
+.ir-music-options{font-size:13px;color:var(--text-primary);--line:var(--border-strong);--tint:var(--ir-accent-soft)}
+.ir-music-options .ir-sticky-preview{padding:0 12px 12px 0;z-index:1;isolation:isolate}
+.ir-music-options .ir-verse-sample{background:radial-gradient(ellipse at 80% 0,#384258,transparent 78%),#191c28;min-height:90px;display:grid;align-items:center;border:1px solid #ffffff24;border-radius:15px;overflow-wrap:anywhere;box-shadow:0 5px 14px #1114}
+.ir-verse-head{margin:17px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--border-subtle);padding-top:13px}
+.ir-verse-head [aria-pressed=true],.ir-font-menu [aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--ir-accent-start)}
+.ir-music-options .ir-verse-colors{padding:4px 2px 13px}
+.ir-music-options .ir-verse-types{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px 16px}
+.ir-verse-choice,.ir-verse-font{display:grid;gap:5px;align-content:start;min-width:0}
+.ir-preferences .ir-music-options :is(.ir-verse-choice select,[data-verse-family],.ir-font-menu input){font:inherit;box-sizing:border-box;margin:0;width:100%;max-width:none;min-width:0;min-height:36px;color:inherit;padding:6px 11px;border:1px solid var(--line);background:var(--surface-panel);border-radius:9px;cursor:pointer}
+.ir-music-options [data-verse-family]{display:flex;align-items:center;justify-content:space-between;text-align:left;white-space:normal;overflow-wrap:anywhere;gap:10px}
+.ir-font-menu{grid-column:1/-1;display:grid;gap:7px}
+.ir-font-menu>div{overflow:auto;max-height:154px;display:grid;gap:2px;overscroll-behavior:contain}
+.ir-font-menu button{border:0;color:inherit;background:none;text-align:left;padding:7px 10px;font:inherit;border-radius:7px;cursor:pointer}
+.ir-font-menu button:hover{background:var(--tint)}
+.ir-music-options .ir-verse-ranges{padding-top:15px;border-top:1px solid var(--border-subtle)}
+.ir-slider{display:grid;grid-template-columns:1fr 62px;gap:6px;align-items:center}
+.ir-slider input[type=range]{grid-column:1/-1;min-width:0;width:100%;margin:0;accent-color:var(--ir-accent-start)}
+.ir-preferences .ir-music-options .ir-slider input[type=number]{font:inherit;color:inherit;background:var(--tint);font-variant-numeric:tabular-nums;text-align:center;width:100%;padding:3px 1px;border:1px solid var(--border-subtle);border-radius:7px;min-width:0}
+.ir-preferences .ir-music-options .ir-ink-fields input[type=text]{background:none;min-height:25px;padding:0 3px;border:none;font-size:13px}
+.ir-preferences .ir-music-options .cs-setting-row>select{width:auto;max-width:70%;min-width:0}
+.ir-music-options :is(input,button,select):focus-visible{outline:2px solid var(--ir-accent-start);outline-offset:1px}
+@container prefs (max-width:440px){
+ .ir-music-options :is(.ir-verse-types,.ir-verse-ranges,.ir-ink-fields){grid-template-columns:1fr}
+}
+@media(max-height:620px){.ir-music-options .ir-verse-sample{min-height:60px;padding:9px 14px}}
+
+.ir-preferences.wide>.cs-settings-layout>.ir-prefs-body[data-tab="music"]{overflow:hidden;padding-right:12px;scrollbar-gutter:auto}
+.ir-music-options{display:flex;flex-direction:column;height:100%;min-height:0}
+.ir-verse-scroll{overflow:auto;min-height:0;scrollbar-gutter:stable;padding:0 10px 12px 2px;overscroll-behavior:contain}
+.ir-verse-scroll .cs-setting-row>div{display:flex;align-items:center;gap:6px}
+.ir-verse-scroll .cs-setting-row strong{display:flex;align-items:center;gap:7px}
+.ir-verse-scroll .ir-verse-head:first-of-type{border:0}
+.ir-verse-scroll .ir-verse-choice select{appearance:auto}

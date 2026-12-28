@@ -1,0 +1,470 @@
+/* ==========================================================================
+   Gallery Media Center Play/Pause + True Dual-Face 3D Audio Card Flip
+   ========================================================================== */
+
+.cs-card-center-play {
+  position: absolute;
+  z-index: 10;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%) scale(0.9);
+  color: #ffffff;
+  background: rgb(18 17 16 / 74%);
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 32%);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 160ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 240ms var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1));
+}
+
+.cs-gallery-card.is-center-hover .cs-card-center-play,
+.cs-card-center-play:focus-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cs-card-center-play[data-video-control] {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.cs-play-morph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 220ms var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1));
+}
+
+.cs-play-morph.is-playing {
+  transform: scale(0.94);
+}
+
+/* Unified hover-only minimal 3D flip icon button (zero backdrop-filter in hidden state for 60fps gallery scroll) */
+.cs-card-flip-trigger {
+  position: absolute;
+  z-index: 25;
+  bottom: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: rgba(248, 245, 240, 0.92);
+  background: rgba(22, 20, 18, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px) scale(0.92);
+  transition:
+    opacity 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 140ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 140ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 180ms var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1));
+}
+
+.cs-gallery-card:hover .cs-card-flip-trigger,
+.cs-card-flip-trigger:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.cs-card-flip-trigger:hover {
+  background: rgba(24, 22, 20, 0.66);
+  border-color: rgba(255, 255, 255, 0.36);
+  transform: scale(1.07);
+}
+
+.cs-card-flip-trigger.has-note {
+  border-color: color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.28));
+}
+
+/* Subtle top-right pip for images that have a saved stationery memo (yields to favorite icon on hover) */
+.cs-card-note-pip {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 6;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 82%, #f6efe4);
+  box-shadow: 0 0 0 2px rgba(18, 16, 14, 0.28);
+  pointer-events: none;
+  opacity: 0.72;
+  transition: opacity 150ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.cs-gallery-card:hover .cs-card-note-pip {
+  opacity: 0;
+}
+
+/* Unified minimal back-face flip-back icon button */
+.cs-card-flip-back-btn {
+  position: absolute;
+  z-index: 6;
+  bottom: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--surface-elevated) 68%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 180ms var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1));
+}
+
+.cs-card-flip-back-btn:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--surface-elevated) 92%, transparent);
+  border-color: var(--border-strong);
+  transform: scale(1.07);
+}
+
+/* True 3D Flip Container: outer perspective, single inner rotating body, hidden backfaces */
+.cs-gallery-card.cs-audio-flip-card {
+  perspective: 1000px;
+}
+
+.cs-audio-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 360ms var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1));
+  will-change: transform;
+}
+
+.cs-gallery-card.cs-audio-flip-card.is-flipped .cs-audio-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.cs-audio-flip-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg);
+}
+
+.cs-gallery-card.cs-audio-flip-card.is-flipped .cs-audio-flip-front {
+  pointer-events: none;
+}
+
+.cs-audio-flip-back.cs-card-lyric-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--surface-panel) 84%, transparent);
+  backdrop-filter: blur(var(--panel-blur, 18px)) saturate(1.25);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+  pointer-events: none;
+}
+
+.cs-audio-flip-back.cs-card-lyric-face.is-flipped {
+  pointer-events: auto;
+}
+
+.cs-audio-back-glow {
+  position: absolute;
+  inset: -18px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) saturate(1.35);
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cs-audio-back-header {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 10px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 72%, transparent);
+}
+
+.cs-audio-back-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-audio-back-icon-btn {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--surface-elevated) 55%, transparent);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+}
+
+.cs-audio-back-icon-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.cs-card-lyric-scroll {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 10px 10px 38px;
+  text-align: center;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 84%, transparent 100%);
+}
+
+.cs-lyric-status,
+.cs-lyric-plain {
+  margin: 6px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.cs-card-lyric-scroll > button {
+  display: block;
+  padding: 5px 6px;
+  width: 100%;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  background: transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, transform 180ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.cs-card-lyric-scroll > button:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--surface-elevated) 46%, transparent);
+}
+
+.cs-card-lyric-scroll > button[aria-current="true"] {
+  color: var(--accent);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  transform: scale(1.02);
+}
+
+.cs-card-lyric-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding-top: 2px;
+}
+
+.cs-card-lyric-edit textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  max-height: 200px;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--surface-elevated) 72%, transparent);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.cs-card-lyric-edit textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.cs-card-lyric-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cs-card-lyric-edit-actions button {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
+/* Japanese Stationery 3D Image Memo Back Face (ruled washi paper + warm serif/kaiti typography) */
+.cs-audio-flip-back.cs-card-note-face {
+  padding: 10px 12px 10px;
+  gap: 7px;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 244, 224, 0.055), transparent 62%),
+    linear-gradient(180deg, #25221e 0%, #201d1a 100%);
+  border: 1px solid rgba(244, 232, 214, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 236, 0.06), 0 8px 24px rgba(0, 0, 0, 0.34);
+  backdrop-filter: none;
+}
+
+:root[data-theme="light"] .cs-audio-flip-back.cs-card-note-face {
+  background:
+    radial-gradient(circle at 14% 8%, rgba(255, 253, 248, 0.85), transparent 60%),
+    linear-gradient(180deg, #faf6ee 0%, #f6f0e4 100%);
+  border-color: rgba(138, 118, 92, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 22px rgba(60, 48, 34, 0.1);
+}
+
+.cs-note-back-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cs-note-back-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-note-back-date {
+  flex: 0 0 auto;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.cs-note-back-palette {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.cs-note-back-swatch {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.3), 0 1px 3px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  transition: transform 130ms ease;
+}
+
+.cs-note-back-swatch:hover {
+  transform: scale(1.18);
+}
+
+.cs-note-back-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding-bottom: 24px;
+}
+
+.cs-note-back-textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: 2px 3px 4px;
+  border: 0;
+  border-radius: 4px;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.8em - 1px),
+    rgba(240, 228, 210, 0.09) calc(1.8em - 1px),
+    rgba(240, 228, 210, 0.09) 1.8em
+  );
+  background-position: 0 2px;
+  background-attachment: local;
+  color: #f3e9dd;
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.8;
+  resize: none;
+  outline: none;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+}
+
+:root[data-theme="light"] .cs-note-back-textarea {
+  color: #26211c;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.8em - 1px),
+    rgba(130, 112, 88, 0.14) calc(1.8em - 1px),
+    rgba(130, 112, 88, 0.14) 1.8em
+  );
+}
+
+.cs-note-back-textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-audio-flip-inner,
+  .cs-card-center-play,
+  .cs-play-morph,
+  .cs-card-flip-trigger,
+  .cs-card-flip-back-btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,196 @@
+.ir-open-prefs{padding:14px 0;margin:18px 0;border-block:1px solid var(--border-subtle)}
+.ir-open-prefs h4{margin:0 0 10px}
+.ir-open-prefs>div,.ir-open-prefs label{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:5px 0;font-size:13px}
+.ir-open-prefs strong{min-width:96px;font-weight:500}
+.ir-open-prefs small{color:var(--text-secondary);font-size:11px}
+.ir-open-prefs input{accent-color:var(--accent)}
+.ir-open-prefs select{margin-inline-start:auto;background:var(--surface-panel);color:var(--text-primary);border-radius:7px;padding:6px;border:1px solid var(--border-subtle)}
+
+/* Independent viewer chrome. Stage paint is intentionally outside the image pipeline. */
+.cs-sv-root[data-iv-layout]{
+ --iv-muted:color-mix(in srgb,var(--iv-ink) 69%,transparent);
+ --iv-line:color-mix(in srgb,var(--iv-ink) 14%,transparent);
+ --iv-hover:color-mix(in srgb,var(--iv-accent) 12%,transparent);
+ --iv-press:color-mix(in srgb,var(--iv-accent) 20%,transparent);
+ --iv-pane:linear-gradient(var(--iv-glass),var(--iv-glass));
+ --iv-shadow:0 3px 10px #0a14211a,0 14px 38px #10132814;
+ --iv-stroke:1px solid color-mix(in srgb,var(--iv-solid) 65%,var(--iv-ink) 17%);
+ font:13px/1.45 var(--iv-font);color:var(--iv-ink);isolation:isolate;position:relative
+}
+.cs-sv-root[data-iv-tone=light][data-iv-skin=mellow]{--iv-pane:linear-gradient(var(--iv-glass),var(--iv-glass)),var(--iv-mist)}
+.cs-sv-root[data-iv-layout] :is(button,input,select){font-family:var(--iv-font)}
+.cs-sv-root[data-iv-layout] :is(button,input,select):focus-visible{outline:2px solid var(--iv-accent);outline-offset:-2px}
+.cs-sv-root[data-iv-layout] .cs-sv-stage.is-docked-viewport:not(.is-video-stage),.cs-sv-root[data-iv-layout] .cs-sv-body,.cs-sv-root[data-iv-layout] .cs-sv-main-col{background:var(--iv-canvas)!important}
+/* The caption and photo transport are integral parts of the window. */
+.cs-sv-root[data-iv-layout].is-docked-standalone header.cs-sv-topbar.is-docked-topbar{
+ display:flex!important;align-items:center;position:relative!important;
+ inset:auto!important;width:100%!important;box-sizing:border-box;height:40px!important;flex:0 0 40px!important;
+ background:var(--iv-solid)!important;color:var(--iv-ink);
+ padding:0 5px 0 14px!important;gap:8px;border:0!important;border-bottom:1px solid var(--iv-line)!important;
+ border-radius:0!important;box-shadow:none!important;z-index:86!important;
+ transition:opacity .14s ease,transform .14s ease!important
+}
+.cs-sv-root[data-iv-layout=floating].is-docked-standalone header.cs-sv-topbar.is-docked-topbar{
+ position:absolute!important;inset:0 0 auto!important;background:var(--iv-glass)!important;
+ backdrop-filter:blur(var(--iv-blur))!important
+}
+.cs-sv-root[data-iv-layout=floating][data-iv-visible=false].is-docked-standalone header.cs-sv-topbar.is-docked-topbar{
+ opacity:0!important;pointer-events:none!important;transform:translateY(-100%)!important
+}
+.iv-leading{display:flex;align-items:center;gap:11px;min-width:0;flex:0 1 auto;max-width:42%}
+.iv-brand{display:inline-flex;flex:none;color:var(--iv-accent)}
+.cs-sv-root[data-iv-layout] .iv-leading .cs-sv-filename{color:var(--iv-ink);font-size:13px;font-weight:580;line-height:1.4;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iv-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.cs-sv-root[data-iv-layout] .cs-sv-actions,.iv-picture-actions,.iv-controls,.iv-utilities,.iv-browse{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.cs-sv-root[data-iv-layout] :is(.cs-sv-actions,.iv-picture-actions,.iv-utilities,.iv-browse) button.cs-sv-btn,.iv-browse button,
+.iv-controls button,.iv-panel button,.iv-strip button{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+ background:none;color:inherit;border:none;border-radius:6px;padding:0 8px;
+ min-width:30px;height:30px;font:500 12px/1.2 var(--iv-font);white-space:nowrap
+}
+.cs-sv-root[data-iv-layout] .cs-sv-actions button.cs-sv-btn.icon-only{width:34px;padding:0}
+.cs-sv-root[data-iv-layout] .cs-sv-actions button.cs-sv-btn.danger{width:37px}
+.cs-sv-root[data-iv-layout] .cs-sv-actions button.cs-sv-btn.danger:hover{background:#c4384a;color:white}
+.cs-sv-root[data-iv-layout] :is(.iv-picture-actions,.cs-sv-actions,.iv-utilities) button.cs-sv-btn:is(:hover,.active),.iv-browse button:hover,
+:is(.iv-panel,.iv-controls) button:enabled:hover{color:var(--iv-accent);background:var(--iv-hover)}
+.cs-sv-root[data-iv-layout] .iv-picture-actions button[data-viewer-open-prism]{color:var(--iv-accent);font-weight:650}
+:is(.iv-panel,.iv-controls) button[aria-pressed=true]{color:var(--iv-accent);background:var(--iv-press)}
+.iv-controls button:disabled{opacity:.35;cursor:default}
+.iv-controls i{height:15px;width:1px;margin:0 5px;background:var(--iv-line)}
+.iv-controls .iv-percent{font-variant-numeric:tabular-nums;min-width:50px;font-size:12px}
+.iv-dock{position:relative;flex:none;min-width:0;z-index:60;color:var(--iv-ink);background:var(--iv-solid);border-top:1px solid var(--iv-line)}
+.cs-sv-root[data-iv-layout=floating] .iv-dock{position:absolute;inset:auto 0 0;background:var(--iv-glass);backdrop-filter:blur(var(--iv-blur));transition:opacity .15s ease}
+.iv-dock[data-hide=true]{opacity:0;visibility:hidden;pointer-events:none}
+.iv-picture-row{height:44px;display:flex;align-items:center;padding-inline:14px 8px;gap:8px;justify-content:space-between}
+.iv-picture-meta{display:flex;align-items:center;min-width:0;gap:0;font-size:12px;color:var(--iv-muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.iv-picture-meta span+span:before{content:"·";margin-inline:7px}
+.iv-strip,.iv-panel{background:var(--iv-pane);border:var(--iv-stroke);box-shadow:var(--iv-shadow);
+ backdrop-filter:blur(var(--iv-blur));border-radius:var(--iv-radius);pointer-events:auto}
+.iv-dock .iv-strip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%)}
+.iv-strip{overflow-x:auto;width:min(710px,90vw);padding:8px;scrollbar-width:thin}
+.iv-strip>div{display:flex;gap:6px;box-sizing:border-box}
+.iv-strip button{flex:none;width:60px;height:48px;padding:2px;overflow:hidden}
+.iv-strip img{width:100%;height:100%;border-radius:8px;object-fit:cover}
+.iv-strip button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--iv-accent)}
+.iv-panel{position:absolute;right:12px;top:48px;width:min(356px,calc(100% - 24px));max-height:calc(100% - 60px);
+ display:flex;flex-direction:column;z-index:180;text-align:left;overflow:hidden;background:color-mix(in srgb,var(--iv-solid) 96%,transparent);
+ font:13px/1.5 var(--iv-font);animation:iv-arrive .17s ease-out}
+@keyframes iv-arrive{from{opacity:.5;transform:translateY(-4px)}}
+.iv-panel header{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--iv-line);padding:10px 12px 10px 18px}
+.iv-panel header strong{flex:1;font-weight:600;font-size:14px}
+.iv-scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--iv-line) transparent;overscroll-behavior:contain;padding:17px}
+.iv-scroll h4{display:flex;justify-content:space-between;margin:16px 0 8px;font-size:12px;color:var(--iv-muted);font-weight:500}
+.iv-scroll h3{font-size:16px;overflow-wrap:anywhere;line-height:1.45;margin:0 0 6px;font-weight:600}
+.iv-scroll h4:first-child{margin-top:0}
+.iv-panel kbd{padding:0 5px;border:1px solid var(--iv-line);border-radius:4px;font-size:11px}
+.iv-switch,.iv-save{display:flex;gap:4px;align-items:center;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--iv-ink) 5%,transparent);margin-bottom:9px}
+.iv-switch button,.iv-save button:first-child{flex:1;min-width:0;font-size:12px;white-space:nowrap}
+.iv-save{padding:2px 4px;min-width:0}
+.iv-save>input{min-width:0;width:auto;flex:1}
+.iv-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.iv-swatches button{height:58px;display:grid;gap:4px;justify-content:stretch;border-radius:9px;font-size:11px}
+.iv-swatches i{height:24px;border:1px solid var(--iv-line);border-radius:6px;display:grid;place-items:center}
+.iv-swatches i svg{background:#515bc3;color:white;border-radius:8px}
+.iv-scroll>label{display:flex;align-items:center;justify-content:space-between;min-height:34px;gap:10px;margin:4px 0}
+.iv-scroll input,.iv-scroll select{accent-color:var(--iv-accent);border:1px solid var(--iv-line);background:var(--iv-solid);color:var(--iv-ink);padding:7px;border-radius:8px;box-sizing:border-box}
+.iv-scroll input[type=color]{padding:0 2px;width:80px;height:28px}
+.iv-scroll :is(input[type=checkbox],input[type=range]){cursor:pointer;padding:0}
+.iv-scroll input[type=checkbox]{width:16px;height:16px}
+.iv-scroll input[type=range]{width:50%;margin-inline-start:auto}
+.iv-scroll output{min-width:24px;text-align:right}
+.iv-scroll p,.iv-scroll small{font-size:12px;line-height:1.65;color:var(--iv-muted);overflow-wrap:anywhere}
+.iv-scroll dl{margin:12px 0;padding-block:10px;border-block:1px solid var(--iv-line)}
+.iv-scroll dl>div{display:flex;justify-content:space-between;gap:8px;margin:5px 0}
+.iv-scroll dd{text-align:right;margin:0;overflow-wrap:anywhere}
+.iv-scroll dt{color:var(--iv-muted);flex:none}
+.iv-info .iv-scroll>button{width:100%;justify-content:flex-start;height:36px}
+.iv-layer{position:absolute;inset:0;z-index:230;display:grid;place-items:center;background:#0e122840;backdrop-filter:blur(6px)}
+.iv-panel.iv-modal{position:relative;inset:auto;max-height:calc(100% - 24px)}
+.iv-panel.iv-modal select{width:100%;margin-bottom:12px}
+.iv-panel button.iv-primary{background:var(--iv-accent);color:var(--iv-solid);padding:0 15px;min-height:34px}
+.iv-scroll>button.iv-primary{width:100%}
+.iv-panel button:disabled{opacity:.45;cursor:default}
+.iv-panel [role=alert]{color:#dc5362}
+.cs-sv-root[data-iv-layout] .cs-sv-stage .cs-viewer-nav{background:var(--iv-glass);color:var(--iv-ink);border:var(--iv-stroke)}
+.cs-sv-root[data-iv-layout][data-iv-visible=false] .cs-sv-stage .cs-viewer-nav{opacity:0;pointer-events:none}
+@media(min-width:831px){
+ .cs-sv-root[data-iv-kind=image] .iv-leading{max-width:calc(50% - 184px)}
+}
+@media(min-width:960px){
+ .iv-picture-row>.iv-controls{position:absolute;left:50%;transform:translateX(-50%)}
+ .iv-picture-meta{max-width:23%}
+}
+@media(max-width:1100px){
+ .iv-picture-actions .cs-sv-btn-label{display:none}
+}
+@media(max-width:959px){
+ .iv-picture-row .iv-picture-meta{display:none}
+ .cs-sv-root[data-iv-layout] .cs-sv-actions .cs-sv-btn-label{display:none!important}
+}
+.iv-small-tools{display:grid;border-bottom:1px solid var(--iv-line);padding-bottom:6px;margin-bottom:5px}
+.iv-small-tools button{justify-content:flex-start;height:34px}
+@media(max-width:700px){
+ .cs-sv-root[data-iv-layout] :is(.cs-sv-actions,.iv-picture-actions) button.cs-sv-btn{padding:0;width:27px;min-width:0}
+ .cs-sv-root[data-iv-layout] .iv-picture-actions .iv-hide-compact{display:none}
+ .iv-picture-row{padding-inline:7px;gap:3px}
+ .iv-controls i{margin-inline:2px}
+ .cs-sv-root[data-iv-layout] .cs-sv-actions,.iv-controls{gap:0}
+}
+@media(max-width:525px){
+ .cs-sv-root[data-iv-layout] .cs-sv-actions button.cs-sv-btn[data-compact-action],
+ .cs-sv-root[data-iv-layout] .cs-sv-actions button[data-viewer-pure],
+ .cs-sv-root[data-iv-layout] .iv-brand,.iv-leading .cs-viewer-orig-badge{display:none}
+ .cs-sv-root[data-iv-layout] .cs-sv-actions button.cs-sv-btn.icon-only{width:25px;min-width:0}
+ .cs-sv-root[data-iv-layout] .iv-switch button{padding:0 2px;gap:3px}
+ .iv-controls button{min-width:24px;padding:0 5px}
+ .iv-controls .iv-percent{min-width:40px}
+}
+@media(max-width:390px){
+ .cs-sv-root[data-iv-layout].is-docked-standalone header.cs-sv-topbar.is-docked-topbar{padding-inline:9px 5px!important;gap:2px}
+ .cs-sv-root[data-iv-layout] .cs-sv-actions button.cs-sv-btn.icon-only{width:23px}
+ .iv-picture-row{overflow-x:auto;scrollbar-width:thin}
+ .iv-picture-row .iv-controls i{display:none}
+ .iv-picture-actions{margin-left:auto}
+}
+@media(max-width:340px){
+ .cs-sv-root[data-iv-layout] .cs-sv-actions button.cs-sv-btn,.cs-sv-root[data-iv-layout] .cs-sv-actions button.cs-sv-btn.icon-only{width:clamp(19px,8vw,23px)}
+ .iv-picture-row .iv-controls button{min-width:20px;padding-inline:3px}
+ .iv-picture-row .iv-controls button[data-picture-nav]{display:none}
+ .iv-picture-row .iv-picture-actions [data-viewer-open-prism]{display:none}
+}
+@media(prefers-reduced-motion:reduce){.iv-panel,.iv-dock{animation:none;transition:none}}
+
+/* Desktop caption controls remain in Windows order. */
+.cs-sv-root[data-iv-layout] .cs-sv-actions{margin-left:auto}
+.cs-sv-actions [data-viewer-fullscreen]{order:1}
+.cs-sv-actions [data-minimize]{order:2;margin-left:5px}
+.cs-sv-actions [data-viewer-maximize]{order:3}
+.cs-sv-actions .danger{order:4}
+.iv-utilities{gap:1px;flex:none}
+.iv-utilities button[data-viewer-details]{order:1}
+.iv-utilities button[data-viewer-appearance]{order:0}
+.iv-browse{margin-left:8px;margin-right:auto}
+.iv-browse button[aria-pressed=true]{background:var(--iv-press);color:var(--iv-accent)}
+@media(min-width:1060px){
+ .cs-sv-root[data-iv-layout] .iv-picture-actions .cs-sv-btn-label{display:inline!important}
+ .cs-sv-root[data-iv-layout] .iv-picture-actions button{gap:5px;padding-inline:6px}
+ :lang(en) .iv-picture-actions button[data-viewer-quick-edit-toggle] .cs-sv-btn-label{display:none}
+}
+@media(max-width:959px){
+ .iv-utilities .cs-sv-btn-label{display:none!important}
+}
+@media(max-width:600px){
+ .cs-sv-root[data-iv-layout] .iv-utilities button.cs-sv-btn{min-width:22px;width:25px;padding:0}
+ .iv-utilities [data-edit-media]{display:none!important}
+ .cs-sv-root[data-iv-layout] .cs-sv-actions button[data-viewer-fullscreen]{display:none}
+}
+.cs-sv-root[data-iv-kind=audio] .cs-sv-actions :is([data-viewer-pure],[data-viewer-fullscreen]){display:none}
+@media(min-width:390px){
+ .cs-sv-root[data-iv-kind=audio] .iv-brand{display:flex}
+ .cs-sv-root[data-iv-tone=light][data-iv-kind=audio] .cs-sv-filename{position:absolute;left:50%;transform:translateX(-50%);max-width:40%}
+}
+
+
+.iv-embedded>.cs-sv-root.is-docked-standalone{position:absolute;box-shadow:0 10px 54px #0004;border-radius:10px;overflow:hidden}
+.iv-embedded>.cs-sv-root[data-viewer-maximized=true]{border-radius:0}
+.iv-embedded .cs-sv-root .cs-ep-drawer.is-docked{--list-width:296px}
