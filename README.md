@@ -13,24 +13,23 @@
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>下载安装版</strong></a> ·
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>下载便携版</strong></a> ·
   <a href="README.en.md">English</a>
+  <!-- IR_WEBSITE_SLOT · 互动官网 -->
 </p>
 
 ![Mellow 柔光下的 IR Studio 素材库与瀑布流画廊](docs/images/gallery-zh.jpg)
 
-<!-- Replace the two stills with linked covers only after the official film URLs are available. -->
-
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/window-seat.jpg" alt="Window Seat · 品牌宣传片"></td>
-    <td align="center" width="50%"><img src="docs/images/sunbound.jpg" alt="Sunbound · 实机功能展示"></td>
+    <td align="center" width="50%"><a href="https://youtu.be/3Efi1UPnhBc"><img src="docs/images/window-seat.jpg" alt="Window Seat — Official Launch Film"></a></td>
+    <td align="center" width="50%"><a href="https://youtu.be/TLhjMbZb0RM"><img src="docs/images/sunbound.jpg" alt="Sunbound — Official Product Demo"></a></td>
   </tr>
   <tr>
-    <td align="center">Window Seat · 品牌宣传片</td>
-    <td align="center">Sunbound · 实机功能展示</td>
+    <td align="center"><a href="https://youtu.be/3Efi1UPnhBc">Window Seat · 官方发布影片</a></td>
+    <td align="center"><a href="https://youtu.be/TLhjMbZb0RM">Sunbound · 官方产品演示</a></td>
   </tr>
 </table>
 
-两部短片各 50 秒。画面为影片静帧，含动画演示，播放链接待上线。
+点击封面在 YouTube 观看。两部影片各 50 秒，产品演示含动画呈现。
 
 ## 整理与查找素材
 

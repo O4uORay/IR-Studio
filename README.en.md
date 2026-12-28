@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/images/ir.png" width="44" alt="" align="absmiddle"> IR Studio</h1>
 
 <p align="center">
-  <strong>A personal media library and creative workspace</strong><br>
+  <strong>A Personal Media Workspace</strong><br>
   Organize photos, videos and music. Write, draw and edit where you keep your collection.
 </p>
 
@@ -13,24 +13,23 @@
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>Installer (.exe)</strong></a> ·
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>Portable (.zip)</strong></a> ·
   <a href="README.md">简体中文</a>
+  <!-- IR_WEBSITE_SLOT · Window Seat Interactive -->
 </p>
 
 ![The IR Studio library in Mellow with its masonry gallery](docs/images/gallery-en.jpg)
 
-<!-- Replace the two stills with linked covers only after the official film URLs are available. -->
-
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/window-seat.jpg" alt="Window Seat · Official Trailer"></td>
-    <td align="center" width="50%"><img src="docs/images/sunbound.jpg" alt="Sunbound · Feature Showcase"></td>
+    <td align="center" width="50%"><a href="https://youtu.be/3Efi1UPnhBc"><img src="docs/images/window-seat.jpg" alt="Window Seat — Official Launch Film"></a></td>
+    <td align="center" width="50%"><a href="https://youtu.be/TLhjMbZb0RM"><img src="docs/images/sunbound.jpg" alt="Sunbound — Official Product Demo"></a></td>
   </tr>
   <tr>
-    <td align="center">Window Seat · Official Trailer</td>
-    <td align="center">Sunbound · Feature Showcase</td>
+    <td align="center"><a href="https://youtu.be/3Efi1UPnhBc">Window Seat · Official Launch Film</a></td>
+    <td align="center"><a href="https://youtu.be/TLhjMbZb0RM">Sunbound · Official Product Demo</a></td>
   </tr>
 </table>
 
-Stills from two 50-second films featuring animated sequences. Playback links coming soon.
+Watch both 50-second films on YouTube. The product demo includes animated sequences.
 
 ## Organize and find your media
 
