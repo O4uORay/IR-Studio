@@ -32,12 +32,14 @@ pwsh -NoProfile -File .\scripts\Build-Local.ps1 -Task Test
 - Web dependencies use the frozen pnpm lockfile with installation scripts disabled. NuGet and pnpm restore packages by default.
 - For offline builds, set `IRNugetFeed` to a local NuGet source and `IRPnpmStore` to an already populated pnpm store. Append `-Offline` to the first three build and test commands. Online NuGet auditing is disabled in that mode.
 - Tests cover web types and unit tests, bundling, the desktop build, preview isolation, lyrics, audio metadata, phone import, cache settings, diagnostics and update handling. Some fixtures require loopback network access.
-- A successful publish creates a new `release/local-<id>` and updates `release/current.txt`. Keep the marker, empty database, notices and native runtime directories with `IR.exe`. The `.tmp-test` directory contains local build and diagnostic material.
+- A local preview publish creates a new `release/local-<id>` and updates `release/current.txt`. For that preview, keep the marker, empty database, notices and native runtime directories with `IR.exe`. The `.tmp-test` directory contains local build and diagnostic material.
 - Release notices are assembled from [the notice manifest](../scripts/ReleaseNotices.psd1).
 
 ## Media components
 
 Use a trusted local FFmpeg and FFprobe pair in the same directory, version 5 or newer, with libx264 and AAC. If unavailable, setup or Preferences can offer a verified Windows x64 download. See [the media manifest](../eng/media.json). The optional installation stores the two executables under local application data without adding a global PATH entry. Android Debug Bridge import requires Android Platform Tools. Pair IR Sync only on a trusted network.
+
+For the production core, use `./scripts/Build-Local.ps1 -Task Publish -Official` with the required inputs. Setup checks the protected production channel. The official portable archive contains `IR.Portable.ini` and no database. See [Windows distribution](WINDOWS-DISTRIBUTION.md).
 
 ## Window entry points
 

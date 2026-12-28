@@ -10,7 +10,11 @@ Organize photos, videos and local music. Add tags and notes, or take a frame fro
 
 ## Start with a copy
 
-1. Use Windows 10 version 2004 or newer on x64. Run Setup and review the application, data and cache folders. For the portable edition, extract the entire ZIP into a writable folder and open `IR.exe`. Keep the hidden marker, `PreviewData` and all companion files.
+[Download v1.0.0 for Windows](https://github.com/O4uORay/IR-Studio/releases/tag/v1.0.0) · [Windows components](docs/WINDOWS-DISTRIBUTION.md)
+
+Choose the Setup or Portable release asset. GitHub’s automatic source archives are for development.
+
+1. Use Windows 10 version 2004 or newer on x64. Run Setup and review the application, data and cache folders. For the portable edition, extract the entire ZIP into a writable folder and open `IR.exe`. Keep `IR.Portable.ini` and all companion files. After you accept the component terms on first launch, IR Studio creates the library in `Data` beside the executable. The guide’s older reference to a hidden portable marker does not apply to this release.
 2. Press `Ctrl+,` to open Preferences → About. Check WebView2 and Visual C++ runtime availability. For video editing or conversion, locate or install FFmpeg and FFprobe. They are optional downloads.
 3. Drop a few copies from File Explorer, review the import and add a tag. Press `Ctrl+K` to search. To open files in IR by default, register Windows integration in About and choose the formats in Windows Default apps.
 4. Open Notebook → Bookshelf for the illustrated guide. Try the [six-second edit](docs/USER-GUIDE.en.md#cut).
