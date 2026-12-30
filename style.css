@@ -69,8 +69,8 @@ body:not(.playing).inside .mini{opacity:0;pointer-events:none}
 .playing .mini-disc span{animation-play-state:running}.mini-disc:after{content:'';position:absolute;width:4px;height:4px;border-radius:100%;background:#f2ecf5;top:calc(50% - 2px);left:calc(50% - 2px)}
 @keyframes turn{to{transform:rotate(360deg)}}
 .minititle{text-align:left;line-height:1.18}.minititle b{display:block;font-size:13px;font-weight:650}.minititle span{font-size:11px;color:#6b6880}.mini .plain{border-radius:50%;width:34px;height:34px;background:#fff9;margin-left:3px}
-#listen{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .37s,visibility .37s;pointer-events:none;z-index:3}
-.listening #listen{visibility:visible;opacity:1}.listening #listen>*{pointer-events:auto}.back{position:absolute;left:var(--pad);top:calc(var(--nav) + 24px);font-size:14px;height:45px;background:#fffd;color:var(--ink)}
+#listen{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .37s,visibility 0s linear .37s;pointer-events:none;z-index:3}
+.listening #listen{visibility:visible;opacity:1;transition:opacity .37s,visibility 0s linear 0s}.listening #listen>*{pointer-events:auto}.back{position:absolute;left:var(--pad);top:calc(var(--nav) + 24px);font-size:14px;height:45px;background:#fffd;color:var(--ink)}
 .tint{opacity:0;transition:.6s;background:linear-gradient(95deg,transparent 43%,#f5e6ffc9 78%);mask-image:linear-gradient(to right,transparent 46%,black 68%);backdrop-filter:blur(12px)}
 .listening .tint{opacity:1}.listening #scene{cursor:pointer!important}
 .player{--cover:min(31vh,24vw,324px);position:absolute;width:min(344px,32vw);top:51%;left:76%;transform:translate(-50%,-45%) scale(.91);display:grid;justify-items:center;color:var(--ink);transition:transform .65s cubic-bezier(.18,.83,.16,1.11)}
@@ -232,7 +232,108 @@ body.portal:before{animation:irisIn .74s both}body.arrived:before{animation:iris
 @keyframes irisOut{0%{opacity:1}100%{opacity:0}}
 #atelier .pin:focus-visible>span{outline:3px solid #6557a7;outline-offset:4px}
 body:not(.present) .studio-shadow{opacity:0}
-body:not(.ready):not(.fallback):not(.present) #atelier:after{content:"";position:absolute;width:69px;height:69px;inset:0;margin:auto;background:#fff9 url(media/mark.svg) no-repeat center/55%;border:1px solid #ffffff89;border-radius:100%;box-shadow:0 0 0 11px #aa96e62e,0 0 0 20px #fff4,0 8px 25px #51458e33}
+body:not(.ready):not(.fallback):not(.present) #atelier:after{display:none}
+
+/* ==================== 1. 首次加载轻量等待锚点（与 3D 圆环无缝衔接，零重滤镜） ==================== */
+#boot-veil{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;opacity:1;transform:scale(1);transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .36s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
+.boot-core{position:relative;width:82px;height:82px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 38% 34%,#ffffffeb,#f3ecffdc 70%,#e5ddfed0);border:1px solid #ffffffd8;box-shadow:0 10px 28px #4f418a28}
+.boot-core img{width:38px;height:35px;position:relative;z-index:2;filter:invert(22%) sepia(38%) saturate(2200%) hue-rotate(228deg)}
+.boot-ring{position:absolute;border-radius:50%;pointer-events:none}
+.boot-ring-inner{inset:-10px;border:1.5px solid #8c7be060;animation:bootPulse 1.6s cubic-bezier(.22,1,.36,1) infinite}
+.boot-ring-outer{inset:-22px;border:1px solid #b59ef044;animation:bootPulse 1.6s cubic-bezier(.22,1,.36,1) .36s infinite}
+.boot-label{font-size:12.5px;letter-spacing:.04em;color:var(--sub);font-weight:500;opacity:.88}
+@keyframes bootPulse{0%{transform:scale(.92);opacity:.78}65%{transform:scale(1.16);opacity:.16}100%{transform:scale(1.22);opacity:0}}
+body.ready #boot-veil,body.present #boot-veil,body.waiting #boot-veil{opacity:0;transform:scale(1.06);visibility:hidden;transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .36s cubic-bezier(.22,1,.36,1),visibility 0s linear .36s}
+body.fallback #boot-veil,html.still body.ready #boot-veil,html.still body.present #boot-veil{opacity:0;visibility:hidden;transition:none;display:none}
+body.ready #boot-veil .boot-ring,body.fallback #boot-veil .boot-ring,body.present #boot-veil .boot-ring{animation:none}
+.night #boot-veil .boot-core{background:radial-gradient(circle at 38% 34%,#3a3465eb,#28244adc);border-color:#ffffff44}
+.night #boot-veil .boot-core img{filter:brightness(0) invert(1)}
+
+/* ==================== 2. 围绕 reveal() 的错峰显现（0 / 80 / 180 / 280 ms，仅 transform / opacity） ==================== */
+:root{--stagger-0:0ms;--stagger-1:80ms;--stagger-2:180ms;--stagger-3:280ms;--stagger-dur:420ms;--stagger-ease:cubic-bezier(.22,1,.36,1)}
+body:not(.present) .welcome .welcome-links,
+body:not(.present) .welcome h1,
+body:not(.present) .welcome h2,
+body:not(.present) .welcome p,
+body:not(.present) .welcome .actions{opacity:0;transform:translate3d(0,14px,0)}
+body.present.stagger-in .welcome{transition:none}
+body.present.stagger-in .welcome .welcome-links,
+body.present.stagger-in .welcome h1{opacity:1;transform:translate3d(0,0,0);transition:opacity var(--stagger-dur) var(--stagger-ease) var(--stagger-0),transform var(--stagger-dur) var(--stagger-ease) var(--stagger-0)}
+body.present.stagger-in .welcome h2,
+body.present.stagger-in .welcome p{opacity:1;transform:translate3d(0,0,0);transition:opacity var(--stagger-dur) var(--stagger-ease) var(--stagger-1),transform var(--stagger-dur) var(--stagger-ease) var(--stagger-1)}
+body.present.stagger-in .welcome .actions{opacity:1;transform:translate3d(0,0,0);transition:opacity var(--stagger-dur) var(--stagger-ease) var(--stagger-2),transform var(--stagger-dur) var(--stagger-ease) var(--stagger-2)}
+body.present.stagger-in .mini{transition:opacity var(--stagger-dur) var(--stagger-ease) var(--stagger-3),transform var(--stagger-dur) var(--stagger-ease) var(--stagger-3)}
+body.present.stagger-in .corner,
+body.present.stagger-in .down{transition:opacity var(--stagger-dur) var(--stagger-ease) var(--stagger-3),transform var(--stagger-dur) var(--stagger-ease) var(--stagger-3)}
+
+/* ==================== 3. 四语言轻菜单选择器 ==================== */
+.lang-picker{position:relative;display:inline-flex;align-items:center}
+#lang{gap:5px;padding:0 10px;white-space:nowrap}
+.lang-short{font-size:13px;font-weight:600}
+.lang-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:40;min-width:146px;padding:6px;border-radius:16px;background:#faf9fff7;border:1px solid #ffffff;box-shadow:0 14px 36px #2a215926,0 1px 4px #2a215912;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.lang-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;font-size:13.5px;font-weight:520;text-align:left;white-space:nowrap;color:var(--ink);transition:background .16s,color .16s}
+.lang-opt:hover,.lang-opt:focus-visible{background:#ede8fd}
+.lang-opt[aria-checked="true"]{color:var(--accent);font-weight:650;background:#f3effe}
+.night:not(.scrolled) .lang-menu{background:#231f42f5;border-color:#ffffff24;color:#f6f3ff}
+.night:not(.scrolled) .lang-opt{color:#f3eeff}
+.night:not(.scrolled) .lang-opt:hover,.night:not(.scrolled) .lang-opt:focus-visible{background:#ffffff1a}
+.night:not(.scrolled) .lang-opt[aria-checked="true"]{color:#c5b8ff;background:#ffffff1f}
+
+/* ==================== 4. 播放胶囊单行省略 & 三端四语防挤压精修 ==================== */
+.mini{max-width:min(254px,calc(100vw - 148px))}
+.minititle{min-width:0;max-width:136px;overflow:hidden}
+.minititle b,.minititle span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.welcome h2,.welcome p{overflow-wrap:break-word;text-wrap:balance}
+:lang(ja) .welcome h2{font-size:clamp(16px,1.42vw,28px);letter-spacing:.01em;line-height:1.45}
+:lang(ja) .welcome p{font-size:clamp(13.5px,1.02vw,19px)}
+:lang(ja) .navigation{gap:clamp(18px,2.4vw,42px)}
+:lang(en) .welcome p{max-width:34ch}
+
+@media(max-width:1150px){
+ .navigation{left:47%}
+ .welcome h2{max-width:32vw}
+}
+
+/* 760×820 窄窗与 390×844 手机端：将向下引导移出底部拥挤区，彻底避免与播放胶囊及右下控制打架 */
+@media(max-width:760px),(max-aspect-ratio:105/100){
+ .welcome{padding:0 16px}
+ .welcome h2{max-width:92vw}
+ .welcome p{max-width:92vw;margin-inline:auto}
+ .welcome .actions{justify-content:center}
+ /* 将向下探索引导移出底部拥挤行，固定在底部上方独立留白层，底部清爽保留左下播放胶囊与右下工具钮 */
+ .down{left:50%;bottom:74px;transform:translateX(-50%);flex-direction:row;gap:4px;padding:3px 10px;border-radius:99px;background:#ffffff5e;font-size:11.5px}
+ .down span:last-child{display:inline}
+ .night .down{background:#241f4466;color:#f5f0ff}
+ .mini{left:14px;bottom:16px;max-width:calc(100vw - 122px);height:46px;padding:4px 7px 4px 5px;gap:7px}
+ .minititle{max-width:calc(100vw - 210px)}
+ .corner{right:14px;bottom:18px;gap:7px}
+ .dock{max-width:calc(100vw - 20px);padding:5px 6px;gap:2px}
+ .dock button{min-width:0;padding:7px 9px;gap:3px}
+ .dock b{font-size:11.5px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+@media(max-width:440px){
+ :root{--pad:14px;--nav:60px}
+ .brand{font-size:17px;gap:6px}.brand img{width:26px;height:25px}
+ .utilities{gap:4px}
+ #lang{padding:0 7px;height:34px}
+ .utilities .small{height:34px;font-size:12px;padding:0 11px;gap:4px}
+ .welcome{top:clamp(66px,10.5svh,110px);padding:0 12px}
+ .welcome h1{font-size:clamp(42px,11.2vw,56px)}
+ .welcome h2{font-size:clamp(15px,4vw,19px);margin:8px auto 4px}
+ .welcome p{font-size:clamp(12.5px,3.4vw,15px);line-height:1.55}
+ .welcome .actions{margin-top:14px;gap:8px}
+ .welcome .pill:not(.small){height:40px;padding:0 14px;font-size:13px;gap:6px}
+ .down{bottom:70px;font-size:11px;padding:2px 9px}
+ .mini{left:12px;bottom:14px;max-width:calc(100vw - 108px)}
+ .minititle{max-width:calc(100vw - 196px)}
+ .corner{right:12px;bottom:16px;gap:6px}
+ .tool{width:36px;height:36px}
+ .dock{bottom:6%;padding:4px 5px}
+ .dock button{padding:6px 7px}
+ .dock b{font-size:10.5px;max-width:56px}
+ .endlinks{flex-wrap:wrap;justify-content:center;gap:12px 16px}
+}
 .fallback .eyeline{pointer-events:none}.fallback .eyeline svg,.fallback .reset{display:none}
 .fallback #still img{transition:filter .45s}
 .fallback.night #still img{filter:brightness(.74) saturate(1.1) hue-rotate(-12deg)}
@@ -294,3 +395,33 @@ html.still .playing .eq i{animation:none}
  .listening .player{max-width:280px;bottom:auto}
 }
 
+
+/* The preview is a reading path, separate from the stable download. */
+.welcome-links{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.welcome-links .eyeline{margin-bottom:0}
+.preview-link{font-size:12px;line-height:1.6;font-weight:600;letter-spacing:.01em;padding:2px 10px;border-radius:20px;color:#574590;background:#ffffff80;border:1px solid #715ccc33;white-space:nowrap}
+.preview-link:hover{background:#fff}
+.night .preview-link{background:#30275fac;color:#fff;border-color:#ffffff50}
+#preview-12{background:linear-gradient(135deg,#faf7ff,#f4f0ff 75%);padding:clamp(44px,6vw,96px) var(--pad);color:#24203e}
+.preview-layout{max-width:1160px;display:grid;grid-template-columns:4fr 5fr;gap:8%;margin-inline:auto}
+.preview-layout h2{font-size:clamp(34px,3.9vw,60px);line-height:1.15;letter-spacing:-.045em;text-wrap:balance}
+.preview-layout h2 span{color:#6954bb;display:block;letter-spacing:-.025em}
+.preview-layout p{font-size:clamp(15px,1.17vw,18px);line-height:1.7;color:#56516e;text-wrap:pretty;margin-top:5px}
+.preview-layout>div p{max-width:34ch;margin-top:20px}
+.preview-layout a{display:inline-block;margin-top:18px;color:#523f9f;font-weight:600;border-bottom:1px solid #8975d499;padding-block:3px}
+.preview-layout a:hover{border-color:currentColor}
+.preview-layout ol{margin:0;padding:0;list-style:none;counter-reset:feature}
+.preview-layout li{position:relative;counter-increment:feature;padding-left:42px}
+.preview-layout li:before{position:absolute;left:0;top:4px;font-size:14px;color:#70619f;content:counter(feature,decimal-leading-zero);font-variant-numeric:tabular-nums}
+.preview-layout li+li{border-top:1px solid #34305720;margin-top:18px;padding-top:18px}
+.preview-layout li+li:before{top:22px}
+.preview-layout h3{font-size:clamp(18px,1.55vw,24px);font-weight:650;line-height:1.35}
+#download .endlinks{flex-wrap:wrap;justify-content:center;row-gap:6px}
+@media(max-width:960px){
+ .welcome-links{margin-bottom:4px;gap:6px}
+ .preview-link{font-size:11px;padding:1px 7px}
+ .preview-layout{grid-template-columns:1fr;gap:30px}
+ .preview-layout h2 span{display:inline-block}
+ .preview-layout>div p{max-width:none;margin-top:12px}
+}
+@media(max-height:520px) and (orientation:landscape){.welcome-links{display:none}}

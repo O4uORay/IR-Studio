@@ -7,15 +7,15 @@
   <title>IR Studio · Window Seat Interactive</title>
   <meta name="description" content="IR Studio · 个人素材管理与创作工作台。Every inspiration deserves a place to stay.">
   <link rel="icon" href="media/icon.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=ws12p1">
   <link rel="stylesheet" href="gallery.css">
   <link rel="stylesheet" href="book.css">
   <script src="config.js"></script>
-  <!-- LOCAL_PREVIEW -->
+  <script defer src="i18n.js?v=ws12p1"></script>
   <script defer src="icons.js"></script>
-  <script defer src="gallery.js"></script>
-  <script defer src="book.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="gallery.js?v=ws12p1"></script>
+  <script defer src="book.js?v=ws12p1"></script>
+  <script defer src="app.js?v=ws12p1"></script>
 </head>
 <body>
   <header id="nav">
@@ -26,7 +26,10 @@
       <button data-act="cinema" data-copy="cinema"></button>
     </nav>
     <div class="utilities">
-      <button data-act="lang" id="lang" class="plain"></button>
+      <div class="lang-picker">
+        <button data-act="lang-menu" id="lang" class="plain" aria-haspopup="menu" aria-expanded="false"></button>
+        <div id="lang-menu" class="lang-menu" role="menu" hidden></div>
+      </div>
       <button data-act="github" class="plain gh" aria-label="GitHub"><span data-icon="github"></span></button>
       <button data-act="download" class="pill small"><span data-icon="Download"></span><span data-copy="download"></span></button>
       <button class="plain burger" data-act="menu" data-label="menu" aria-expanded="false"><span data-icon="Menu"></span></button>
@@ -39,10 +42,22 @@
         <div class="studio-shadow"></div><div class="dust"></div>
         <div id="still"><img src="media/desk-fallback.webp" alt=""></div>
         <canvas id="scene" data-label="scene" role="img"></canvas>
+        <!-- 首次绘制即立现的轻量等待锚点，与 3D 圆环无缝衔接；ready/skip/fallback 自动淡出，永不卡死 -->
+        <div id="boot-veil" aria-hidden="true">
+          <div class="boot-core">
+            <span class="boot-ring boot-ring-outer"></span>
+            <span class="boot-ring boot-ring-inner"></span>
+            <img src="media/mark.svg" alt="" width="36" height="33">
+          </div>
+          <span class="boot-label" data-copy="bootStatus">正在点亮靠窗的工作台…</span>
+        </div>
         <div id="pins"></div>
         <div class="tint"></div>
         <div class="welcome">
-          <button class="eyeline" data-act="replay" data-label="replay"><i class="concentric"></i>Window Seat Interactive<span data-icon="RotateCcw"></span></button>
+          <div class="welcome-links">
+            <button class="eyeline" data-act="replay" data-label="replay"><i class="concentric"></i>Window Seat Interactive<span data-icon="RotateCcw"></span></button>
+            <button class="preview-link" data-act="preview"><span data-copy="edition"></span> <span aria-hidden="true">↓</span></button>
+          </div>
           <h1>IR Studio<span class="shine" aria-hidden="true">✦<i>✦</i></span></h1>
           <h2 data-copy="subtitle"></h2>
           <p data-copy="slogan"></p>
@@ -101,6 +116,20 @@
         </button>
       </div>
     </section>
+    <section id="preview-12" aria-labelledby="preview-title">
+      <div class="preview-layout">
+        <div>
+          <h2 id="preview-title">IR Studio <span data-copy="edition"></span></h2>
+          <p data-copy="availability"></p>
+          <a data-guide href="https://github.com/O4uORay/IR-Studio/blob/main/docs/USER-GUIDE.zh-CN.md#preview-12"><span data-copy="morePreview"></span> <span aria-hidden="true">↗</span></a>
+        </div>
+        <ol>
+          <li><h3 data-copy="importHeading"></h3><p data-copy="importNote"></p></li>
+          <li><h3 data-copy="reviewHeading"></h3><p data-copy="reviewNote"></p></li>
+          <li><h3 data-copy="localeHeading"></h3><p data-copy="localeNote"></p></li>
+        </ol>
+      </div>
+    </section>
     <section id="download">
       <div class="final-mark"><img loading="lazy" src="media/mark.svg" alt=""></div>
       <h2>IR Studio</h2>
@@ -109,9 +138,9 @@
         <button class="pill primary" data-act="get"><span data-icon="windows"></span><span data-copy="windows"></span></button>
         <button class="pill glass" data-act="github"><span data-icon="github"></span>GitHub</button>
       </div>
-      <div class="versions">Windows 10 / 11 x64 · v1.0.0 · Source Available</div>
+      <div class="versions"><span data-copy="stable"></span> · Windows 10 / 11 x64 · Source Available</div>
       <p id="release-note"></p>
-      <nav class="endlinks"><button data-act="film0" data-copy="watch"></button><button data-act="film1" data-copy="feature"></button><a id="contact" data-copy="contact"></a></nav>
+      <nav class="endlinks"><a data-guide data-copy="guide" href="https://github.com/O4uORay/IR-Studio/blob/main/docs/USER-GUIDE.zh-CN.md"></a><button data-act="film0" data-copy="watch"></button><button data-act="film1" data-copy="feature"></button><a id="contact" data-copy="contact"></a></nav>
       <small>Designed &amp; Developed by Ray.</small>
     </section>
   </main>
