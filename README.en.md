@@ -1,22 +1,33 @@
 <h1 align="center"><img src="docs/images/ir.png" width="44" alt="" align="absmiddle"> IR Studio</h1>
 
+<p align="center"><a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="README.zh-Hant.md">繁體中文</a>　·　<a href="README.ja.md">日本語</a></p>
+
 <p align="center">
   <strong>A Personal Media Workspace</strong><br>
   Organize photos, videos and music. Write, draw and edit where you keep your collection.
 </p>
 
-<p align="center">
-  Windows x64 · Free · Source-available · EN/中文
-</p>
+<p align="center"><strong>Stable 1.0.0</strong> · Windows x64 · Free · Source-available · English / 简体中文</p>
 
 <p align="center">
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>Installer (.exe)</strong></a> ·
   <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>Portable (.zip)</strong></a> ·
-  <a href="README.md">简体中文</a>
-  · <a href="https://o4uoray.github.io/IR-Studio/">Window Seat Interactive</a>
+  <a href="https://o4uoray.github.io/IR-Studio/?lang=en">Interactive site</a> ·
+  <a href="docs/USER-GUIDE.en.md">User guide</a> ·
+  <a href="#preview-12">Explore the 1.2 preview</a>
 </p>
 
 ![The IR Studio library in Mellow with its masonry gallery](docs/images/gallery-en.jpg)
+
+<a id="preview-12"></a>
+
+## What’s coming in 1.2
+
+**Version 1.2 is a preview. These features are not included in the current 1.0.0 download.** Select files and folders together, then keep browsing while they import. Use the radial menu for quick actions, zoom in on the photo wall and compare similar images side by side.
+
+Four interface languages and a compact reader are also in development. See the preview for upgrade and data retention details. [Preview guide](docs/USER-GUIDE.en.md#preview-12)
+
+_Features and screenshots below show 1.0.0._
 
 <table>
   <tr>
@@ -115,14 +126,14 @@ Manage local tracks and the play queue, or switch between the mini player and tu
 Requires Windows 10 version 2004 or newer on x64. Windows binaries are unsigned and may trigger an unknown publisher warning. Download from the [release page](https://github.com/O4uORay/IR-Studio/releases/tag/v1.0.0) and check SHA256SUMS.txt.
 
 - **Setup** · Run Setup and review the application, data and cache locations. Uninstalling preserves your data.
-- **Portable** · Extract all files to a writable folder, keep `IR.Portable.ini` and run `IR.exe`. After you accept the component terms, the first launch creates the library in `Data`. The older guide’s reference to a hidden portable marker does not apply to this version.
+- **Portable** · Extract all files to a writable folder, keep `IR.Portable.ini` and run `IR.exe`. After you accept the component terms, the first launch creates the library in `Data`.
 - **Runtimes** · Press `Ctrl+,` and check WebView2 and Visual C++ in Preferences → About. Editing and transcoding require separate FFmpeg and FFprobe tools.
 
 [User guide](docs/USER-GUIDE.en.md) · [Changelog](CHANGELOG.md) · [Windows components](docs/WINDOWS-DISTRIBUTION.md)
 
 ## Privacy, security and licensing
 
-Private albums hide items without encrypting them. IR Sync 1.2.1 uses unencrypted HTTP. Pair only on a trusted LAN. Verify backups before migrating from a test client. Check projects and reports for originals, hidden layers and personal information before sharing.
+Private albums hide items without encrypting them. IR Sync 1.2.1 for Android uses unencrypted HTTP. Pair only on a trusted LAN. Verify backups before migrating from a test client. Check projects and reports for originals, hidden layers and personal information before sharing.
 
 First-party code is source-available under [Apache 2.0 with Commons Clause 1.0](LICENSE). Ordinary commercial creative work requires no extra fee or attribution. Separate terms cover artwork, branding and third-party components.
 

@@ -1,6 +1,12 @@
 # IR Studio User Guide
 
-Windows desktop edition · IR Studio 1.0
+[简体中文](USER-GUIDE.zh-CN.md) · **English** · [繁體中文](USER-GUIDE.zh-Hant.md) · [日本語](USER-GUIDE.ja.md)
+
+> **Stable 1.0.0** · This guide covers version 1.0.0 for Windows x64. The app is available in Simplified Chinese and English. A separate section previews version 1.2.
+
+[IR Studio](../README.en.md) · [Download 1.0.0](https://github.com/O4uORay/IR-Studio/releases/tag/v1.0.0) · [Interactive site](https://o4uoray.github.io/IR-Studio/?lang=en) · [Explore the 1.2 preview](#preview-12)
+
+<a id="guide-index"></a>
 
 ## Contents
 
@@ -45,6 +51,7 @@ Windows desktop edition · IR Studio 1.0
 - [Backups, migration and cache](#storage)
   - [Update or change locations](#updates)
 - [Troubleshooting and feedback](#help)
+- [What’s coming in 1.2](#preview-12)
 
 <a id="start"></a>
 
@@ -56,17 +63,15 @@ In the app, expand Notebook in the sidebar and open Bookshelf to find this guide
 
 Press Ctrl+F to find text. Enter moves to the next match and Shift+Enter to the previous one. Try “ripple delete”, “drafts” or “no sound”. Use the language button at the top of the reader to switch between English and Chinese.
 
-
 <a id="setup"></a>
 
 ### Install, unpack and launch
 
 Use the installer for a regular installation. Review the destination and shortcuts. Check data and cache locations in the advanced options if needed. If a runtime is missing, review its name and source and follow the installer prompts. Check your connection if a download fails. Avoid replacing system files manually.
 
-For a portable copy, extract the entire archive to a folder you can write to and run IR.exe there. Keep Models, Licenses, the separate data folder and the hidden marker together. Moving only the executable can leave required resources behind. A blank library after switching copies may mean you opened a different data folder.
+For a portable copy, extract the entire archive to a folder you can write to and run IR.exe there. Keep IR.Portable.ini, Models and Licenses together. On first launch, the app creates its Data folder here after you accept the component terms. Moving only the executable can leave required resources behind. A blank library after switching copies may mean you opened a different data folder.
 
 Press Ctrl+, to open Preferences after launch. In About, check the version and media tools. Prepare FFmpeg and FFprobe before trying video editing. If you have them already, use Scan or Choose trusted folder first.
-
 
 <a id="integration"></a>
 
@@ -78,7 +83,6 @@ If an older copy owns the entries, make sure you intend to keep the current fold
 
 Opening a file from Explorer normally just displays it. To keep a library reference, use the ellipsis menu and choose Add to IR by reference. Hold Shift when opening to use a separate window. The palette button controls light and dark modes, the background and fixed or overlay toolbars.
 
-
 <a id="library"></a>
 
 ## Organize and find assets
@@ -89,7 +93,6 @@ Opening a file from Explorer normally just displays it. To keep a library refere
 
 3. Choose images, video or audio, then narrow the results by sorting and filtering. Adjust the card size with the zoom slider or switch to list view for filenames and details. If something is missing, clear the search and filters and check the source folder and drive.
 
-
 <a id="albums"></a>
 
 ### Favorites, albums and duplicates
@@ -99,7 +102,6 @@ Add frequently used pictures to Favorites. To group items from different folders
 Right-click a picture to find similar images, or open Smart deduplication from the sidebar menu. Adjust similarity and compare fine detail, dimensions and paths at high resolution. Similar pictures can be different revisions. Review the list before deciding which to keep.
 
 Lists may include paths and generation information. Review them before sharing. Generating a list alone leaves the files in place.
-
 
 <a id="safety"></a>
 
@@ -113,7 +115,6 @@ For a move, copy the sources first and check their references in the affected pr
 
 A private album hides items from ordinary library views. It does not encrypt files. Protect originals, exports, backups and copies inserted in other projects separately. Before sharing your screen, check Explorer, recent items and other open windows.
 
-
 <a id="viewer"></a>
 
 ## View images and video
@@ -123,7 +124,6 @@ Double-click the body of a card to open the viewer. A single click on the center
 Drag a blank part of the title bar to move a separate window. Double-click it to maximize or restore. Drag an edge to set the size IR will remember. Windowed full screen hides controls inside the window. F11 fills the display. Esc steps back through these modes.
 
 When viewing an image, use ← or → to browse and B to cycle backgrounds. The caption shows original file information. The footer shows the edited canvas size. Choose Annotate or Color to open the same canvas with Layers, Style, Color and Layouts on the right.
-
 
 <a id="edit"></a>
 
@@ -137,7 +137,6 @@ Click to select and double-click to open properties. Ctrl-click adds to the sele
 
 Delete or Backspace removes selected objects. In a text box, these keys edit text. Nudge with the arrow keys or hold Shift for ten pixels at a time. Ctrl+Z undoes. Ctrl+Y or Ctrl+Shift+Z redoes.
 
-
 <a id="canvas"></a>
 
 ### Crop, add margins and resize
@@ -150,7 +149,6 @@ To add space below a picture, press Ctrl+Alt+C and increase the height while kee
 
 To reduce the finished file, press Ctrl+Alt+I to set output dimensions. Keep the aspect ratio locked and enter a width to calculate the height. Use PNG for transparency. JPEG fills transparent areas with white. Export under a new name and open the result to check detail.
 
-
 <a id="video"></a>
 
 ### Playback, episodes, audio and subtitles
@@ -161,7 +159,6 @@ To play this video on speakers while other apps stay on headphones, use the arro
 
 If captions are missing, open subtitle settings from the bottom bar and load a local file. Playback tools also let you choose embedded text captions, a second track or a timing offset. Image-based subtitles require additional decoding. Intro and outro rules apply to the folder, so check one episode first.
 
-
 <a id="video-tools"></a>
 
 ### Keep a frame or a short clip
@@ -169,7 +166,6 @@ If captions are missing, open subtitle settings from the bottom bar and load a l
 Press S to capture the current frame. Right-click the video or use the bottom ellipsis to open playback tools. For a GIF, set points A and B, preview the loop and export. GIF has no audio.
 
 In Playback tools → Clip, send a single frame to Prism. To continue editing, set a start and end and send that range to Cut. To share just the clip, save an MP4. This re-encodes the chosen audio and video without external captions.
-
 
 <a id="prism"></a>
 
@@ -181,6 +177,7 @@ Ctrl+S saves editable settings in a local project. Open the same source to conti
 
 For a finished image, choose Export and give the PNG a new name. Open the result to check size, transparent edges and text. A flattened image cannot restore the original layers.
 
+![IR Prism · Open and save](../src/RI.DesktopHost/Assets/Guide/en-prism-1.jpg)
 
 <a id="basic"></a>
 
@@ -190,6 +187,7 @@ Select Original and add Basic from Effects. For a backlit photo, raise exposure 
 
 Hold Y to see the original and release to return. Backslash toggles comparison. Press 0 to fit or 1 for actual size. Hold Space to pan and use Tab to hide or show panels. These are plain number keys in Prism and Ctrl+0 or Ctrl+1 on the viewer canvas.
 
+![Basic color and comparison](../src/RI.DesktopHost/Assets/Guide/en-prism-2.jpg)
 
 <a id="hsl"></a>
 
@@ -199,6 +197,7 @@ Use the plus in the effect chain to add HSL. Start with blue and adjust saturati
 
 Use the eye on a node to compare its effect. Select Basic again to revise exposure. Ctrl+Z undoes and Ctrl+Shift+Z redoes. To remove one effect, make sure the effect node has focus before deleting.
 
+![Isolate one color with HSL](../src/RI.DesktopHost/Assets/Guide/en-prism-3.jpg)
 
 <a id="prism-layers"></a>
 
@@ -208,7 +207,6 @@ Open Layers and select an object. Drag a row to change stacking order. An opaque
 
 With a movable picture, text or shape layer selected, press Ctrl+T for Free transform. C starts a crop. Enter applies it and Esc cancels. P opens the pen and B the brush. In a text field, copy, paste and delete act on the text.
 
-
 <a id="cutout"></a>
 
 ### Cut out a subject and refine edges
@@ -216,7 +214,6 @@ With a movable picture, text or shape layer selected, press Ctrl+T for Free tran
 Choose a still image with a clearly defined subject. Start Cutout and let the mask finish. Zoom in on hair, fingers and clothing. Restore missing foreground and erase leftover background. Check the result against both light and dark colors.
 
 Export PNG for transparency and avoid adding an opaque background. Keep the project for later refinements. If cutout is unavailable, check the installation and model components, then try a smaller still image.
-
 
 <a id="cut"></a>
 
@@ -232,6 +229,7 @@ Start with a copy of a video that has sound and lasts at least ten seconds. Righ
 
 4. Select the middle clip and press Ctrl+Alt+B. The work area should run from two to eight seconds. Press Ctrl+E and choose Work area for a roughly six-second export. You can review that section while keeping the other clips intact.
 
+![IR Cut · Make your first edit](../src/RI.DesktopHost/Assets/Guide/en-cut-1.jpg)
 
 <a id="cut-edit"></a>
 
@@ -244,7 +242,6 @@ Ctrl+K splits at the playhead. Leave at least one frame on each side. If nothing
 A regular deletion leaves a gap. Ripple delete shifts later clips on affected tracks. Check subtitles, voice and other tracks for sync before and after the cut. Press Ctrl+Z if the result is wrong.
 
 If a move fails, check track locks, overlaps, links and the available source duration. Before replacing media, save a project copy. Afterward, check the source offset, duration, transforms and audio.
-
 
 <a id="cut-keys"></a>
 
@@ -266,7 +263,6 @@ Ctrl+X cuts, Ctrl+C copies, Ctrl+V pastes at the playhead and Ctrl+D duplicates.
 
 Ctrl+Z undoes. Ctrl+Shift+Z redoes. In Cut, Ctrl+Y creates a solid layer. Delete and Copy can act on selected keyframes first. Press Esc to clear the key selection and click the intended clip.
 
-
 <a id="cut-tools"></a>
 
 ### Cut shortcuts · Tools and properties
@@ -279,7 +275,6 @@ M shows the mask. Tap M twice quickly for all mask properties. F shows featherin
 
 With keyframes selected, use F9 for ease in and out, Shift+F9 for ease in and Ctrl+Shift+F9 for ease out. Shift+F3 toggles the graph editor.
 
-
 <a id="effect"></a>
 
 ### Effects, transitions and masks
@@ -290,6 +285,7 @@ For a dissolve, put two visual clips end to end on the same track. Select the se
 
 Shape mode adds a graphic. To reveal only part of a picture, select a visual clip, switch to mask mode and draw the region. Use Edit mask to refine its bounds, then check feathering and inversion.
 
+![Effects, transitions and masks](../src/RI.DesktopHost/Assets/Guide/en-cut-2.jpg)
 
 <a id="cut-keys-motion"></a>
 
@@ -303,7 +299,6 @@ Shape mode adds a graphic. To reveal only part of a picture, select a visual cli
 
 The diamond adds or removes a key at the current time. Clicking an active stopwatch removes animation for that property and keeps its current value. Press Ctrl+Z to undo a mistake.
 
-
 <a id="cut-audio"></a>
 
 ### Audio, waveforms and subtitles
@@ -315,7 +310,6 @@ If there is no sound, confirm the source has audio, the clip is audible and trac
 Choose Subtitles to add a caption or use Import SRT at the bottom of Project. Imported cues join the existing track, so importing twice can create overlaps. Select a cue to check its text, timing, font, outline and background.
 
 Use Export SRT to deliver a separate subtitle file. SRT mainly keeps words and timing. Keep the project for fonts, styling and layout. After moving to another computer, check font substitutions and line breaks.
-
 
 <a id="export"></a>
 
@@ -329,6 +323,7 @@ For transparency, try QuickTime MOV with ProRes 4444 or a PNG sequence. Keep opa
 
 Export a few seconds first. Check the first and last frames, subtitles, framing, transitions and sync. Open the result in a separate player for a final check. Save an .ircut project to retain the editable version.
 
+![Export video, audio and transparency](../src/RI.DesktopHost/Assets/Guide/en-cut-3.jpg)
 
 <a id="cut-recovery"></a>
 
@@ -339,7 +334,6 @@ A Cut project references its media. When moving an .ircut file, also take the or
 When you close or switch away from unsaved edits, IR tries to keep a local draft. Open Cut and click the archive icon at the top. Find the matching name and time in Local drafts and choose Restore. Check the timeline and linked media before using Ctrl+Shift+S to save a copy.
 
 If a recovery copy appears after an interruption, restore it and check the most recent cuts and keyframes. If an edit could not be backed up, choose Keep editing. Check free space and the draft limit or save the project directly. A rendered video cannot replace a project backup.
-
 
 <a id="drafts"></a>
 
@@ -353,7 +347,6 @@ Drafts in the same profile share a limit of 128 MB by default. Change it in the 
 
 If writing fails or another window has changed the file, keep editing and save a copy or project. Avoid overwriting from several windows. Drafts depend on the local profile. Save your work and sources separately before uninstalling, clearing user data, changing computers or switching versions.
 
-
 <a id="forge"></a>
 
 ### Format conversion and batch work
@@ -361,7 +354,6 @@ If writing fails or another window has changed the file, keep editing and save a
 Right-click a picture and open Forge. Choose media conversion or batch compression. Test the format, dimensions, quality and destination on one or two items first. Check transparency before processing a large batch.
 
 Review skipped items and failures. Image conversion may remove camera and generation metadata. If you need the prompt later, keep the source with its original metadata. Video and audio formats depend on the available media tools.
-
 
 <a id="audio"></a>
 
@@ -375,7 +367,6 @@ Local, embedded and cached lyrics can work offline. If a match is missing, check
 
 Check Preferences → Music & tray for what happens when the main window closes. To exit fully, check the IR menu in the Windows notification area.
 
-
 <a id="snap"></a>
 
 ## Capture, annotate and pin
@@ -385,7 +376,6 @@ Choose Preferences → Capture & pin → Capture now. Select a window or drag ou
 Use the clipboard pin command for an image you have already copied. In the gallery, right-click a picture to pin it to the desktop. Send a capture to IR Prism to continue with layers. Some blur and mosaic edits become part of the background, so check them first.
 
 If a shortcut fails, try Capture now to distinguish a capture problem from a key conflict. Check your assigned keys and other capture utilities. Before sharing, cover sensitive areas with opaque shapes, export a flattened image and reopen it for inspection.
-
 
 <a id="notes"></a>
 
@@ -397,7 +387,6 @@ To move notes, select shareable notes and export an .irnote file. Private notes 
 
 Create a book on the Bookshelf or import local TXT and Markdown text. Reading settings offer spreads, single pages and continuous scrolling. In paged mode, Ctrl+G goes to a page and the arrows or PageUp and PageDown turn pages. Use the bookmark button to save your place.
 
-
 <a id="book-edit"></a>
 
 ### Write, illustrate and annotate a book
@@ -407,7 +396,6 @@ Enter Edit. Type `#` and a space at the beginning of a line, then the heading. F
 Place the caret in the text and paste a screenshot or insert a picture from disk or the library. Free stickers can move, scale and rotate. Inline illustrations flow with the text. Test a single picture before changing the layout.
 
 Annotate with a pen and press Esc to leave drawing mode. Try pressure settings in Preferences → Pen & ink. Transfer the book as an .irbook file, then import it into another profile and check the text, pictures and handwriting.
-
 
 <a id="journal"></a>
 
@@ -419,7 +407,6 @@ For quick capture, enter a short event with a date and time. Check the suggested
 
 If a reminder is missing, verify the saved event, time and reminder setting, then check that IR is still running. Do not rely on a reminder after quitting the app or shutting down the computer.
 
-
 <a id="island"></a>
 
 ### Island and desktop widgets
@@ -429,7 +416,6 @@ Open Desktop widgets to add the Island, calendar, events, tasks, notes, annivers
 Hover over the Island to expand it. The × at the right hides the Island alone, even when locked. Finish any pending edit first. Reopen it from Desktop widgets.
 
 Events, notes and track information may appear on the desktop. Hide unnecessary widgets before presenting or sharing your screen.
-
 
 <a id="draw"></a>
 
@@ -442,7 +428,6 @@ Use separate layers for line art, color and shadows. Before painting, check that
 The default keys are B for the previous brush, E for the eraser, H for pan, I for the eyedropper and G for fill. Press 0 to fit. Check the editor shortcuts for your current bindings.
 
 Export PNG saves a rendered image of the current page. Choose Export project and check the page range to retain layers, strokes, masks and pictures in an .irart file. Inspect hidden layers before sharing a project.
-
 
 <a id="phone"></a>
 
@@ -458,7 +443,6 @@ IR Sync uses unencrypted HTTP on the local network. Keep QR codes private and av
 
 After a disconnection, inspect completed files, scan again and review pending items. Keep the originals on the phone until you have verified an independent backup.
 
-
 <a id="comfy"></a>
 
 ## Generation details and ComfyUI
@@ -466,7 +450,6 @@ After a disconnection, inspect completed files, scan again and review pending it
 Select an image with generation metadata and open the inspector’s ComfyUI information. Copy prompts or use a LoRA name to find related images. If details are missing, check the original. Conversion, screen capture and online compression can strip metadata.
 
 Use the ComfyUI workspace to organize prompts, workflow JSON, LoRAs and base models. Inspect nodes, paths and text before saving a workflow. Remove private information before sharing. The destination environment still needs the corresponding models and nodes.
-
 
 <a id="ai"></a>
 
@@ -478,7 +461,6 @@ Image analysis requires model access to library tools and permission to read thu
 
 Review proposed organization changes in IR. Check all affected items before confirming. Enable the MCP server only when an external client needs it, then disable the server and any unnecessary permissions when done.
 
-
 <a id="look"></a>
 
 ## Appearance and keyboard preferences
@@ -488,7 +470,6 @@ Press Ctrl+, for Preferences. Change the theme, background, fonts and motion in 
 In the gallery, Ctrl+K searches, Space opens the selection and Tab toggles immersive mode. `[` and `]` toggle the left and right drawers. Backslash toggles both. Ctrl+Shift+N toggles Notebook.
 
 Search Shortcuts by action and choose the relevant editor or page. Use the recording control, press the new combination and resolve conflicts before testing. Export the existing scheme where available. If a key does nothing, leave text fields and dialogs and check the active tool and focus.
-
 
 <a id="storage"></a>
 
@@ -504,7 +485,6 @@ Source media means your pictures, audio and video files on disk. The database ho
 
 Library preferences show the current cache path. The first browse after clearing cache may be slower. Use the in-app cache controls when space runs low. Keep data, drafts, project assets and database folders intact.
 
-
 <a id="updates"></a>
 
 ### Update or change locations
@@ -512,7 +492,6 @@ Library preferences show the current cache path. The first browse after clearing
 Check the installed version in Preferences → About. Check for updates queries public releases on GitHub. A daily check is optional. When opening Releases, verify the version, back up your data and exit IR before installing.
 
 If offline or rate limited, retry later and continue with local features. If an upgrade opens an empty library, verify which IR copy and data folder are active, then check drives and media paths. Keep the old copy until verification is complete.
-
 
 <a id="help"></a>
 
@@ -525,3 +504,43 @@ Audio plays with no picture, or editing fails? Verify FFmpeg and FFprobe in Abou
 Missing or outdated guide? Use the restore guide command in Preferences → About. The current book is kept as a copy and a fresh guide is placed first on the Bookshelf.
 
 If a problem persists, note your version, steps, expected result and what happened. Create a local diagnostic report in About, then inspect it before deciding whether to send it. Contact the author or report an issue. Remove private paths, accounts, QR codes, tokens and personal media before posting publicly.
+
+<a id="preview-12"></a>
+
+## What’s coming in 1.2
+
+> Version 1.2 is a preview. These features are not included in the current 1.0.0 download.
+
+### Import files and folders together
+
+In Add assets, choose files or folders. Click anywhere on a row to select it, or double-click a folder to open it. Choose whether to include subfolders. Preview the selection to exclude individual files. If the selection stays the same, going back and adding directly keeps those exclusions.
+
+Add directly to close the picker and follow the scan and import at the top of the window. Cancelling stops further work and keeps batches already imported.
+
+### Use the radial menu and photo wall
+
+Tap the middle mouse button on an asset, then click a command. Or hold the button, move toward a command and release. An empty area has a different set of actions. Click the center or press Esc to cancel. Choose a gesture or key in Preferences → Shortcuts.
+
+On the 3D photo wall, click an image for a quick view. Zoom with the wheel, drag to pan and press 0 to reset. Double-click the image card for the full viewer. Click an audio or video card to play it in place. Expand the controls at the top right to adjust the view.
+
+### Review duplicates before removing them
+
+Start with identical files, then review visually similar images. Choose the two versions to compare, zoom together and check resolution, folder and generation metadata. You can override the suggested keeper or ignore a group.
+
+Review and confirm the list even after a bulk selection. Moving an item to IR Trash hides it from the library. The original stays on disk and still occupies the same space.
+
+### Read in a narrow window or change languages
+
+Choose Simplified Chinese, English, Traditional Chinese or Japanese in Preferences → General. This is also where you choose what happens when you close the main window. In a narrow reader, use the contents button to choose a chapter. Press Esc to dismiss the panel.
+
+### Choose the tools you use
+
+Enable the AI assistant and MCP or desktop widgets and the Island separately. Check the provider and access permissions before sharing media with an external model. Prism and Cut load on first use.
+
+### Upgrade and uninstall
+
+After the 1.2 release, the first upgrade from an installed copy of 1.0.0 will require running the new installer manually. Back up your data and originals, exit IR completely and verify the install location. For a portable copy, extract to a separate folder and keep the old one.
+
+In-app updates are still being tested. No public 1.2 installer is available. The new uninstaller keeps data by default. A full removal permanently deletes everything in the installation folder. Move personal files out first and review any external data or cache folders you select.
+
+[Back to contents](#guide-index) · [IR Studio](../README.en.md)

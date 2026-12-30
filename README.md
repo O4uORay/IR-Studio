@@ -1,22 +1,33 @@
 <h1 align="center"><img src="docs/images/ir.png" width="44" alt="" align="absmiddle"> IR Studio</h1>
 
+<p align="center"><strong>简体中文</strong>　·　<a href="README.en.md">English</a>　·　<a href="README.zh-Hant.md">繁體中文</a>　·　<a href="README.ja.md">日本語</a></p>
+
 <p align="center">
   <strong>个人素材管理与创作工作台</strong><br>
   整理照片、视频和音乐，随手记录灵感，动手创作。
 </p>
 
-<p align="center">
-  Windows x64 · 免费使用 · 源码可见 · 中英双语
-</p>
+<p align="center"><strong>稳定版 1.0.0</strong> · Windows x64 · 免费使用 · 源码可见 · 简体中文 / English</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>下载安装版</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>下载便携版</strong></a> ·
-  <a href="README.en.md">English</a>
-  · <a href="https://o4uoray.github.io/IR-Studio/">互动官网</a>
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>安装版 (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>便携版 (.zip)</strong></a> ·
+  <a href="https://o4uoray.github.io/IR-Studio/?lang=zh">互动官网</a> ·
+  <a href="docs/USER-GUIDE.zh-CN.md">产品使用说明书</a> ·
+  <a href="#preview-12">查看 1.2 预览</a>
 </p>
 
 ![Mellow 柔光下的 IR Studio 素材库与瀑布流画廊](docs/images/gallery-zh.jpg)
+
+<a id="preview-12"></a>
+
+## 1.2 功能预览
+
+**1.2 还在开发中。这里的预览功能不包含在当前下载的 1.0.0 中。** 混选文件和文件夹，边导入边浏览。用中键轮盘快速操作，在新版照片墙里放大细看，或把两张相似图并排复核。
+
+支持四种界面语言，窄窗阅读时可按需展开目录。升级方式与卸载时的数据选择请先看预览说明。 [预览说明](docs/USER-GUIDE.zh-CN.md#preview-12)
+
+_以下为 1.0.0 的功能与画面。_
 
 <table>
   <tr>
@@ -115,14 +126,14 @@
 支持 Windows 10 版本 2004 及以上的 x64 系统。Windows 程序未做数字签名，系统可能提示未知发布者。请从[正式发行页](https://github.com/O4uORay/IR-Studio/releases/tag/v1.0.0)下载，并核对 SHA256SUMS.txt。
 
 - **安装版** · 运行安装程序，确认应用、资料与缓存位置。卸载会保留资料。
-- **便携版** · 完整解压到可写目录，保留 `IR.Portable.ini` 和配套文件，再运行 `IR.exe`。首次同意组件条款后，程序在同级 `Data` 目录创建资料库。手册中关于便携版隐藏标记的旧说明不适用于此版。
+- **便携版** · 完整解压到可写目录，保留 `IR.Portable.ini` 和配套文件，再运行 `IR.exe`。首次同意组件条款后，程序在同级 `Data` 目录创建资料库。
 - **运行环境** · 按 `Ctrl+,` 打开偏好设置，在「状态与关于」检查 WebView2 与 Visual C++。剪辑和转码需另行准备 FFmpeg 与 FFprobe。
 
 [图文手册](docs/USER-GUIDE.zh-CN.md) · [更新记录](CHANGELOG.md) · [Windows 组件说明](docs/WINDOWS-DISTRIBUTION.md)
 
 ## 隐私、安全与许可
 
-私密相册只隐藏素材，不提供加密。IR Sync 1.2.1 使用明文 HTTP，请只在可信局域网配对。迁移旧测试客户端前，先确认重要资料已备份。分享工程或提交反馈前，请检查原图、隐藏图层和个人信息。
+私密相册只隐藏素材，不提供加密。Android 端的 IR Sync 1.2.1 使用明文 HTTP，请只在可信局域网配对。迁移旧测试客户端前，先确认重要资料已备份。分享工程或提交反馈前，请检查原图、隐藏图层和个人信息。
 
 自有代码采用 [Apache 2.0 加 Commons Clause 1.0](LICENSE)，属于源码可见。正常商业创作无需额外付费或强制署名。美术、品牌和第三方组件各有独立条款。
 
