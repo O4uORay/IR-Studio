@@ -7,27 +7,28 @@
   整理照片、视频和音乐，随手记录灵感，动手创作。
 </p>
 
-<p align="center"><strong>稳定版 1.0.0</strong> · Windows x64 · 免费使用 · 源码可见 · 简体中文 / English</p>
+<p align="center"><strong>稳定版 1.2.0</strong> · Windows x64 · 免费使用 · 源码可见 · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>安装版 (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>便携版 (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Setup-1.2.0-x64.exe"><strong>安装版 (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Portable-1.2.0-x64.zip"><strong>便携版 (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=zh">互动官网</a> ·
   <a href="docs/USER-GUIDE.zh-CN.md">产品使用说明书</a> ·
-  <a href="#preview-12">查看 1.2 预览</a>
+  <a href="#new-12">查看新功能</a>
 </p>
 
 ![Mellow 柔光下的 IR Studio 素材库与瀑布流画廊](docs/images/gallery-zh.jpg)
 
 <a id="preview-12"></a>
+<a id="new-12"></a>
 
-## 1.2 功能预览
+## 1.2.0 新功能
 
-**1.2 还在开发中。这里的预览功能不包含在当前下载的 1.0.0 中。** 混选文件和文件夹，边导入边浏览。用中键轮盘快速操作，在新版照片墙里放大细看，或把两张相似图并排复核。
+混选文件和文件夹，边导入边浏览。用中键轮盘快速操作，在新版照片墙里放大细看，或把两张相似图并排复核。
 
-支持四种界面语言，窄窗阅读时可按需展开目录。升级方式与卸载时的数据选择请先看预览说明。 [预览说明](docs/USER-GUIDE.zh-CN.md#preview-12)
+界面新增繁体中文和日语。升级前请备份资料，完全退出旧版，再运行新版安装程序。 [新版使用与升级说明](docs/USER-GUIDE.zh-CN.md#new-12)
 
-_以下为 1.0.0 的功能与画面。_
+_部分截图取自早期版本，界面以当前版本为准。_
 
 <table>
   <tr>
@@ -123,9 +124,9 @@ _以下为 1.0.0 的功能与画面。_
 
 ## 安装与使用
 
-支持 Windows 10 版本 2004 及以上的 x64 系统。Windows 程序未做数字签名，系统可能提示未知发布者。请从[正式发行页](https://github.com/O4uORay/IR-Studio/releases/tag/v1.0.0)下载，并核对 SHA256SUMS.txt。
+支持 Windows 10 版本 2004 及以上的 x64 系统。Windows 程序未做数字签名，系统可能提示未知发布者。请从[正式发行页](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.0)下载，并核对 SHA256SUMS.txt。
 
-- **安装版** · 运行安装程序，确认应用、资料与缓存位置。卸载会保留资料。
+- **安装版** · 卸载默认保留资料。彻底卸载会永久删除整个安装目录，请先移走个人文件。
 - **便携版** · 完整解压到可写目录，保留 `IR.Portable.ini` 和配套文件，再运行 `IR.exe`。首次同意组件条款后，程序在同级 `Data` 目录创建资料库。
 - **运行环境** · 按 `Ctrl+,` 打开偏好设置，在「状态与关于」检查 WebView2 与 Visual C++。剪辑和转码需另行准备 FFmpeg 与 FFprobe。
 

@@ -1,7 +1,7 @@
 import {logos} from './AccountLogos'
 import {useState} from 'react'
 import {BadgeCheck, Check, ChevronDown, ExternalLink, FolderOpen, LoaderCircle, LogIn, LogOut, RefreshCw, Unplug, UserRound} from 'lucide-react'
-import {useInterfaceLanguage} from '../utils/uiLanguage'
+import { tr as localLabel, useInterfaceLanguage} from '../utils/uiLanguage'
 import {account, useAssistant, type Settings} from './gateway'
 
 type Client = Settings['accounts'][number]['id']
@@ -12,8 +12,8 @@ const clients = [
 ] as const
 
 export function providerName(settings:Settings|undefined|null, en:boolean){
-  if(!settings||settings.provider==='local')return en?'Local search':'本地查询'
-  if(settings.provider==='custom')return settings.model||(en?'Custom API':'自定义 API')
+  if(!settings||settings.provider==='local')return en?'Local search':localLabel('本地查询')
+  if(settings.provider==='custom')return settings.model||(en?'Custom API':localLabel('自定义 API'))
   return clients.find(c=>c.id===settings.provider)?.name??settings.provider
 }
 
@@ -25,7 +25,7 @@ type Props={
 }
 export function AccountControls({current,dirty,pending,perform}:Props){
   const en=useInterfaceLanguage()==='en'
-  const t=(cn:string,english:string)=>en?english:cn
+  const t=(cn:string,english:string)=>en?english:localLabel(cn)
   const {signingIn,signingInId}=useAssistant()
   const [leaving,select]=useState<Client>()
   const [cancelError,setCancelError]=useState('')

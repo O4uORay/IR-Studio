@@ -1,5 +1,6 @@
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../utils/uiLanguage.ts'
 import { memo, useEffect, useRef } from 'react'
+import { useSurfaceAwake } from '../hooks/useSurfaceAwake.ts'
 
 type AnalogVuMeterProps = {
   playing: boolean
@@ -20,6 +21,7 @@ export const AnalogVuMeter = memo(function AnalogVuMeter({
   levelRef
 }: AnalogVuMeterProps) {
   useUiLocale()
+  const awake = useSurfaceAwake()
 
   const needleRef = useRef<SVGLineElement | null>(null)
   const glowRef = useRef<SVGRectElement | null>(null)
@@ -27,7 +29,7 @@ export const AnalogVuMeter = memo(function AnalogVuMeter({
   useEffect(() => {
     const needle = needleRef.current
     if (!needle) return
-    if (!playing || !active) {
+    if (!awake || !playing || !active) {
       needle.style.transform = 'rotate(-42deg)'
       if (glowRef.current) glowRef.current.style.opacity = '0.28'
       return
@@ -61,7 +63,7 @@ export const AnalogVuMeter = memo(function AnalogVuMeter({
     }
     rafId = window.requestAnimationFrame(tick)
     return () => window.cancelAnimationFrame(rafId)
-  }, [playing, active, levelRef])
+  }, [awake, playing, active, levelRef])
 
   const w = size === 'stage' ? 84 : 54
   const h = size === 'stage' ? 42 : 28

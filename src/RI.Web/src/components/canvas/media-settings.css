@@ -1,0 +1,19 @@
+.ir-signed [data-media-settings] .ir-media-path { margin: -6px 0 10px 18px; overflow-wrap: anywhere }
+.ir-signed [data-media-settings] button:disabled { opacity: .56; cursor: default; background: none }
+.ir-media-download {
+  margin: 10px 0 10px 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle, #87899d33);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  overflow-wrap: anywhere;
+}
+.ir-media-download .ir-media-actions,
+.ir-media-download .ir-media-metrics { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px }
+.ir-media-download .ir-media-actions button { padding-inline: 2px; gap: 5px; text-align: start }
+.ir-media-download .ir-media-state:not(:empty) { margin-top: 6px; color: var(--text-primary) }
+.ir-media-download[data-media-phase="failed"] .ir-media-state { font-weight: 550 }
+.ir-media-download progress { width: 100%; display: block; height: 7px; margin: 9px 0; accent-color: var(--accent) }
+.ir-media-download .ir-media-metrics { color: var(--text-secondary); font-variant-numeric: tabular-nums; font-size: var(--text-xs) }
+.ir-media-download .ir-media-metrics b { color: var(--text-primary) }
+.ir-signed .ir-media-download small { margin-top: 5px; user-select: text }

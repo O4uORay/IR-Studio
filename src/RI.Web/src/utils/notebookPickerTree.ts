@@ -1,3 +1,4 @@
+import { indexFolders } from './galleryIndex.ts'
 import type { Asset, FolderNode, SubfolderNode } from '../types'
 
 export function normalizeTreePath(raw: string): string {
@@ -63,34 +64,13 @@ export function computePickerFolderImageCounts(
   }
 
   // 2) Compute recursive image count for every workspace FolderNode (matching linkedFolderId, folderId, rootPath, or child nodes)
-  const childMap = new Map<number, number[]>()
+  const tree = indexFolders(folders)
   for (const f of folders) {
-    if (f.parentId != null) {
-      const list = childMap.get(f.parentId) ?? []
-      list.push(f.id)
-      childMap.set(f.parentId, list)
-    }
-  }
-  const folderById = new Map(folders.map(f => [f.id, f]))
-
-  const collectDescendantIds = (nodeId: number): number[] => {
-    const result = [nodeId]
-    const stack = [...(childMap.get(nodeId) ?? [])]
-    while (stack.length > 0) {
-      const cur = stack.pop()!
-      result.push(cur)
-      const kids = childMap.get(cur)
-      if (kids) stack.push(...kids)
-    }
-    return result
-  }
-
-  for (const f of folders) {
-    const descIds = collectDescendantIds(f.id)
+    const descIds = tree.branch(f.id)
     const folderIdSet = new Set<number>()
     const rootPrefixes: string[] = []
     for (const id of descIds) {
-      const node = folderById.get(id)
+      const node = tree.byId.get(id)
       if (!node) continue
       folderIdSet.add(node.id)
       if (node.linkedFolderId != null) folderIdSet.add(node.linkedFolderId)
@@ -149,21 +129,16 @@ export function filterImagesByPickerFolder<T extends Pick<Asset, 'folderId' | 'p
   }
 
   if (folders.length > 0) {
-    const stack = [selection.folderId]
-    const visited = new Set<number>([selection.folderId])
-    while (stack.length > 0) {
-      const cur = stack.pop()!
-      for (const node of folders) {
-        if (node.parentId === cur && !visited.has(node.id)) {
-          visited.add(node.id)
-          stack.push(node.id)
-          folderIdSet.add(node.id)
-          if (node.linkedFolderId != null) folderIdSet.add(node.linkedFolderId)
-          if (node.rootPath) {
-            const norm = normalizeTreePath(node.rootPath)
-            if (norm) rootPrefixes.push(norm)
-          }
-        }
+    const tree = indexFolders(folders)
+    for (const id of tree.branch(selection.folderId)) {
+      if (id === selection.folderId) continue
+      const node = tree.byId.get(id)
+      if (!node) continue
+      folderIdSet.add(node.id)
+      if (node.linkedFolderId != null) folderIdSet.add(node.linkedFolderId)
+      if (node.rootPath) {
+        const norm = normalizeTreePath(node.rootPath)
+        if (norm) rootPrefixes.push(norm)
       }
     }
   }

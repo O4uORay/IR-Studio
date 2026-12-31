@@ -1,4 +1,5 @@
 import {AssistantTrigger} from '../../assistant/Island'
+import {useStudioFeature} from '../../hooks/useStudioFeature.ts'
 import {fitToolbar,type BarPoint} from '../../utils/toolbarPosition'
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
 import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
@@ -120,6 +121,7 @@ export const FloatingToolbar = memo(function FloatingToolbar({
   extraBadges
 }: FloatingToolbarProps) {
   useUiLocale()
+  const assistantEnabled=useStudioFeature('assistant')
 
   const wrapRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -230,7 +232,7 @@ export const FloatingToolbar = memo(function FloatingToolbar({
     }
     setExpandedWidth(Math.min(natural, maxW))
   }, [
-    collapsed, bounds.width, overflowTier, showLibraryControls, viewMode,
+    collapsed, bounds.width, overflowTier, showLibraryControls, viewMode, assistantEnabled,
     search, searchFocused, rescanning, aiOnly, sortLabel, canArrange, phoneOverview, extraBadges
   ])
 
@@ -483,12 +485,12 @@ export const FloatingToolbar = memo(function FloatingToolbar({
               }}
             ><Search size={15} /></button>
           ) : searchBox}
-          <AssistantTrigger beforeOpen={()=>{
+          {assistantEnabled&&<AssistantTrigger beforeOpen={()=>{
             setSearchOpen(false)
             setSortMenuOpen(false)
             setOverflowOpen(false)
             setArrangeOpen(false)
-          }}/>
+          }}/>}
 
           {showLibraryControls && (
             <>
@@ -609,7 +611,7 @@ export const FloatingToolbar = memo(function FloatingToolbar({
             </button>
           )}
 
-          <button className="cs-primary-btn cs-bar-add-btn" onClick={onAddResource} aria-label={ui("添加")} title={ui("添加素材文件夹")}>
+          <button className="cs-primary-btn cs-bar-add-btn" onClick={onAddResource} aria-label={ui("添加")} title={ui("添加素材")}>
             <Plus size={13} />
             <span>{ui("添加")}</span>
           </button>

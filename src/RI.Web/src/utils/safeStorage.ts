@@ -76,7 +76,10 @@ export interface HostUiSettings {
   accentThemeV1?: import('./accentTheme').AccentThemeConfig
   geminiSkinV1?: { id: import('../themes/geminiSkins').GeminiSkinId; decor?: import('../themes/geminiSkins').ThemeDecorIntensity } | import('../themes/geminiSkins').GeminiSkinId
   mellowConfigV1?: import('../themes/geminiSkins').MellowGradientConfig
-  addFlowV1?: { mode: 'dialog' | 'direct' | 'files' }
+  wallControlsV1?: { expanded: boolean }
+  wallEffectsV1?: import('./photoWall/effects').WallEffects
+  pickerViewV1?: { mode: import('./importSelection').PickerView }
+  addFlowV1?: { mode: import('./importSelection').AddMode }
 }
 
 let hostSettingsSupported: boolean | null = null

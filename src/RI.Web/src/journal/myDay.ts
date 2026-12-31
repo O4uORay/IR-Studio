@@ -1,3 +1,4 @@
+import {tr as localLabel} from '../utils/uiLanguage.ts'
 import {addDays,dateKey,dayItems,occurs,pad,type Entry} from './calendar.ts'
 import {nameOf,publicNotes} from './entryTools.ts'
 import type {NotebookNote} from '../utils/notebookModel.ts'
@@ -29,8 +30,8 @@ export function myDay(entries:Entry[],source:NotebookNote[],day:string,en:boolea
     const endDay=e.end<e.start?addDays(origin,1):origin
     rows.push({event:e.id,origin,day,title:nameOf(e),done:task?task.done:!!at,at,
       note:task?e.noteId:undefined,todo:task?.id,
-      time:e.allDay?(en?'All day':'全天'):continued?'00:00':e.start,
-      detail:e.allDay||e.point?'':(en?'Until ':'至 ')+(!continued&&endDay!==origin?'+1 ':'')+e.end,
+      time:e.allDay?(en?'All day':localLabel('全天')):continued?'00:00':e.start,
+      detail:e.allDay||e.point?'':(en?'Until ':localLabel('至 '))+(!continued&&endDay!==origin?'+1 ':'')+e.end,
       start,end:e.allDay||e.point?undefined:new Date(endDay+'T'+e.end).getTime()})
   }
   for(const note of notes)for(const t of note.todos){
@@ -47,6 +48,6 @@ export function myDay(entries:Entry[],source:NotebookNote[],day:string,en:boolea
 
 export function describeTime(start:number|undefined,end:number|undefined,now:number,en:boolean){
   if(!start)return ''
-  if(now<start)return start-now<=3600000?(en?'In '+Math.ceil((start-now)/60000)+' min':Math.ceil((start-now)/60000)+' 分钟后'):''
-  return end&&now<end?(en?'In progress':'进行中'):(en?'Overdue':'已超时')
+  if(now<start)return start-now<=3600000?(en?'In '+Math.ceil((start-now)/60000)+' min':localLabel('{} 分钟后',Math.ceil((start-now)/60000))):''
+  return end&&now<end?(en?'In progress':localLabel('进行中')):(en?'Overdue':localLabel('已超时'))
 }

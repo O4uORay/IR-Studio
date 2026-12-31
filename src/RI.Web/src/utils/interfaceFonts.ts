@@ -1,4 +1,4 @@
-import {builtins} from './fontRender'
+import {builtins,resolveBundledFamily} from './fontRender'
 
 export function registerInterfaceFonts() {
   const root = document.documentElement
@@ -16,7 +16,7 @@ export function registerInterfaceFonts() {
       const pref = JSON.parse(localStorage.getItem('ir-studio-typography-v1') || 'null')
       if (!pref) return
       if (pref.preset === 'system' && pref.systemFont) {
-        root.style.setProperty('--font-ui', JSON.stringify(pref.systemFont) + ', "Microsoft YaHei UI", sans-serif')
+        root.style.setProperty('--font-ui', JSON.stringify(resolveBundledFamily(pref.systemFont)) + ', "Microsoft YaHei UI", sans-serif')
       } else root.style.removeProperty('--font-ui')
       if (pref.fontSize >= 10 && pref.fontSize <= 32) root.style.setProperty('--text-base', pref.fontSize + 'px')
     } catch { /* No saved preferences in a new profile. */ }

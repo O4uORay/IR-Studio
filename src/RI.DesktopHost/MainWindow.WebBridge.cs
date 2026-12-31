@@ -8,23 +8,37 @@ public partial class MainWindow
 {
     private IrAssistantHost? _assistant;
     internal bool McpRunning=>_assistant?.IsRunning==true;
-    private IrAssistantHost Assistant=>_assistant??=new IrAssistantHost(message=>
+    private IrAssistantHost Assistant
     {
-        void Send(){
-            if(!_closed && WebView.CoreWebView2 is { } web &&
-               web.Source==EmbeddedWebPage.Origin+"/index.html")
-                web.PostWebMessageAsJson(JsonSerializer.Serialize(message,_json));
+        get
+        {
+            if (!AssistantEnabled) throw new InvalidOperationException("ASSISTANT_DISABLED");
+            if (_assistant != null) return _assistant;
+            IrAssistantHost? created = null;
+            created = new IrAssistantHost(message =>
+            {
+                void Send()
+                {
+                    if (AssistantEnabled && ReferenceEquals(created, _assistant) && WebView.CoreWebView2 is { } web &&
+                        web.Source == EmbeddedWebPage.Origin+"/index.html")
+                        web.PostWebMessageAsJson(JsonSerializer.Serialize(message,_json));
+                }
+                if (!Dispatcher.HasShutdownStarted) Dispatcher.BeginInvoke((Action)Send);
+            },(id,ct)=>_bridge!.AssistantThumbnail(id,ct),target=>_bridge!.VerifyAssistantImage(target));
+            return _assistant = created;
         }
-        if(!Dispatcher.HasShutdownStarted)Dispatcher.BeginInvoke((Action)Send);
-    },(id,ct)=>_bridge!.AssistantThumbnail(id,ct),target=>_bridge!.VerifyAssistantImage(target));
+    }
 
     private async Task HandleAssistant(string id,string method,JsonElement args)
     {
         try
         {
+            if (!AssistantEnabled) throw new InvalidOperationException("ASSISTANT_DISABLED");
+            var active = _assistant;
             object result=method switch{
+                "irAssistantBootstrap" when _assistant is null && IrAssistantHost.InitialBootstrap() is { } initial => initial,
                 "irGalleryReadTags"=>await Task.Run(()=>_bridge!.ReadGalleryTags(args)),
-                "irImageCommit"=>await _bridge!.CommitImageAnalysis(args,()=>Assistant.CanApproveImage),
+                "irImageCommit"=>await _bridge!.CommitImageAnalysis(args,()=>AssistantEnabled && active?.CanApproveImage==true && ReferenceEquals(active,_assistant)),
                 "irGalleryTags"=>await Task.Run(()=>_bridge!.CommitGalleryTags(args)),
                 _=>await Assistant.Request(method,args)
             };
@@ -36,7 +50,7 @@ public partial class MainWindow
                 OperationCanceledException => global::IRSnap.InterfaceLanguage.Text("操作已停止或超时", "Operation stopped or timed out."),
                 TimeoutException => global::IRSnap.InterfaceLanguage.Text("等待客户端响应超时，请检查网络后重试。", "Client timed out. Check your network and try again."),
                 IrToolException or ArgumentException or InvalidOperationException => ex.Message,
-                _ => "操作未完成，请检查当前范围、连接或设置"
+                _ => IRSnap.NativeStrings.Get("操作未完成，请检查当前范围、连接或设置")
             };
             if(!_closed)WebView.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new {id,error},_json));
         }
@@ -68,6 +82,7 @@ public partial class MainWindow
     {
         if (_page?.Accepts(e) != true) return;
         string id = "unknown";
+        bool counted=false;
         DiagnosticArea? diagnosticArea = null;
         try
         {
@@ -94,6 +109,11 @@ public partial class MainWindow
                 WebView.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { id, result = _bridge!.Forge.Status }, _json));
                 return;
             }
+            // Wait for all in-flight mutations, including settings queued on worker threads.
+            if(method is not ("applyReleaseUpdate" or "releaseDownloadStatus" or "folderImportStatus" or
+                "syncSystemMedia" or "syncWindowFrame" or "dedupeProgress" or "thumbnailCacheLookup")){
+                counted=true;pendingOperations++;
+            }
             diagnosticArea = LocalDiagnostics.Operation(method);
             TraceBridgeMessage("收到", method);
             var args = root.TryGetProperty("args", out var value) ? value.Clone() : default;
@@ -115,19 +135,34 @@ public partial class MainWindow
             }
             var result = method switch
             {
+                "checkStableRelease" => await Updates.Check(),
+                "startReleaseDownload" => Updates.Start(args.GetProperty("version").GetString()??""),
+                "cancelReleaseDownload" => Updates.Cancel(),
+                "releaseDownloadStatus" => Updates.Status,
+                "applyReleaseUpdate" => await ApplyUpdate(args.GetProperty("version").GetString()??""),
                 "embeddedMedia" => SetEmbeddedMedia(args),
                 "viewerDirty" => _embeddedDirty=args.GetProperty("dirty").GetBoolean(),
                 "viewerStreams" when _embeddedStreams!=null => await _embeddedStreams.Request(this,args),
                 "videoOutput" when _embeddedStreams!=null => _embeddedStreams.Output(args),
                 "openCutWindow" => await OpenCutWindow(args),
                 "cutLibraryResult" => SendCutLibrary(args),
+                "pickerStart" => await _bridge!.StartPicker(args),
+                "pickerPage" => await _bridge!.ReadPicker(args),
+                "pickerStats" => await _bridge!.PickerStats(args),
+                "pickerAvailability" => await _bridge!.PickerAvailability(args),
+                "pickerCancel" => _bridge!.CancelPicker(args),
+                "pickerEnd" => _bridge!.EndPicker(args),
+                "previewMixed" => await _bridge!.PreviewMixed(args),
+                "importMixed" => await _bridge!.ImportMixed(args),
                 "previewFiles" => await _bridge!.PickFiles(args),
                 "previewDrop" => await _bridge!.PreviewImport(args,e.AdditionalObjects.OfType<CoreWebView2File>().Select(f=>f.Path).ToArray()),
                 "previewFolder" => await _bridge!.PreviewImport(args,null),
                 "cutDrop" => e.AdditionalObjects.OfType<CoreWebView2File>().Select(file => file.Path).ToArray(),
                 "forgeDrop" => _bridge!.Forge.AddFiles(e.AdditionalObjects.OfType<CoreWebView2File>().Select(file => file.Path)),
+                "getStudioOptions" => await StudioOptionsRequest(args, false),
+                "setStudioOption" => await StudioOptionsRequest(args, true),
                 "desktopWidgets" => LibraryWidgets(args),
-                "musicDesktop" => LibraryLyrics(args),
+                "musicDesktop" => await LibraryLyrics(args),
                 "journalVoice" => await DictateJournal(args.GetProperty("language").GetString() == "en" ? "en" : "zh", args.GetProperty("probe").GetBoolean()),
                 "setInterfaceLanguage" => await _bridge!.SetInterfaceLanguage(args),
                 "syncWindowFrame" => SyncWindowFrame(args),
@@ -135,17 +170,18 @@ public partial class MainWindow
                 "syncSystemMedia" => musicOwner!=null||SyncSystemMedia(args),
                 "syncViewerHotkeys" => SyncViewerHotkeys(args),
                 "app:ready" => await RevealStartupWindow(),
+                "prepareViewer" => PrepareSelectedViewer(),
                 "saveVideoPoster" => _thumbnailHost is { } posterHost ? await posterHost.SaveVideoPoster(args, _bridge!) : null,
                 "thumbnailCacheLookup" => _thumbnailHost is { } thumbnails ? await thumbnails.Lookup(args, _bridge!) : null,
                 _ => await _bridge!.InvokeAsync(method, args)
             };
             if (_closed) return;
-            if (method is "trashAsset" or "restoreAsset" or "deleteAssetFile" or "toggleFavorite" or
-                "rescanLibrary" or "confirmImport" or "addLibraryFolder" or "removeLibraryFolder" or "deleteWorkspaceCollection" ||
+            if (method is "dedupeTrash" or "trashAsset" or "restoreAsset" or "deleteAssetFile" or "toggleFavorite" or
+                "rescanLibrary" or "importMixed" or "confirmImport" or "addLibraryFolder" or "removeLibraryFolder" or "deleteWorkspaceCollection" ||
                 method == "saveUiSettings" && args.ValueKind == JsonValueKind.Object &&
                 args.EnumerateObject().Any(k => k.Name is "privacy" or "folders" or "categoryAlbumsV1" or "sidebar" or "phoneAlbumOrderV1"))
                 RefreshLibraryPickers();
-            if (method is "getUiSettings" or "getSnapshot" or "journalRead")
+            if (method is "getUiSettings" or "getSnapshot" or "journalRead" or "previewMixed" or "previewPage" or "previewFolder" or "previewDrop" or "previewFiles")
             {
                 // Avoid marshaling a large nested object on the WPF dispatcher.
                 var reply = await Task.Run(() => JsonSerializer.Serialize(new { id, result }, _json));
@@ -163,5 +199,6 @@ public partial class MainWindow
             App.Trace("桥接失败：" + ex.GetType().Name);
             WebView.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { id, error = ex.Message }, _json));
         }
+        finally{if(counted)pendingOperations--;}
     }
 }

@@ -2630,7 +2630,6 @@ button:disabled {
 }
 
 .cs-gallery-card:hover .cs-card-sheen,
-.cs-wall-card:hover .cs-card-sheen,
 .cs-drag-ghost .cs-card-sheen {
   opacity: 1;
 }
@@ -2906,95 +2905,8 @@ button:disabled {
 }
 
 /* ==========================================================================
-   3D Floating Photo Wall (Spherical Depth Field + Virtual Pool + Spotlight)
+   3D photo wall controls and spotlight. The stage and cards live in photowall.css.
    ========================================================================== */
-
-.cs-wall-root {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  user-select: none;
-  touch-action: none;
-  cursor: grab;
-  perspective: 1100px;
-  perspective-origin: 50% 50%;
-}
-
-.cs-wall-root.dragging {
-  cursor: grabbing;
-}
-
-.cs-wall-stage {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-
-.cs-wall-card {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 152px;
-  height: 170px;
-  margin-left: -76px;
-  margin-top: -85px;
-  border-radius: var(--radius-md);
-  padding: 5px;
-  background: rgba(20, 18, 17, 0.72);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  cursor: pointer;
-  will-change: transform, opacity;
-  transition: border-color 180ms var(--ease-out),
-              box-shadow 180ms var(--ease-out);
-}
-
-:root[data-theme="light"] .cs-wall-card {
-  background: rgba(252, 250, 246, 0.84);
-  box-shadow: 0 12px 30px rgba(34, 28, 20, 0.16);
-}
-
-.cs-wall-card:hover {
-  border-color: var(--accent);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1.5px var(--border-accent), 0 0 22px var(--accent-soft);
-  z-index: 20 !important;
-}
-
-.cs-wall-card-media {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: var(--surface-media);
-  display: grid;
-  place-items: center;
-}
-
-.cs-wall-card-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.cs-wall-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 0 3px 1px;
-  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
-}
-
-.cs-wall-card.scrubbing .cs-wall-card-foot {
-  opacity: 0;
-  transform: translateY(3px);
-}
 
 /* Spotlight Embedded Audio/Video Mini Player */
 .cs-mini-player {
@@ -3083,180 +2995,6 @@ button:disabled {
   pointer-events: none;
 }
 
-.cs-wall-card-foot strong {
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cs-wall-card-foot span {
-  font-size: 10px;
-  color: var(--text-muted);
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Minimal 3D Wall HUD (top-left category pill + top-right exit button) */
-.cs-wall-hud-left {
-  position: absolute;
-  top: 16px;
-  left: 18px;
-  z-index: var(--z-floating-bar);
-}
-
-.cs-wall-hud-right {
-  position: absolute;
-  top: 16px;
-  right: 18px;
-  z-index: var(--z-floating-bar);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.cs-wall-pill {
-  height: 34px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface-panel) 78%, transparent);
-  backdrop-filter: blur(16px) saturate(1.12);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-md);
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  transition: background-color var(--dur-instant) var(--ease-out),
-              border-color var(--dur-instant) var(--ease-out),
-              transform var(--dur-instant) var(--ease-press);
-}
-
-.cs-wall-pill:hover {
-  border-color: var(--border-accent);
-  background: color-mix(in srgb, var(--surface-elevated) 88%, transparent);
-}
-
-.cs-wall-pill:active {
-  transform: scale(0.96);
-}
-
-.cs-wall-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  z-index: var(--z-sticky);
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface-panel) 72%, transparent);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  font-size: 11px;
-  pointer-events: none;
-}
-
-/* Center Spotlight Focus Overlay (bidirectional 3D spring enter/exit) */
-.cs-wall-spotlight-shade {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-dropdown);
-  display: grid;
-  place-items: center;
-  padding: 48px 24px;
-  background: rgba(10, 9, 8, 0.34);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-  transition: opacity 240ms var(--ease-out), visibility 0s linear 240ms;
-}
-
-.cs-wall-spotlight-shade.open {
-  opacity: 1;
-  pointer-events: auto;
-  visibility: visible;
-  transition: opacity 240ms var(--ease-out), visibility 0s linear 0s;
-}
-
-.cs-wall-spotlight-card {
-  position: relative;
-  width: min(560px, 90vw);
-  max-height: calc(100vh - 140px);
-  border-radius: var(--radius-lg);
-  padding: 12px;
-  background: color-mix(in srgb, var(--surface-panel) 92%, transparent);
-  backdrop-filter: blur(22px) saturate(1.14);
-  border: 1px solid var(--border-accent);
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.56), 0 0 0 1px var(--accent-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  opacity: 0;
-  transform: perspective(1000px) translate3d(0, 14px, -90px) scale(0.88);
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 220ms var(--ease-out);
-}
-
-.cs-wall-spotlight-shade.open .cs-wall-spotlight-card {
-  opacity: 1;
-  transform: perspective(1000px) translate3d(0, 0, 0) scale(1);
-}
-
-.cs-wall-spotlight-media {
-  position: relative;
-  width: 100%;
-  max-height: min(440px, 56vh);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: var(--surface-media);
-  display: grid;
-  place-items: center;
-}
-
-.cs-wall-spotlight-media img {
-  width: 100%;
-  height: 100%;
-  max-height: min(440px, 56vh);
-  object-fit: contain;
-  display: block;
-}
-
-.cs-wall-spotlight-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 4px;
-}
-
-.cs-wall-spotlight-meta strong {
-  font-size: var(--text-md);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cs-wall-spotlight-meta span {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.cs-wall-spotlight-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-subtle);
-  flex-wrap: wrap;
-}
 
 /* ==========================================================================
    Japanese Minimalist Breathing Logo, Drawer Capsule Handles & Edge Wake
@@ -3584,16 +3322,6 @@ button:disabled {
   50% { transform: scaleY(1); }
 }
 
-.cs-wall-card.has-media-controls {
-  height: 196px;
-  margin-top: -98px;
-}
-
-.cs-wall-card.is-playing {
-  border-color: var(--accent);
-  animation: cs-card-playing-glow 2.2s ease-in-out infinite;
-}
-
 .cs-wall-card-controls {
   display: flex;
   align-items: center;
@@ -3662,15 +3390,7 @@ button:disabled {
 .cs-eq-bars i:nth-child(3) { animation-delay: 280ms; animation-duration: 740ms; }
 .cs-eq-bars i:nth-child(4) { animation-delay: 90ms; animation-duration: 600ms; }
 
-/* Auto-hide bottom hint when Floating Media Dock is open */
-.cs-wall-hint {
-  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
-}
 
-.cs-wall-hint.hidden {
-  opacity: 0;
-  transform: translate(-50%, 8px);
-}
 
 /* ---------- Floating Media Dock (Bottom-center Frosted Capsule) ---------- */
 .cs-media-dock {
@@ -3883,19 +3603,6 @@ button:disabled {
   top: 0;
   left: 16px;
   right: 16px;
-}
-
-.cs-wall-card-media video,
-.cs-wall-spotlight-media video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.cs-wall-spotlight-media video {
-  max-height: min(440px, 56vh);
-  object-fit: contain;
 }
 
 /* ==========================================================================
@@ -5791,23 +5498,7 @@ input[type="range"]::-webkit-slider-runnable-track {
   z-index: 80 !important;
 }
 
-/* 3D PhotoWall Natural Aspect Cards, In-Place Scrub Bar & 3-Way Free Resize Handles */
-.cs-wall-card {
-  display: flex !important;
-  flex-direction: column;
-}
-
-.cs-wall-card .cs-wall-card-media {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: auto !important;
-}
-
-.cs-wall-card .cs-wall-card-foot {
-  flex: 0 0 34px;
-  height: 34px;
-}
-
+/* 3D photo wall playback and resize controls */
 .cs-wall-card.resizing-live {
   z-index: 48 !important;
   box-shadow: 0 0 0 2px var(--accent), 0 18px 46px rgba(0, 0, 0, 0.45) !important;
@@ -6152,15 +5843,7 @@ input[type="range"]::-webkit-slider-runnable-track {
   gap: 6px;
 }
 
-/* 3D PhotoWall: Uncropped Full-Ratio Media Presentation + High-Usability 16px/20px Resize Handles */
-.cs-wall-card .cs-wall-card-media img,
-.cs-wall-card .cs-wall-card-media video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain !important;
-  background: rgba(12, 11, 10, 0.35);
-}
-
+/* 3D PhotoWall: 16px / 20px resize handles */
 .cs-wall-resize-handle {
   z-index: 42 !important;
 }
@@ -8128,6 +7811,14 @@ html[data-window-resize="1"] * {
   width: calc(var(--size-inspector) + var(--drawer-float-gap));
 }
 
+.cs-drawer-shell.right.docked.open[data-initial-dock] {
+  width: 0;
+}
+
+.cs-drawer-shell.right.docked.open[data-initial-dock] > .cs-inspector {
+  transition: none;
+}
+
 .cs-drawer-shell.right.overlay.open {
   width: calc(var(--size-inspector) + var(--drawer-float-gap));
 }
@@ -8234,6 +7925,12 @@ html[data-window-resize="1"] * {
 .cs-sidebar-scroll {
   margin-right: 2px;
   padding: 6px 5px 10px 6px;
+}
+
+/* Leave the first action and shelf visible together at the 700px window height. */
+@media (max-height: 740px) {
+  .cs-sidebar-scroll .cs-side-heading { padding-block: 5px 2px; }
+  .cs-sidebar-scroll :is(.cs-side-item,.cs-folder-row) { height: 27px; }
 }
 
 /* Edge wake handles align vertically with the floating drawer cards and stay safely clear of 5 DIP resize edges
@@ -8990,6 +8687,13 @@ html[data-window-resize="1"] * {
   color: inherit;
 }
 
+/* The nested built-in music label is longer in Japanese and English. */
+.cs-media-category-select .cs-artist-link:where(:lang(ja),:lang(en)) {
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.1;
+  font-size: min(12px, var(--text-base));
+}
 .cs-media-category-row .cs-media-category-select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

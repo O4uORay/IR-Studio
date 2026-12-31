@@ -7,7 +7,7 @@ import {Crop,Scaling,Scan,ArrowUpRight,MousePointer2,Square,Circle,PenLine,Highl
  ImagePlus,Layers,SlidersHorizontal,X,Check,Copy,Undo2,Redo2,Scissors,LayoutTemplate} from 'lucide-react'
 import {invoke} from '../bridge'
 import type {Asset} from '../types'
-import {tr as ui,useInterfaceLanguage} from '../utils/uiLanguage'
+import { tr as ui,useInterfaceLanguage} from '../utils/uiLanguage'
 import {type CreativeLayer as Layer} from '../utils/creativeLayers'
 import {selectCreative,removeCreative,moveCreative,spliceCreative,transformCreative,transformable} from '../utils/creativeOps'
 import {pasteToPrism} from '../utils/creativeExchange'
@@ -50,7 +50,7 @@ function initialPen():MarkStyle{
 }
 export function CreativeBoard({asset,source,recipe:input,registry,close,apply,initialId,startTool,viewer,resume}:Props){
  const drag=useNativeViewerDrag()
- const en=useInterfaceLanguage()==='en',t=(z:string,e:string)=>en?e:z
+ const en=useInterfaceLanguage()==='en',t=(z:string,e:string)=>en?e:ui(z)
  const [initial]=useState<BoardDoc>(()=>({layers:drawingLayers(input.layers),person:input.person,...(viewer?{adjust:viewer.adjust}:{})}))
  const {history,doc,send}=useBoardHistory(initial,resume)
  const [crop,setCrop]=useState<CropState|undefined>(()=>viewer?.start==='crop'?fullCrop():undefined)

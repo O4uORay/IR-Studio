@@ -1,3 +1,4 @@
+import { levelColumnSteps } from './fitMasonryGaps.ts'
 import type { Asset, CardSizeOverride } from '../types'
 
 export const MASONRY_GAP = 12
@@ -497,25 +498,12 @@ export function computeMasonryLayout({
       rows = Math.max(rows, rect.row + rect.rowSpan)
     }
     ordered.sort(order)
-    // Work only on this packing's boxes, never on persisted sizes or coordinates.
-    // Looking back per column keeps this linear, including for spanning lower cards.
+    // Operate on transient slots only. The maps above reference the same boxes.
     if (fillGaps && grid.colCount > 1) {
-      const above: LayoutItem[] = []
-      for (const item of ordered) {
-        const lower = item.box
-        for (let col = lower.col; col < lower.col + lower.colSpan; col++) {
-          const prior = above[col]
-          above[col] = item
-          if (!prior || prior.box.colSpan !== 1 || prior.asset.kind !== 'image') continue
-          const { id, box } = prior
-          const extra = lower.row - box.row - box.rowSpan
-          if (extra <= 0 || extra * (grid.rowUnit + gap) > (box.h - captionHeight) * .35 ||
-              box.rowSpan + extra > MAX_AUTOMATIC_ROW_SPAN || saved?.[id] || slotMap?.[id] ||
-              bentoSizes?.[id] || cardSizes[id] || cardFitModes?.[id] === 'contain') continue
-          box.rowSpan += extra
-          box.h = lower.y - gap - box.y
-        }
-      }
+      const shifted = levelColumnSteps(ordered, grid, captionHeight, minImageRowSpan(grid, captionHeight),
+        MAX_AUTOMATIC_ROW_SPAN, id => !saved?.[id] && !slotMap?.[id] && !bentoSizes?.[id] &&
+          !cardSizes[id] && cardFitModes?.[id] !== 'contain')
+      if (shifted) ordered.sort(order)
     }
     return { ...grid, ordered, positions, positionsById, totalHeight: Math.max(0, rows * (grid.rowUnit + gap) - gap) }
   }

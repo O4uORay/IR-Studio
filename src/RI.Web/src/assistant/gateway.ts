@@ -1,4 +1,5 @@
-import {tr as ui, inEnglish} from '../utils/uiLanguage.ts'
+import { startupIdle } from '../utils/startupIdle.ts'
+import { tr as ui, inEnglish} from '../utils/uiLanguage.ts'
 import {useSyncExternalStore} from 'react'
 import {invoke} from '../bridge'
 
@@ -36,7 +37,9 @@ export function dropGalleryDraft(id:string){
 let loaded:Promise<Settings>|undefined
 export function getSettings():Promise<Settings>{
   if(state.settings)return Promise.resolve(state.settings)
+  const active=generation
   return loaded??=invoke<Settings>('irAssistantSettings').then(settings=>{
+    if(active!==generation)throw new Error('ASSISTANT_DISABLED')
     change({settings,error:settings.warning||''})
     if(settings.rememberHistory&&!state.messages.length){
       void invoke<Message[]>('irAssistantHistory').then(messages=>{
@@ -44,11 +47,16 @@ export function getSettings():Promise<Settings>{
       }).catch(()=>change({error:ui('无法恢复上次对话')}))
     }
     return settings
-  }).finally(()=>{loaded=undefined})
+  }).finally(()=>{if(active===generation)loaded=undefined})
 }
 let pending=Promise.resolve()
 function queue<T>(work:()=>Promise<T>){
-  const run=pending.then(work,work)
+  const active=generation
+  const current=()=>{
+    if(active!==generation)throw new Error('ASSISTANT_DISABLED')
+    return work()
+  }
+  const run=pending.then(current,current)
   pending=run.then(()=>{},()=>{})
   return run
 }
@@ -119,12 +127,13 @@ function discardDrafts(){
   window.dispatchEvent(new Event('ir-assistant-clear-drafts'))
   change({drafts:[]})
 }
-let attached=false
+let generation=0
 export function registerGallery(fn:Handler){
   handle=fn
-  if(!attached&&window.chrome?.webview){
-    attached=true
-    window.chrome.webview.addEventListener('message',({data})=>{
+  const web=window.chrome?.webview
+  const active=++generation
+  const receive=({data}:MessageEvent)=>{
+      if(active!==generation||handle!==fn)return
       if(data?.event==='irAccountProgress'&&state.settings&&state.signingIn){
         change({settings:{...state.settings,accountNotice:String(data.text||'')}})
       }
@@ -141,13 +150,29 @@ export function registerGallery(fn:Handler){
         }
         void dispatch(name,args,scope,source)
           .then(result=>({requestId,result}),e=>({requestId,error:reason(e)}))
-          .then(reply=>invoke('irAssistantResult',reply)).catch(()=>{})
+          .then(reply=>active===generation?invoke('irAssistantResult',reply):undefined).catch(()=>{})
       }
-    })
-    void invoke<Pick<Settings,'enabled'|'scope'>>('irAssistantBootstrap')
-      .then(localAccess=>change({localAccess})).catch(e=>change({error:reason(e)}))
   }
-  return ()=>{if(handle===fn)handle=undefined}
+  web?.addEventListener('message',receive)
+  const boot=web&&startupIdle.defer(()=>{
+    if(state.settings||handle!==fn||active!==generation)return
+    void invoke<Pick<Settings,'enabled'|'scope'>>('irAssistantBootstrap')
+      .then(localAccess=>{if(active===generation)change({localAccess})})
+      .catch(e=>{if(active===generation)change({error:reason(e)})})
+  })
+  return ()=>{
+    boot?.cancel()
+    web?.removeEventListener?.('message',receive)
+    if(handle!==fn||active!==generation)return
+    generation++
+    epoch++
+    turnId=''
+    handle=undefined
+    loaded=undefined
+    history=[]
+    state={signingIn:false,settings:null,drafts:[],busy:false,messages:[],error:'',canUndo:false}
+    listeners.forEach(f=>f())
+  }
 }
 async function dispatch(name:string,args:Record<string,unknown>,scope:Settings['scope'],source:Source){
   const access=state.settings??state.localAccess
@@ -184,7 +209,7 @@ async function localCommand(text:string){
   if(cmd==='/统计'){
     const a=await runTool('ir_status')
     if(!a.total&&state.settings?.scope==='selection')return ui('还没有可用的选中项。请先在图库选择素材，或在设置中切换到「可见素材」。')
-    return inEnglish()?'Total: '+a.total+' · Images: '+a.image+' · Videos: '+a.video+' · Audio: '+a.audio+' · Selected: '+a.selected:'当前范围共 '+a.total+' 项，图片 '+a.image+'、视频 '+a.video+'、音频 '+a.audio+'。已选 '+a.selected+' 项。'
+    return inEnglish()?'Total: '+a.total+' · Images: '+a.image+' · Videos: '+a.video+' · Audio: '+a.audio+' · Selected: '+a.selected:ui('当前范围共 {} 项，图片 {}、视频 {}、音频 {}。已选 {} 项。',a.total,a.image,a.video,a.audio,a.selected)
   }
   if(cmd==='/相册'){
     const r=await runTool('ir_albums')
@@ -192,15 +217,15 @@ async function localCommand(text:string){
   }
   if(['/搜索','/选中','/无标签'].includes(cmd)){
     const r=await runTool('ir_search',{query:value,selected:cmd==='/选中',untagged:cmd==='/无标签',limit:20})
-    return (r.warning?r.warning+'\n':'')+(inEnglish()?'Found '+r.total+' items'+(r.total>20?' (first 20 shown)':'')+'\n':'找到 '+r.total+' 项'+(r.total>20?'，显示前 20 项':'')+'。\n')+r.items.map((a:{name:string})=>'· '+a.name).join('\n')
+    return (r.warning?r.warning+'\n':'')+(inEnglish()?'Found '+r.total+' items'+(r.total>20?' (first 20 shown)':'')+'\n':(r.total>20?ui('找到 {} 项，显示前 20 项。',r.total):ui('找到 {} 项。',r.total))+'\n')+r.items.map((a:{name:string})=>'· '+a.name).join('\n')
   }
   const actions:Record<string,string>={'/整理':'album','/歌手':'artist','/专辑':'musicAlbum','/标签':'tag','/音乐':'music','/备注':'note'}
-  if(!Object.hasOwn(actions,cmd))return inEnglish()?'Local commands: /stats, /search query, /untagged, /selected, /albums, /organize name, /tag text, /note text, /music, /artist, /album':'本地命令：/统计、/搜索 关键词、/无标签、/选中、/相册、/整理 相册名、/标签 词、/备注 内容、/音乐、/歌手、/专辑'
+  if(!Object.hasOwn(actions,cmd))return inEnglish()?'Local commands: /stats, /search query, /untagged, /selected, /albums, /organize name, /tag text, /note text, /music, /artist, /album':ui('本地命令：/统计、/搜索 关键词、/无标签、/选中、/相册、/整理 相册名、/标签 词、/备注 内容、/音乐、/歌手、/专辑')
   if(['/整理','/标签','/备注'].includes(cmd)&&!value)throw Error(ui('请在命令后加空格和内容'))
   const r=await runTool('ir_search',{selected:true,limit:100})
   if(!r.total||r.total>100)throw Error(ui('请在图库选中 1–100 个可见素材'))
   const draft=await runTool('ir_organize',{ids:r.items.map((i:{id:number})=>i.id),action:actions[cmd],value})
-  return draft.summary+(inEnglish()?'\nReview and confirm the draft.':'\n请在草稿卡片中核对并确认。')
+  return draft.summary+(inEnglish()?'\nReview and confirm the draft.':ui('\n请在草稿卡片中核对并确认。'))
 }
 let turnId=''
 let history:Message[]=[]
@@ -239,7 +264,7 @@ export function stopChat(){
   const requestId=turnId
   turnId=''
   const messages=state.messages.slice()
-  messages[messages.length-1]={role:'assistant',content:(messages.at(-1)?.content||'')+(inEnglish()?'\nStopped':'\n已停止')}
+  messages[messages.length-1]={role:'assistant',content:(messages.at(-1)?.content||'')+(inEnglish()?'\nStopped':ui('\n已停止'))}
   change({busy:false,messages})
   void invoke('irAssistantStop',{requestId}).catch(()=>{})
 }

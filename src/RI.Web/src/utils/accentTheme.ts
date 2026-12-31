@@ -40,7 +40,7 @@ export const ACCENT_STORAGE_KEY = 'ir-accent-theme-v1'
 
 export const DEFAULT_ACCENT_THEME: AccentThemeConfig = {
   mode: 'solid',
-  primary: '#d99b43',
+  primary: '#3b82f6',
   secondary: '#e86f51'
 }
 
@@ -155,7 +155,11 @@ export function computeAccentCssVars(
     baseAccent = mixHex(start, end, 0.35)
     hoverAccent = isLight ? mixHex(baseAccent, '#1a1612', 0.12) : mixHex(baseAccent, '#ffffff', 0.12)
   } else if (isDefault) {
-    // Preserve the exact curated warm-amber baseline across dark & light themes
+    // Keep the blue preset solid in components consuming gradient tokens too.
+    start = end = baseAccent = cfg.primary
+    hoverAccent = mixHex(baseAccent, '#ffffff', .10)
+  } else if (cfg.primary === '#d99b43') {
+    // A stored warm-amber choice retains its original dark and light treatments.
     start = isLight ? '#c68937' : '#edb664'
     end = isLight ? '#935c19' : '#bf7d28'
     baseAccent = isLight ? '#b47b2b' : '#d99b43'
@@ -170,9 +174,9 @@ export function computeAccentCssVars(
     hoverAccent = isLight ? mixHex(base, '#1c1510', 0.12) : mixHex(base, '#ffffff', 0.14)
   }
 
-  const ink = isDefault && isLight ? '#ffffff' : pickContrastInk(start, end)
+  const ink = isDefault ? '#12141b' : pickContrastInk(start, end)
   // Keep the same hue as the theme, but ensure small action labels have at least 4.5:1 contrast.
-  const darkText = relativeLuminance(baseAccent) >= .28
+  const darkText = isDefault || relativeLuminance(baseAccent) >= .28
   let actionFill = baseAccent
   const actionInk = darkText ? '#12141b' : '#ffffff'
   const foreground = relativeLuminance(actionInk)

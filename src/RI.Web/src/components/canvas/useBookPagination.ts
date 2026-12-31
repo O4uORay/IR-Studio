@@ -1,3 +1,4 @@
+import {pageAtOffset} from '../../utils/bookSheets.ts'
 import {mountFold,nextSpread,sheetFactory,spreadStart} from './paperFold'
 import type {ReadingMode} from '../../utils/notebookBookshelfModel'
 import {paperSound,getPaperSettings} from '../../utils/bookSound'
@@ -38,7 +39,11 @@ function paginate(article:HTMLElement,height:number) {
     const owner=el.closest<HTMLElement>('[id^=book-]')
     const id=owner?.id.slice(5)??'', start=Number(el.dataset.line??0)
     const add=(top:number,line=0)=>{
-      if(top>pages.at(-1)!.top)pages.push({top,anchor:()=>({id,offset:start+lineStart(el,line)})})
+      if(top<=pages.at(-1)!.top)return
+      // Cache only for this measured page. A fresh pagination discards all
+      // anchors, including the expensive DOM Range search for a line break.
+      let anchor: Place | undefined
+      pages.push({top,anchor:()=>anchor??={id,offset:start+lineStart(el,line)}})
     }
     const nextSection=owner?.dataset.sheetId??''
     if(nextSection!==section){add(y);section=nextSection}
@@ -57,7 +62,35 @@ function paginate(article:HTMLElement,height:number) {
   return pages
 }
 
-export function useBookPagination(pane:RefObject<HTMLDivElement|null>,book:string,edit:boolean,blocked:boolean,search:string,mode:ReadingMode,content:unknown) {
+function blockAtReadingLine(article:HTMLElement,y:number) {
+  const blocks=article.querySelectorAll<HTMLElement>(':scope > [id^="book-"]')
+  let lo=0,hi=blocks.length
+  while(lo<hi){
+    const mid=(lo+hi)>>>1
+    if(blocks[mid].getBoundingClientRect().bottom<y)lo=mid+1
+    else hi=mid
+  }
+  return blocks[lo]
+}
+
+// ResizeObserver can report the scroll view and the article in different
+// deliveries. Read their final sizes once per paint, outside the observer.
+function observeReadingSize(view:HTMLElement, article:HTMLElement, measure:()=>void) {
+  let frame = 0
+  function schedule() {
+    if (frame) return
+    frame = requestAnimationFrame(() => { frame = 0; measure() })
+  }
+  const observer = new ResizeObserver(schedule)
+  observer.observe(view)
+  observer.observe(article)
+  return () => {
+    observer.disconnect()
+    if (frame) cancelAnimationFrame(frame)
+  }
+}
+
+export function useBookPagination(pane:RefObject<HTMLDivElement|null>,book:string,edit:boolean,blocked:boolean,search:string,mode:ReadingMode,content:unknown,opening=false,scrollPages=false) {
   const scroll=mode==='scroll'
   const {speed=1.5,effect='curl'}=getPaperSettings()
   const place=useRef<Place>(readPlace(book)??{id:'',offset:0})
@@ -205,62 +238,81 @@ export function useBookPagination(pane:RefObject<HTMLDivElement|null>,book:strin
       if(save)rememberPlace(book,pos)
       return
     }
-    let n=0
-    while(n+1<pages.current.length && pages.current[n+1].top<=y)n++
-    display(n)
+    display(pageAtOffset(pages.current,y))
     if(save)rememberPlace(book,pos)
   }
   useLayoutEffect(()=>{
     const el=pane.current!
+    const leaf=el.parentElement!
+    function setSpread(width:number) {
+      const margin=Math.max(18,Math.min(48,width*.036))
+      // Keep room for 16 full-width glyphs at 15px with .02em tracking.
+      wide.current=mode==='spread' && width/2-2*margin>=16*15*1.02
+      leaf.classList.toggle('bk-dual',wide.current)
+    }
+    // Size the empty leaf before its first paragraphs arrive. Typesetting
+    // at full width first would force the whole book to wrap a second time.
+    if(opening){setSpread(leaf.clientWidth);return}
     if(scroll){
       measured.current=null
       el.parentElement!.classList.remove('bk-dual')
       const article=el.querySelector('article')!
       const measureScroll=()=>{
-        pages.current=paginate(article,Math.max(100,el.clientHeight-36))
+        const content=latestContent.current
+        const h=el.clientHeight
+        const shape=[el.clientWidth,h,article.offsetHeight].join(':')
+        if(measured.current?.shape===shape && measured.current.content===content)return
+        measured.current={shape,content,mode,article}
+        pages.current=paginate(article,Math.max(100,h-36))
         layoutChanged(n=>n+1)
       }
-      const observer=new ResizeObserver(measureScroll)
-      observer.observe(el);observer.observe(article)
+      // A plain continuous reader has no page numbers. Only the journal
+      // needs a page map to anchor drawings in this mode.
       el.style.height='';el.style.left=''
-      measureScroll()
+      const disconnect=scrollPages?observeReadingSize(el,article,measureScroll):undefined
+      if(scrollPages)measureScroll()
+      else {pages.current=[];print.current=null}
       locate(place.current,null,false)
       let timer=0
-      function track(){
+      function track(closing=false){
+        timer=0
         if(el.scrollTop===jumpTop.current)return
         jumpTop.current=null
         const view=el.getBoundingClientRect()
-        const node=document.elementFromPoint(view.left+view.width/2,view.top+26)?.closest<HTMLElement>('[id^="book-"]')??
-          Array.from(el.querySelectorAll<HTMLElement>('[id^="book-"]')).find(block=>block.getBoundingClientRect().bottom>=view.top+26)
+        // Margins, floating tools or the journal can cover the hit point.
+        // Fall back to a bounded search over direct, document-ordered blocks.
+        const hit=document.elementFromPoint(view.left+view.width/2,view.top+26)?.closest<HTMLElement>('[id^="book-"]')
+        const node=hit&&el.contains(hit)?hit:blockAtReadingLine(article,view.top+26)
         if(!node||!el.contains(node))return
-        if(el.scrollTop<4){focusPlace({id:'',offset:0});rememberPlace(book,place.current);return}
+        if(el.scrollTop<4){if(!closing)focusPlace({id:'',offset:0});rememberPlace(book,{id:'',offset:0});return}
         let offset=0
         for(const p of node.querySelectorAll<HTMLElement>('[data-line]')){
           const dy=view.top+26-p.getBoundingClientRect().top
           if(dy<0)break
           offset=Number(p.dataset.line)+(p.tagName==='P'?lineStart(p,Math.floor(dy/32)):0)
         }
-        focusPlace({id:node.id.slice(5),offset})
-        rememberPlace(book,place.current)
+        const anchor={id:node.id.slice(5),offset}
+        if(!closing)focusPlace(anchor)
+        rememberPlace(book,anchor)
       }
       const onScroll=()=>{clearTimeout(timer);timer=window.setTimeout(track,110)}
       el.addEventListener('scroll',onScroll)
-      return ()=>{observer.disconnect();clearTimeout(timer);el.removeEventListener('scroll',onScroll)}
+      return ()=>{
+        disconnect?.()
+        if(timer){clearTimeout(timer);if(el.isConnected&&el.clientHeight&&el.scrollTop!==jumpTop.current)track(true)}
+        el.removeEventListener('scroll',onScroll)
+      }
     }
-    const leaf=el.parentElement!
     const article=el.querySelector('article')!
     const measure=()=>{
       const content=latestContent.current
       const width=leaf.clientWidth,h=leaf.clientHeight-34
       if(h<64)return
-      const margin=Math.max(18,Math.min(48,width*.036))
-      // Keep room for 16 full-width glyphs at 15px with .02em tracking.
-      wide.current=mode==='spread' && width/2-2*margin>=16*15*1.02
-      leaf.classList.toggle('bk-dual',wide.current)
+      setSpread(width)
       const shape=[width,h,article.offsetHeight].join(':')
       const cache=measured.current
       if(cache?.shape===shape&&cache.content===content&&cache.article===article&&cache.mode===mode){
-        if(!print.current)display(activePage.current)
+        if(wide.current&&!print.current)display(activePage.current)
         return
       }
       print.current=null
@@ -278,15 +330,13 @@ export function useBookPagination(pane:RefObject<HTMLDivElement|null>,book:strin
       if(r.bottom<=view.top||r.top>=view.bottom)locate({id:block.id.slice(5),offset:0})
     }
     el.addEventListener('focusin',focus)
-    const observer=new ResizeObserver(measure)
-    observer.observe(leaf)
-    observer.observe(article)
-    return ()=>{el.removeEventListener("focusin",focus);observer.disconnect();stopFold()
+    const disconnect=observeReadingSize(leaf,article,measure)
+    return ()=>{el.removeEventListener("focusin",focus);disconnect();stopFold()
       print.current=null
       leaf.querySelector(':scope > .bk-sheet')?.remove()}
-  },[edit,book,search,mode])
+  },[edit,book,search,mode,opening,scrollPages])
   useLayoutEffect(()=>{
-    if(scroll||!pane.current||measured.current?.content===content)return
+    if(opening||scroll||!pane.current||measured.current?.content===content)return
     const el=pane.current
     const field=document.activeElement
     if(!pending.current&&field instanceof HTMLTextAreaElement && el.contains(field)){
@@ -298,7 +348,7 @@ export function useBookPagination(pane:RefObject<HTMLDivElement|null>,book:strin
     measured.current={article,content,mode,shape:[leaf.clientWidth,leaf.clientHeight-34,article.offsetHeight].join(':')}
     pages.current=paginate(article,leaf.clientHeight-36)
     locate(place.current,null,false)
-  },[content,edit,mode])
+  },[content,edit,mode,opening])
   useLayoutEffect(()=>{
     const task=pending.current
     if(!task||!pane.current)return

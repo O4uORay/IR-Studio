@@ -27,7 +27,7 @@ internal static class SketchbookStorage
     private static string ValidateId(string id, string label)
     {
         if (string.IsNullOrWhiteSpace(id) || !SafeIdRegex.IsMatch(id))
-            throw new ArgumentException((global::IRSnap.InterfaceLanguage.English ? $"Invalid {label} ID." : $"无效的{label}标识。"));
+            throw new ArgumentException((global::IRSnap.NativeStrings.Format("无效的{0}标识。", label)));
         return id;
     }
 
@@ -127,9 +127,7 @@ internal static class SketchbookStorage
         var defaultTitle = global::IRSnap.InterfaceLanguage.Text("画册", "Sketchbook");
         var cleanTitle = Regex.Replace(suggestedTitle ?? defaultTitle, @"[\\/:*?""<>|]+", "_").Trim();
         if (string.IsNullOrWhiteSpace(cleanTitle)) cleanTitle = defaultTitle;
-        var fileName = global::IRSnap.InterfaceLanguage.English
-            ? $"{cleanTitle}-page-{Math.Max(1, pageNumber)}.png"
-            : $"{cleanTitle}-第{Math.Max(1, pageNumber)}页.png";
+        var fileName = IRSnap.NativeStrings.Format("{0}-第{1}页.png",cleanTitle,Math.Max(1,pageNumber));
 
         var dialog = new Microsoft.Win32.SaveFileDialog
         {

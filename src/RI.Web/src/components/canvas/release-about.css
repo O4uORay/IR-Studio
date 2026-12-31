@@ -19,12 +19,6 @@
 .ir-signed details p,.ir-signed-links {margin-left:18px}
 .ir-contact {margin:0 0 8px;gap:3px}
 .ir-contact span {user-select:text;font-weight:550}
-.ir-release-actions,.ir-release-actions label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.ir-release-controls{padding:7px 0 3px;font-size:var(--text-xs)}
-.ir-release-controls small{margin:1px 0 4px}
-.ir-release-notice{position:fixed;right:20px;bottom:22px;z-index:80;max-width:min(350px,88vw);padding:16px;border-radius:15px;background:var(--surface-elevated);color:var(--text-primary);box-shadow:0 6px 36px #10133224}
-.ir-release-notice button{border:0;background:none;color:var(--accent);cursor:pointer}
-.ir-release-notice p,.ir-release-controls details p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:145px;overflow:auto}
 .ir-signed-result:not(:empty) {font-size:var(--text-xs);color:var(--accent);margin:4px 0 8px}
 
 .ir-author-dialog {width:min(414px,90vw);max-height:85vh;margin:auto;padding:0;border-radius:18px;background:var(--surface-elevated);color:var(--text-primary);border:1px solid var(--border-subtle);box-shadow:0 15px 55px #13183238}

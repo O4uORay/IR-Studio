@@ -1,6 +1,18 @@
 import {uid,type Book,type Block} from './notebookBookshelfModel.ts'
 
 type Anchor={id:string;offset:number}
+// Page starts are strictly increasing. An exact match belongs to the
+// new page. Clamp offsets outside the article to the closest page.
+export function pageAtOffset(pages:readonly {top:number}[],y:number) {
+  let lo=0,hi=pages.length
+  while(lo<hi){
+    const mid=(lo+hi)>>>1
+    if(pages[mid].top<=y)lo=mid+1
+    else hi=mid
+  }
+  return Math.max(0,lo-1)
+}
+
 export function pageNumber(value:string,total:number){
   if(!/^\d+$/.test(value.trim()))return null
   const n=Number(value)

@@ -4,7 +4,7 @@ IR Studio · 隐私说明
 
 独立查看器可以读取同目录的媒体和字幕。最近播放、进度、按目录保存的偏好、模板和封面可能包含本地路径。可关闭连续浏览、清理播放历史。浏览默认不把文件加入素材库。勾选自动引用或手动收录后，素材库将记录源文件位置。编辑时可能生成本地合成图和临时转码。完整 .irprism 包含原图和图层数据，.ircut 可含源文件路径。分享前请检查另存的成图或视频。
 
-查看器、Prism 和 Cut 会在当前本机配置中保留编辑草稿，可能包括文件名、路径、图层、文字、时间轴和素材引用。在各自的「本地草稿」中管理记录。删除草稿不会删除源素材、引用资源、播放历史、正式工程或备份。私密相册用于隐藏，不能代替磁盘加密。卸载保留数据和缓存。
+查看器、Prism 和 Cut 会在当前本机配置中保留编辑草稿，可能包括文件名、路径、图层、文字、时间轴和素材引用。在各自的「本地草稿」中管理记录。删除草稿不会删除源素材、引用资源、播放历史、正式工程或备份。私密相册用于隐藏，不能代替磁盘加密。卸载默认保留数据和缓存。选择彻底卸载会永久删除安装目录及其中的所有文件，请事先移走个人文件。只有另行勾选才会清理经验证的外置数据或缓存目录。
 
 本地诊断记录版本、时间、事件代码、运行环境和必要的性能数据。它不会自动上传或截屏。可在“偏好设置 → 状态与关于”预览、生成和清理报告。只分享自己检查过的 IR-Report-*.zip。留存上限为 7 天、10 份，在程序运行时清理。自己另存的副本需要自行管理。
 
@@ -22,7 +22,7 @@ Your library, notes and projects stay on your device. Keep the data folder priva
 
 The viewer can read neighboring files and subtitles. Recent playback, progress, folder settings, templates and covers may contain local paths. You can disable folder browsing or clear playback history. By default, the viewer adds no files to the library. Manual or automatic references record source locations. Editing can create local composites and temporary transcodes. Complete .irprism snapshots contain original files and layers. An .ircut project may include file paths. Review rendered media before sharing.
 
-The viewer, Prism and Cut retain local project drafts in your current profile. These can contain file names, paths, text, layers, timelines and asset references. Manage them under Local drafts in each editor. Removing a draft does not remove files, linked resources, history, saved projects or backups. Private albums hide items without encrypting them. Uninstalling leaves data and caches in place.
+The viewer, Prism and Cut retain local project drafts in your current profile. These can contain file names, paths, text, layers, timelines and asset references. Manage them under Local drafts in each editor. Removing a draft does not remove files, linked resources, history, saved projects or backups. Private albums hide items without encrypting them. Uninstall keeps data and caches by default. Full removal permanently deletes everything inside the installation folder. Move personal files out first. Verified external data and cache folders require separate selection.
 
 Local reports contain version, timing, event codes, environment and performance details. IR does not automatically upload reports or capture your screen for diagnostics. Use Preferences → About to review, generate or clear reports. Share only IR-Report-*.zip files you have checked. IR retains up to 10 reports for up to 7 days, cleaned while the app runs. Manage any copies you save separately.
 

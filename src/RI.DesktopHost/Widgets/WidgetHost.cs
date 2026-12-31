@@ -67,6 +67,11 @@ internal sealed class WidgetHost : IDisposable
         foreach(var w in windows.Values)DesktopResidence.Raise(w);
         if(island!=null)DesktopResidence.Raise(island);
     }
+    internal void RefreshLanguage()
+    {
+        foreach (var window in windows.Values) window.RefreshLanguage();
+        island?.RefreshLanguage();
+    }
     internal bool IslandActive=>island?.IsVisible==true;
     internal bool IslandDuck=>IslandActive&&layout.Items.Any(i=>i.Kind=="island"&&i.Island?.Duck==true);
     internal void ClearPlayer()=>island?.UpdateMusic(JsonSerializer.SerializeToElement(new {
@@ -75,7 +80,8 @@ internal sealed class WidgetHost : IDisposable
     private readonly Dictionary<string,WidgetWindow> windows = new();
     private readonly DispatcherTimer seconds = new() { Interval=TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer save = new() { Interval=TimeSpan.FromMilliseconds(350) };
-    private readonly string file = Path.Combine(DatabaseFactory.DataDirectory,"desktop-widgets-v1.json");
+    internal static string LayoutPath => Path.Combine(DatabaseFactory.DataDirectory,"desktop-widgets-v1.json");
+    private readonly string file = LayoutPath;
     private WidgetLayout layout = new([]);
     private bool dirty,failed,disposed;
     internal bool Keep => layout.Keep && layout.Items.Any(i=>i.Visible);
@@ -121,7 +127,8 @@ internal sealed class WidgetHost : IDisposable
         catch(Exception){ failed=true; }
     }
 
-    internal object State()=>new { layout.Items,layout.Hidden,layout.Keep,failed,
+    internal object State()=>State(layout,failed);
+    internal static object State(WidgetLayout layout, bool failed)=>new { layout.Items,layout.Hidden,layout.Keep,failed,
         startup=!App.TestRunUsesIsolatedData && IR.Components.FileIntegration.WidgetStartup(AppContext.BaseDirectory) };
     private void Changed()
     {
@@ -155,7 +162,7 @@ internal sealed class WidgetHost : IDisposable
         owner.WidgetEvent(action,data);
     }
     internal void Control(string op,string id=""){
-        if(failed)return;
+        if(failed||disposed)return;
         if(island?.HasDraft==true&&(op=="hideAll"||op=="hide"&&layout.Items.Any(c=>c.Id==id&&c.Kind=="island"))){RevealDrafts();return;}
         switch(op){
             case "foldToIsland":
@@ -226,6 +233,7 @@ internal sealed class WidgetHost : IDisposable
 
     internal object Request(JsonElement args)
     {
+        ObjectDisposedException.ThrowIf(disposed,this);
         var op=args.GetProperty("op").GetString();
         if(op=="get"){if(!failed)Apply();return State();}
         if(op=="audible")return island?.Audible??true;
@@ -304,8 +312,16 @@ internal sealed class WidgetHost : IDisposable
         return State();
     }
 
+    internal void PrepareDisable()
+    {
+        if (HasDraft) { RevealDrafts(); throw new InvalidOperationException("WIDGET_DRAFT"); }
+        Flush();
+        if (dirty) throw new IOException("WIDGET_SAVE_FAILED");
+    }
+
     public void Dispose()
     {
+        if(disposed)return;
         disposed=true;sheet?.Finish();residence.Dispose();seconds.Stop();Flush();island?.Release();island=null;
         foreach(var w in windows.Values)w.Release();
         windows.Clear();
@@ -322,5 +338,16 @@ public partial class MainWindow
         try{WebView.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { @event="desktopWidget",action,data },_json));}
         catch(InvalidOperationException){ }
     }
-    private object WidgetRequest(JsonElement args)=>(_widgets??=new WidgetHost(this)).Request(args);
+    private object WidgetRequest(JsonElement args)
+    {
+        if (!WidgetsEnabled) throw new InvalidOperationException("WIDGETS_DISABLED");
+        // The gallery asks for state on every launch. Leave timers and native hooks
+        // unallocated until a layout exists or the user requests an action.
+        if (_widgets is null && args.GetProperty("op").GetString() == "get" && !File.Exists(WidgetHost.LayoutPath))
+        {
+            PushIslandAvailability();
+            return WidgetHost.State(new WidgetLayout([]), false);
+        }
+        return (_widgets ??= new WidgetHost(this)).Request(args);
+    }
 }

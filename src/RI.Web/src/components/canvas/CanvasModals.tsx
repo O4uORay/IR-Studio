@@ -1,23 +1,28 @@
+import { addText } from './AddAssetsShared'
+import { AddFlowPicker, AddMaterialPanel, type AddFlowMode } from './AddMaterialPanel'
 import {DropPreferences} from './DropPreferences'
 import { BackgroundColor } from './BackgroundColor'
 import type { Framing } from '../../utils/backgroundSettings.ts'
 import {AssistantSettings} from '../../assistant/Settings'
+import {StudioOptionsSettings} from './StudioOptionsSettings'
+import {useStudioFeature} from '../../hooks/useStudioFeature.ts'
 import {AssistantHost,openAssistant} from '../../assistant/Island'
 import {Sparkles as AssistantIcon} from 'lucide-react'
 import { tr as ui } from '../../utils/uiLanguage.ts'
 import { useInterfaceLanguage, acceptHostLanguage, type UiLanguage } from '../../utils/uiLanguage'
+import { uiLanguageOptions } from '../../utils/i18n/languages'
 import '../../styles/prismPreferences.css'
 import { PreferenceFonts } from './PreferenceFonts'
 import { SettingSlider } from '../SettingSlider'
 import { CloseButton } from '../CloseButton'
-import { MusicSettings } from '../../music/MusicDesktop'
+import { GeneralCloseSettings, MusicSettings } from '../../music/MusicDesktop'
 import {InkSettings} from './InkSettings'
 import {PenTool as InkIcon} from 'lucide-react'
 import { ManualRecovery } from './ManualRecovery'
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
-  ArrowLeftRight, Camera, Check, CircleHelp, Folder, FolderOpen, Image as ImageIcon, ImagePlus, Keyboard,
-  ChevronDown, Moon, Music2, Palette, Pin, Play, Plus, RotateCcw, Settings, ShieldCheck, Sun, Trash2, Upload
+  ArrowLeftRight, Camera, Check, CircleHelp, Folder, Image as ImageIcon, ImagePlus, Keyboard, SlidersHorizontal,
+  ChevronDown, Moon, Music2, Palette, Play, Plus, RotateCcw, Settings, Sun, Trash2
 } from 'lucide-react'
 import {
   getExportDefaults,
@@ -170,6 +175,8 @@ export function CanvasModals({
   openTarget, onOpenTarget,
   cardDisplay = DEFAULT_CARD_DISPLAY_SETTINGS,
   onClose,
+  prepareUpdate,
+  onBrowse,
   onAddFiles,
   onAddFolder,
   onDone,
@@ -206,6 +213,8 @@ export function CanvasModals({
   onOpenTarget: (target: 'standalone' | 'embedded') => void
   cardDisplay?: PersistedCardDisplaySettings
   onClose: () => void
+  prepareUpdate: () => Promise<boolean>
+  onBrowse: () => void
   onAddFiles: () => void
   onAddFolder: () => void
   onDone: (message: string) => void | Promise<void>
@@ -222,8 +231,8 @@ export function CanvasModals({
   hotkeys?: HotkeySettings
   globalHotkeyStatus?: GlobalHotkeyStatus
   onChangeHotkeys?: (settings: HotkeySettings) => void
-  addFlowMode?: 'dialog' | 'direct' | 'files'
-  onChangeAddFlowMode?: (mode: 'dialog' | 'direct' | 'files') => void
+  addFlowMode?: AddFlowMode
+  onChangeAddFlowMode?: (mode: AddFlowMode) => void
   onError: (msg: string) => void
 }) {
   const [cachedType, setCachedType] = useState<AppModal>('none')
@@ -241,6 +250,7 @@ export function CanvasModals({
   const [imageUrl, setImageUrl] = useState('')
   const [isPublic, setPublic] = useState(false)
   const language = useInterfaceLanguage()
+  const assistantEnabled = useStudioFeature('assistant')
   const [savingLanguage, setSavingLanguage] = useState(false)
   const [languageError, setLanguageError] = useState(false)
   const changeLanguage = async (next: UiLanguage) => {
@@ -255,10 +265,9 @@ export function CanvasModals({
     finally { setSavingLanguage(false) }
   }
   const [shortcutGroup,setShortcutGroup]=useState<'editors'|'general'>('editors')
-  const [settingsTab, setSettingsTab] = useState<'appearance' | 'library' | 'snap' | 'advanced' | 'status' | 'hotkeys' | 'ink' | 'music' | 'assistant'>('appearance')
-  const [dropActive, setDropActive] = useState(false)
+  const [settingsTab, setSettingsTab] = useState<'general' | 'appearance' | 'library' | 'snap' | 'advanced' | 'status' | 'hotkeys' | 'ink' | 'music' | 'assistant'>('general')
   useEffect(() => {
-    const assistant = () => setSettingsTab('assistant')
+    const assistant = () => { if(assistantEnabled)setSettingsTab('assistant') }
     window.addEventListener('ir-assistant-settings',assistant)
     const lyrics = () => setSettingsTab('music')
     const snap = () => setSettingsTab('snap')
@@ -269,12 +278,15 @@ export function CanvasModals({
       window.removeEventListener('ir-lyrics-settings', lyrics)
       window.removeEventListener('ir-snap-settings', snap)
     }
-  }, [])
+  }, [assistantEnabled])
+  useEffect(()=>{
+    if(!assistantEnabled&&settingsTab==='assistant')setSettingsTab('general')
+  },[assistantEnabled,settingsTab])
   const [exportDirs, setExportDirs] = useState<{ screenshotExportDir?: string; gifExportDir?: string }>({})
   const [defaultExportDirs, setDefaultExportDirs] = useState<{ screenshotDir: string; gifDir: string } | null>(null)
 
   useEffect(() => {
-    if (type !== 'settings') return
+    if (type !== 'settings' || settingsTab !== 'library') return
     let alive = true
     const cached = normalizeVideoPlaybackSettings(
       safeGetJson<PersistedVideoPlaybackSettings>(VIDEO_PLAYBACK_STORAGE_KEY, DEFAULT_VIDEO_PLAYBACK_SETTINGS)
@@ -296,7 +308,7 @@ export function CanvasModals({
       if (alive && defs) setDefaultExportDirs(defs)
     }).catch(() => {})
     return () => { alive = false }
-  }, [type])
+  }, [type, settingsTab])
 
   const updateExportDirPreference = async (field: 'screenshotExportDir' | 'gifExportDir', nextDir?: string) => {
     const saved = await loadHostUiSettings().catch(() => null)
@@ -315,12 +327,16 @@ export function CanvasModals({
     })
   }
 
+  const fontRequest = useRef<Promise<string[]> | undefined>(undefined)
   useEffect(() => {
-    if (type !== 'settings' || systemFonts.length > 0) return
-    void getSystemFonts()
-      .then(list => { if (Array.isArray(list)) setSystemFonts(list) })
-      .catch(() => {})
-  }, [type, systemFonts.length])
+    if (type !== 'settings' || settingsTab !== 'appearance' || systemFonts.length > 0) return
+    let active = true
+    fontRequest.current ??= getSystemFonts()
+    void fontRequest.current.then(list => {
+      if (active && Array.isArray(list)) setSystemFonts(list)
+    }).catch(() => { fontRequest.current = undefined })
+    return () => { active = false }
+  }, [type, settingsTab, systemFonts.length])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const focalDraggingRef = useRef(false)
 
@@ -373,12 +389,12 @@ export function CanvasModals({
 
   return (
     <>
-    <AssistantHost blocked={isOpen}/>
+    {assistantEnabled&&<AssistantHost blocked={isOpen}/>}
     <AnchoredModal
       open={isOpen}
       anchor={anchor}
       sizeClass={sizeClass}
-      modalClassName={active === 'settings' ? 'ir-preferences' : ''}
+      modalClassName={active === 'resource' ? 'ir-aa-entry-modal' : active === 'settings' ? 'ir-preferences' : ''}
       draggable={active === 'settings'}
       softBackdrop={active === 'settings'}
       onClose={onClose}
@@ -388,128 +404,24 @@ export function CanvasModals({
           {active === 'resource' && (
             <>
               <div className="cs-modal-head">
-                <span>{ui("添加素材")}</span>
-                <CloseButton label={ui("关闭添加素材窗口")} size={16} onClick={onClose} />
+                <span>{addText("添加素材")}</span>
+                <CloseButton label={addText("关闭添加素材窗口")} size={16} onClick={onClose} />
               </div>
-              <div className="d04-add-modal">
-                <div className="d04-add-mode-bar">
-                  <span>{ui("添加素材时")}</span>
-                  <div className="d04-seg" role="tablist" aria-label={ui("添加素材入口方式")}>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={addFlowMode === 'dialog'}
-                      className={addFlowMode === 'dialog' ? 'active' : ''}
-                      onClick={() => onChangeAddFlowMode?.('dialog')}
-                    >
-                      {ui("打开拖放窗口")}
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={addFlowMode==='files'} className={addFlowMode==='files'?'active':''} onClick={()=>onChangeAddFlowMode?.('files')}>{ui("选择文件")}</button>
-                    <button type="button" role="tab" aria-selected={addFlowMode === 'direct'}
-                      className={addFlowMode === 'direct' ? 'active' : ''}
-                      onClick={() => onChangeAddFlowMode?.('direct')}
-                    >
-                      {ui("直接选择文件夹")}
-                    </button>
-                  </div>
-                </div>
-
-                {addFlowMode === 'dialog' ? (
-                  <>
-                    <div
-                      className={`d04-dropzone ${dropActive ? 'dragging' : ''}`}
-                      onDragOver={e => { e.preventDefault(); setDropActive(true) }}
-                      onDragLeave={() => setDropActive(false)}
-                      onDrop={e => {
-                        e.preventDefault()
-                        setDropActive(false)
-                        // FolderImport handles native files in the capture phase.
-                      }}
-                    >
-                      <div className="d04-drop-icon">
-                        {dropActive ? <Upload size={22} /> : <FolderOpen size={22} />}
-                      </div>
-                      <strong>
-                        {dropActive ? ui("松开鼠标预览素材") : ui("拖入素材，或选择文件和文件夹")}
-                      </strong>
-                      <p>
-                        {ui("可添加图片、视频、音频和动图。")}
-                      </p>
-                      <div style={{display:'flex',gap:8,flexWrap:'wrap',justifyContent:'center'}}>
-                      <button type="button" className="d04-btn-primary d04-drop-cta" onClick={onAddFiles}><Upload size={15}/>{ui("选择素材文件")}</button>
-                      <button
-                        type="button"
-                        className="d04-btn-secondary d04-drop-cta"
-                        onClick={onAddFolder}
-                      >
-                        <FolderOpen size={15} />{ui("选择文件夹")}
-                      </button></div>
-                    </div>
-
-                    <div className="d04-trust-strip">
-                      <span><ShieldCheck size={14} />{ui("仅在本机建立索引，原文件的名称、位置和内容保持不变。")}</span>
-                    </div>
-
-                    <div className="d04-quick-strip">
-                      <button
-                        type="button"
-                        className="d04-quick-card"
-                        onClick={async () => {
-                          onClose()
-                          try {
-                            await invoke('snapRun', { action: 'capture' })
-                          } catch (e) {
-                            onError(e instanceof Error ? e.message : ui("启动截图失败"))
-                          }
-                        }}
-                      >
-                        <div className="d04-quick-card-icon"><Camera size={16} /></div>
-                        <div>
-                          <strong>{ui("立即截图")}</strong>
-                          <small>{ui("自动识窗、框选复制或贴图")}</small>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        className="d04-quick-card"
-                        onClick={async () => {
-                          onClose()
-                          try {
-                            await invoke('snapRun', { action: 'paste' })
-                          } catch (e) {
-                            onError(e instanceof Error ? e.message : ui("剪贴板贴图失败"))
-                          }
-                        }}
-                      >
-                        <div className="d04-quick-card-icon"><Pin size={16} /></div>
-                        <div>
-                          <strong>{ui("剪贴板贴图")}</strong>
-                          <small>{ui("把当前剪贴板图片钉在桌面")}</small>
-                        </div>
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <div className="d04-dropzone">
-                    <div className="d04-drop-icon"><FolderOpen size={22} /></div>
-                    <strong>{addFlowMode==='files'?ui('选择素材文件'):ui('直接选择文件夹')}</strong>
-                    <p>
-                      {ui("下次点击「添加」将直接打开所选窗口。")}
-                    </p>
-                    <button
-                      type="button"
-                      className="d04-btn-primary d04-drop-cta"
-                      onClick={addFlowMode==='files'?onAddFiles:onAddFolder}
-                    >
-                      <FolderOpen size={15} />{addFlowMode==='files'?ui('选择素材文件'):ui("选择文件夹")}
-                    </button>
-                  </div>
-                )}
-              </div>
+              <AddMaterialPanel
+                mode={addFlowMode}
+                onChange={onChangeAddFlowMode}
+                onBrowse={onBrowse}
+                onAddFiles={onAddFiles}
+                onAddFolder={onAddFolder}
+                onSnap={async action => {
+                  onClose()
+                  try {
+                    await invoke('snapRun', { action })
+                  } catch (e) {
+                    onError(e instanceof Error ? e.message : action === 'capture' ? ui("启动截图失败") : ui("剪贴板贴图失败"))
+                  }
+                }}
+              />
             </>
           )}
 
@@ -683,13 +595,14 @@ export function CanvasModals({
               </div>
               <div className="cs-settings-layout">
                 <nav className="cs-settings-nav" aria-label={ui("偏好设置")}>
+                  <button data-general-tab aria-current={settingsTab === 'general' ? 'page' : undefined} className={`cs-side-item ${settingsTab === 'general' ? 'active' : ''}`} onClick={() => setSettingsTab('general')}><SlidersHorizontal size={15} />{ui("常规")}</button>
                   <button aria-current={settingsTab === 'appearance' ? 'page' : undefined} className={`cs-side-item ${settingsTab === 'appearance' ? 'active' : ''}`} onClick={() => setSettingsTab('appearance')}><Palette size={15} />{ui("外观与字体")}</button>
                   <button aria-current={settingsTab === 'library' ? 'page' : undefined} className={`cs-side-item ${settingsTab === 'library' ? 'active' : ''}`} onClick={() => setSettingsTab('library')}><Folder size={15} />{ui("素材库")}</button>
                   <button aria-current={settingsTab === 'snap' ? 'page' : undefined} className={`cs-side-item ${settingsTab === 'snap' ? 'active' : ''}`} onClick={() => setSettingsTab('snap')}><Camera size={15} />{ui("截图与贴图")}</button>
                   {hotkeys && onChangeHotkeys && <button aria-current={settingsTab === 'hotkeys' ? 'page' : undefined} className={`cs-side-item ${settingsTab === 'hotkeys' ? 'active' : ''}`}
                     onClick={() => setSettingsTab('hotkeys')}><Keyboard size={15} />{ui("快捷键")}</button>}
                   <button aria-current={settingsTab === 'music' ? 'page' : undefined} className={`cs-side-item ${settingsTab === 'music' ? 'active' : ''}`} onClick={()=>setSettingsTab('music')}><Music2 size={15} />{ui("音乐与托盘")}</button>
-                  <button data-ai-tab aria-current={settingsTab==='assistant'?'page':undefined} className={'cs-side-item '+(settingsTab==='assistant'?'active':'')} onClick={()=>setSettingsTab('assistant')}><AssistantIcon size={15}/>{ui("AI 与 MCP")}</button>
+                  {assistantEnabled&&<button data-ai-tab aria-current={settingsTab==='assistant'?'page':undefined} className={'cs-side-item '+(settingsTab==='assistant'?'active':'')} onClick={()=>setSettingsTab('assistant')}><AssistantIcon size={15}/>{ui("AI 与 MCP")}</button>}
                   <button aria-current={settingsTab === 'ink' ? 'page' : undefined} className={`cs-side-item ${settingsTab === 'ink' ? 'active' : ''}`} onClick={()=>setSettingsTab('ink')}><InkIcon size={15}/>{ui("画笔与手写")}</button>
                   <button aria-current={settingsTab === 'advanced' ? 'page' : undefined} className={`cs-side-item ${settingsTab === 'advanced' ? 'active' : ''}`} onClick={() => setSettingsTab('advanced')}><Settings size={15} />{ui("备份")}</button>
                   <button aria-current={settingsTab === 'status' ? 'page' : undefined} className={`cs-side-item ${settingsTab === 'status' ? 'active' : ''}`} onClick={() => setSettingsTab('status')}><CircleHelp size={15} />{ui("状态与关于")}</button>
@@ -706,19 +619,23 @@ export function CanvasModals({
                         <HotkeySettingsPanel settings={hotkeys} status={globalHotkeyStatus ?? {}} onChange={onChangeHotkeys}/>}
                     </div>
                   )}
-                  {settingsTab === 'music' && <MusicSettings/>}
-                  {settingsTab === 'assistant' && <AssistantSettings onOpen={()=>{onClose();openAssistant()}}/>}
+                  {settingsTab === 'music' && <MusicSettings onOpenGeneral={() => setSettingsTab('general')} />}
+                  {assistantEnabled && settingsTab === 'assistant' && <AssistantSettings onOpen={()=>{onClose();openAssistant()}}/>}
                   {settingsTab === 'ink' && <InkSettings/>}
-                  {settingsTab === 'appearance' && (
-                    <>
+                  {settingsTab === 'general' && <GeneralCloseSettings />}
+                  {(settingsTab === 'general' || settingsTab === 'appearance') && (
                       <div className="cs-setting-row ir-language-setting">
-                        <label htmlFor="ir-language">{language === 'en' ? 'Interface language' : '界面语言 · Language'}</label>
+                        <label htmlFor="ir-language">{ui('界面语言 · Language')}</label>
                         <select id="ir-language" value={language} disabled={savingLanguage}
                           onChange={e => void changeLanguage(e.currentTarget.value as UiLanguage)}>
-                          <option value="zh">简体中文</option><option value="en">English</option>
+                          {uiLanguageOptions.map(({code,name}) => <option key={code} value={code}>{name}</option>)}
                         </select>
-                        {languageError && <span role="alert">{language === 'en' ? 'Could not save language' : '无法保存语言设置'}</span>}
+                        {languageError && <span role="alert">{ui('无法保存语言设置')}</span>}
                       </div>
+                  )}
+                  {settingsTab === 'general' && <StudioOptionsSettings />}
+                  {settingsTab === 'appearance' && (
+                    <>
                       {onSelectGeminiSkin && (
                         <div className="cs-setting-row ir-prefs-skin">
                           <GeminiSkinGalleryPanel
@@ -1208,25 +1125,7 @@ export function CanvasModals({
 
                       <div className="cs-setting-row">
                         <strong>{ui("添加素材时")}</strong>
-                        <div className="d04-seg" role="group" aria-label={ui("添加素材时")}>
-                          <button
-                            type="button"
-                            aria-pressed={addFlowMode === 'dialog'}
-                            className={addFlowMode === 'dialog' ? 'active' : ''}
-                            onClick={() => onChangeAddFlowMode?.('dialog')}
-                          >
-                            {ui("打开拖放窗口")}
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={addFlowMode==='files'} className={addFlowMode==='files'?'active':''} onClick={()=>onChangeAddFlowMode?.('files')}>{ui("选择文件")}</button>
-                          <button type="button" aria-pressed={addFlowMode === 'direct'}
-                            className={addFlowMode === 'direct' ? 'active' : ''}
-                            onClick={() => onChangeAddFlowMode?.('direct')}
-                          >
-                            {ui("直接选择文件夹")}
-                          </button>
-                        </div>
+                        <AddFlowPicker mode={addFlowMode} onChange={onChangeAddFlowMode} />
                       </div>
 
                       <DropPreferences/>
@@ -1308,7 +1207,7 @@ export function CanvasModals({
                   )}
                   {settingsTab === 'status' && (
                     <>
-                      <ReleaseAbout />
+                      <ReleaseAbout prepare={prepareUpdate} />
                       <LocalDiagnostics />
                       <ManualRecovery/>
                     </>
@@ -1320,7 +1219,7 @@ export function CanvasModals({
 
           {active === 'about' && (
             <div className="ir-about-window">
-              <ReleaseAbout />
+              <ReleaseAbout prepare={prepareUpdate} />
               <LocalDiagnostics />
               <div className="cs-modal-actions">
                 <button className="cs-primary-btn" onClick={onClose}>{ui("知道了")}</button>

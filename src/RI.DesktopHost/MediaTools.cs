@@ -29,7 +29,7 @@ internal static class MediaTools {
     static string Root {
         get {
 #if NET
-            if(RI.DesktopHost.App.TestRunUsesIsolatedData)return Path.Combine(RI.Infrastructure.Data.DatabaseFactory.DataDirectory,"MediaTools");
+            if(RI.DesktopHost.App.TestRunUsesIsolatedData || RI.DesktopHost.PreviewChannelGuard.IsPreviewChannelBuild)return Path.Combine(RI.Infrastructure.Data.DatabaseFactory.DataDirectory,"MediaTools");
 #endif
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"IR Studio","MediaTools");
         }
@@ -126,49 +126,89 @@ internal static class MediaTools {
         }
     }
     static readonly SemaphoreSlim DownloadGate=new SemaphoreSlim(1);
-    internal static async Task Install(CancellationToken cancel,Action<int> report){
-        await DownloadGate.WaitAsync(cancel).ConfigureAwait(false);
+    static readonly object StatusGate=new object();
+    static DownloadProgress status=new DownloadProgress("idle");
+    static CancellationTokenSource current;
+    internal static DownloadProgress Progress { get {lock(StatusGate)return status;} }
+    internal static bool Pause(){
+        CancellationTokenSource request;
+        lock(StatusGate)request=current;
+        try{if(request!=null)request.Cancel();return request!=null;}
+        catch(ObjectDisposedException){return false;}
+    }
+    // Chunks are disposable, version-keyed and can never be selected as tools.
+    internal static string ArchiveName=>Pin("build")+".zip";
+    internal static async Task Install(CancellationToken cancel,Action<int> report,string offline=null){
+        if(!await DownloadGate.WaitAsync(0,cancel).ConfigureAwait(false))throw new IOException("Media download busy");
         var stage=Path.Combine(Root,Guid.NewGuid().ToString("N"));
-        try {
-            Prepare();
-            Directory.CreateDirectory(stage);
-            var file=Path.Combine(stage,"media.zip");
-            var uri=new Uri("https://www.gyan.dev/ffmpeg/builds/packages/"+Pin("build")+".zip");
-            using(var client=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false}){Timeout=TimeSpan.FromMinutes(15)})
-            using(var response=await client.GetAsync(uri,HttpCompletionOption.ResponseHeadersRead,cancel).ConfigureAwait(false)){
-                response.EnsureSuccessStatusCode();
-                using(var input=await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                using(var output=File.Open(file,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
-                    byte[] buffer=new byte[131072];
-                    int count,previous=-1;
-                    while((count=await input.ReadAsync(buffer,0,buffer.Length,cancel).ConfigureAwait(false))>0){
-                        if(output.Length+count>200L*1024*1024)throw new InvalidDataException();
-                        output.Write(buffer,0,count);
-                        int percent=(int)Math.Min(99,output.Length*100/Math.Max(1,response.Content.Headers.ContentLength??119467219));
-                        if(percent!=previous)report(previous=percent);
-                    }
+        using(var stop=CancellationTokenSource.CreateLinkedTokenSource(cancel)){
+            int previous=-1;
+            long last=-1;
+            var clock=Stopwatch.StartNew();
+            Action<DownloadProgress> publish=p=>{
+                lock(StatusGate)status=p;
+                int percent=p.total>0?(int)Math.Min(99,p.bytes*100/p.total):0;
+                if(percent!=previous||clock.ElapsedMilliseconds-last>=500||p.phase=="checking"){
+                    previous=percent;last=clock.ElapsedMilliseconds;
+                    report(percent);
                 }
-            }
-            Extract(file,stage);
-            File.Delete(file);
-            cancel.ThrowIfCancellationRequested();
-            lock(Gate){
-                if(Directory.Exists(Managed)){
-                    if((File.GetAttributes(Managed)&FileAttributes.ReparsePoint)!=0)throw new IOException("Media directory");
-                    var saved=Managed+".old-"+Guid.NewGuid().ToString("N");
-                    Directory.Move(Managed,saved);
-                    try{Directory.Move(stage,Managed);}catch{Directory.Move(saved,Managed);throw;}
-                    foreach(var name in Names)if(Valid(Path.Combine(saved,name),Pin(name)))File.Delete(Path.Combine(saved,name));
-                    if(!Directory.EnumerateFileSystemEntries(saved).Any())Directory.Delete(saved);
-                }else Directory.Move(stage,Managed);
-                Select(null);
-            }
-            report(100);
-        }finally{
-            DownloadGate.Release();
-            if(Directory.Exists(stage)&&(File.GetAttributes(stage)&FileAttributes.ReparsePoint)==0){
-                foreach(var name in Names.Concat(new[]{"media.zip"}))File.Delete(Path.Combine(stage,name));
-                if(!Directory.EnumerateFileSystemEntries(stage).Any())Directory.Delete(stage);
+            };
+            lock(StatusGate){current=stop;status=new DownloadProgress(offline==null?"transferring":"checking");}
+            try {
+                Prepare();
+                var prefix=Path.Combine(Root,"download-"+Pin("archiveSha256"));
+                string lease=prefix+".lock";
+                if(File.Exists(lease)&&(File.GetAttributes(lease)&FileAttributes.ReparsePoint)!=0)throw new IOException("Media directory");
+                using(var guard=new FileStream(lease,FileMode.OpenOrCreate,FileAccess.Write,FileShare.None,1,FileOptions.DeleteOnClose))
+                using(var client=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false,MaxConnectionsPerServer=MediaTransfer.Streams}){Timeout=Timeout.InfiniteTimeSpan}){
+                    Directory.CreateDirectory(stage);
+                    var file=Path.Combine(stage,"media.zip");
+                    var url=new Uri("https://www.gyan.dev/ffmpeg/builds/packages/"+ArchiveName);
+                    var transfer=new MediaTransfer(client,url,prefix,publish);
+                    if(offline==null){
+                        await transfer.Fetch(file,stop.Token).ConfigureAwait(false);
+                    }else{
+                        if(!Local(offline)||!string.Equals(Path.GetExtension(offline),".zip",StringComparison.OrdinalIgnoreCase)||
+                           (File.GetAttributes(offline)&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException("Media ZIP");
+                        using(var source=File.OpenRead(offline)){
+                            if(source.Length<=0||source.Length>MediaTransfer.Limit)throw new InvalidDataException("Media ZIP size");
+                            using(var output=new FileStream(file,FileMode.CreateNew,FileAccess.Write,FileShare.None,131072,true))
+                                await source.CopyToAsync(output,131072,stop.Token).ConfigureAwait(false);
+                        }
+                    }
+                    stop.Token.ThrowIfCancellationRequested();
+                    var length=new FileInfo(file).Length;
+                    publish(new DownloadProgress("checking",length,length));
+                    try{Extract(file,stage);}
+                    catch(InvalidDataException){if(offline==null)transfer.Clear();throw;}
+                    stop.Token.ThrowIfCancellationRequested();
+                    File.Delete(file);
+                    transfer.Clear();
+                    lock(Gate){
+                        if(Directory.Exists(Managed)){
+                            if((File.GetAttributes(Managed)&FileAttributes.ReparsePoint)!=0)throw new IOException("Media directory");
+                            var saved=Managed+".old-"+Guid.NewGuid().ToString("N");
+                            Directory.Move(Managed,saved);
+                            try{Directory.Move(stage,Managed);}catch{Directory.Move(saved,Managed);throw;}
+                            foreach(var name in Names)if(Valid(Path.Combine(saved,name),Pin(name)))File.Delete(Path.Combine(saved,name));
+                            if(!Directory.EnumerateFileSystemEntries(saved).Any())Directory.Delete(saved);
+                        }else Directory.Move(stage,Managed);
+                        Select(null);
+                    }
+                    lock(StatusGate)status=status.WithPhase("completed");
+                    report(100);
+                }
+            }catch{
+                lock(StatusGate)status=status.WithPhase(stop.IsCancellationRequested?"paused":"failed");
+                throw;
+            }finally{
+                lock(StatusGate)current=null;
+                try{
+                    if(Directory.Exists(stage)&&(File.GetAttributes(stage)&FileAttributes.ReparsePoint)==0){
+                        foreach(var name in Names.Concat(new[]{"media.zip"}))File.Delete(Path.Combine(stage,name));
+                        if(!Directory.EnumerateFileSystemEntries(stage).Any())Directory.Delete(stage);
+                    }
+                }finally{DownloadGate.Release();}
             }
         }
     }

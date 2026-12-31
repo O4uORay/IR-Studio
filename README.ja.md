@@ -7,27 +7,28 @@
   写真、動画、音楽を一か所で管理。気づいたことをメモし、集めた素材で作品を作れます。
 </p>
 
-<p align="center"><strong>安定版 1.0.0</strong> · Windows x64 · 無料で利用可能 · ソースコード公開 · 簡体字中国語 / 英語</p>
+<p align="center"><strong>安定版 1.2.0</strong> · Windows x64 · 無料で利用可能 · ソースコード公開 · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>インストーラー版 (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>ポータブル版 (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Setup-1.2.0-x64.exe"><strong>インストーラー版 (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Portable-1.2.0-x64.zip"><strong>ポータブル版 (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=ja">公式サイト</a> ·
   <a href="docs/USER-GUIDE.ja.md">ユーザーガイド</a> ·
-  <a href="#preview-12">1.2 の新機能を見る</a>
+  <a href="#new-12">新機能を見る</a>
 </p>
 
 ![IR Studio · Mellow](docs/images/gallery-en.jpg)
 
 <a id="preview-12"></a>
+<a id="new-12"></a>
 
-## 1.2 プレビュー
+## 1.2.0 の新機能
 
-**1.2 は開発中です。ここで紹介する新機能は、現在配布中の 1.0.0 には含まれません。** ファイルとフォルダーをまとめて選び、取り込み中も閲覧を続けられます。マウスの中ボタンでよく使う操作を呼び出したり、写真ウォールで細部を拡大したり、似た画像を並べて比較したりできます。
+ファイルとフォルダーをまとめて選び、取り込み中も閲覧を続けられます。マウスの中ボタンでよく使う操作を呼び出したり、写真ウォールで細部を拡大したり、似た画像を並べて比較したりできます。
 
-表示言語は日本語を含む 4 言語に対応予定です。幅の狭い読書画面では、必要なときに目次を開けます。更新時の手順とデータの扱いもご確認ください。 [プレビューガイド](docs/USER-GUIDE.ja.md#preview-12)
+表示言語に日本語と繁体字中国語が加わりました。更新前にデータをバックアップし、IR を終了してからインストーラーを実行してください。 [新機能と更新の手順](docs/USER-GUIDE.ja.md#new-12)
 
-_以下は 1.0.0 の機能です。画面は英語版を使用しています。_
+_一部の画像は旧バージョンの英語画面です。_
 
 <table>
   <tr>
@@ -123,9 +124,9 @@ _以下は 1.0.0 の機能です。画面は英語版を使用しています。
 
 ## インストールと使い方
 
-Windows 10 バージョン 2004 以降の x64 環境に対応しています。Windows 版はコード署名を行っていないため、発行元が不明と表示される場合があります。[公式リリース](https://github.com/O4uORay/IR-Studio/releases/tag/v1.0.0)からダウンロードし、SHA256SUMS.txt で照合してください。
+Windows 10 バージョン 2004 以降の x64 環境に対応しています。Windows 版はコード署名を行っていないため、発行元が不明と表示される場合があります。[公式リリース](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.0)からダウンロードし、SHA256SUMS.txt で照合してください。
 
-- **インストーラー版** · アプリ、データ、キャッシュの保存先を確認します。1.0.0 ではアンインストール後もデータが残ります。
+- **インストーラー版** · 通常のアンインストールではデータを残します。完全に削除するとインストール先の全ファイルが消去されるため、個人ファイルは事前に移動してください。
 - **ポータブル版** · 書き込み可能なフォルダーにすべて展開します。IR.Portable.ini と付属ファイルを残し、IR.exe を起動します。初回起動時にコンポーネントの利用条件に同意すると、同じ場所の Data フォルダーにライブラリが作成されます。
 - **実行環境** · Ctrl+, で環境設定を開き、アプリ情報で WebView2 と Visual C++ を確認します。動画編集や形式変換には FFmpeg と FFprobe が別途必要です。
 

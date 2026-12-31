@@ -26,7 +26,7 @@ describe('accentTheme pure derivation & contrast engine', () => {
     assert.equal(normalizeHex('#12345', '#d99b43'), '#d99b43')
   })
 
-  it('sanitizes arbitrary payloads and preserves curated warm-amber defaults', () => {
+  it('uses solid sky blue for new profiles and preserves explicitly selected amber', () => {
     const empty = sanitizeAccentTheme(undefined)
     assert.deepEqual(empty, DEFAULT_ACCENT_THEME)
     assert.equal(isDefaultAccentTheme(empty), true)
@@ -36,18 +36,29 @@ describe('accentTheme pure derivation & contrast engine', () => {
     assert.equal(bad.primary, DEFAULT_ACCENT_THEME.primary)
     assert.equal(bad.secondary, DEFAULT_ACCENT_THEME.secondary)
 
-    const darkDefault = computeAccentCssVars(DEFAULT_ACCENT_THEME, 'dark')
+    assert.equal(empty.mode,'solid')
+    assert.equal(empty.primary,'#3b82f6')
+    for (const theme of ['dark','light']) {
+      const vars = computeAccentCssVars(DEFAULT_ACCENT_THEME,theme)
+      for (const name of ['--accent','--ir-accent-start','--ir-accent-end','--ir-action-fill']) {
+        assert.equal(vars[name],'#3b82f6',name)
+      }
+      const contrast=(relativeLuminance(vars['--ir-action-fill'])+.05)/(relativeLuminance(vars['--ir-action-ink'])+.05)
+      assert.ok(contrast>=4.5)
+    }
+    const amber = sanitizeAccentTheme({mode:'solid',primary:'#d99b43'})
+    assert.equal(isDefaultAccentTheme(amber),false)
+    const darkDefault = computeAccentCssVars(amber, 'dark')
     assert.equal(darkDefault['--accent'], '#d99b43')
     assert.equal(darkDefault['--ir-accent-start'], '#edb664')
     assert.equal(darkDefault['--ir-accent-end'], '#bf7d28')
-
-    const lightDefault = computeAccentCssVars(DEFAULT_ACCENT_THEME, 'light')
+    const lightDefault = computeAccentCssVars(amber, 'light')
     assert.equal(lightDefault['--accent'], '#b47b2b')
     assert.equal(lightDefault['--ir-accent-ink'], '#ffffff')
   })
 
-  it('derives distinct highlight/depth endpoints in solid mode and exact endpoints in gradient mode', () => {
-    const solid = computeAccentCssVars({ mode: 'solid', primary: '#3b82f6', secondary: '#34d399' }, 'dark')
+  it('retains highlight/depth endpoints for custom solids and exact endpoints in gradient mode', () => {
+    const solid = computeAccentCssVars({ mode: 'solid', primary: '#0ea5a4', secondary: '#34d399' }, 'dark')
     assert.notEqual(solid['--ir-accent-start'], solid['--ir-accent-end'])
     assert.equal(solid['--ir-accent-gradient'], `linear-gradient(135deg, ${solid['--ir-accent-start']}, ${solid['--ir-accent-end']})`)
     assert.equal(solid['--ir-accent-gradient-h'], `linear-gradient(90deg, ${solid['--ir-accent-start']}, ${solid['--ir-accent-end']})`)

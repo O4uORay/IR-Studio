@@ -1,4 +1,5 @@
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
+import { surfaceAwake } from '../../utils/surfaceActivity.ts'
 import { LyricsButton } from '../../music/MusicDesktop'
 import type { VideoPlaybackState } from '../../utils/videoPlayback'
 import {
@@ -252,7 +253,7 @@ export function FloatingPillMediaPlayer({
     }
     const syncVisibility = () => {
       cancelAnimationFrame(frame)
-      if (!windowActive || document.hidden || document.documentElement.hasAttribute('data-ir-background')) {
+      if (!surfaceAwake() || !windowActive || document.hidden || document.documentElement.hasAttribute('data-ir-background')) {
         meter.dataset.spectrumSource = 'idle'
         bars.forEach((_, index) => setLevel(index, 0.16))
         return

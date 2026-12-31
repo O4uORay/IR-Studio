@@ -229,40 +229,82 @@ public sealed class LibraryRepository : ILibraryRepository
         cmd.Parameters.AddWithValue("$i", item.IndexedAt);
     }
 
-    // An immediate transaction keeps path ownership stable between conflict and classification.
+    public const int MaxImportBatchSize = 16;
+
     public (long Id, bool Inserted, bool Updated) ImportImage(ImageItem item)
+        => ImportImages([item], CancellationToken.None)[0];
+
+    // Keep the immediate transaction short. Only pre-validated rows belong here,
+    // never image decoding, thumbnail work, or progress callbacks.
+    public (long Id, bool Inserted, bool Updated)[] ImportImages(
+        IReadOnlyList<ImageItem> items, CancellationToken cancellation, bool favorite = false)
     {
+        cancellation.ThrowIfCancellationRequested();
+        if (items.Count == 0) return [];
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(items.Count, MaxImportBatchSize, nameof(items));
+        var rows = new (long Id, bool Inserted, bool Updated)[items.Count];
         using var connection = DatabaseFactory.Open();
         using var tx = connection.BeginTransaction(deferred: false);
-        using var cmd = connection.CreateCommand();
-        cmd.Transaction = tx;
-        BindImage(cmd, item);
-        cmd.CommandText = """
+        using var insert = connection.CreateCommand();
+        insert.Transaction = tx;
+        insert.CommandText = """
             INSERT INTO images (path,file_name,ext,size_bytes,mtime,width,height,folder_id,thumb_state,status,indexed_at)
             VALUES ($p,$f,$e,$s,$m,$w,$h,$fo,$ts,$st,$i)
             ON CONFLICT(path) DO NOTHING RETURNING id;
             """;
-        var id = cmd.ExecuteScalar();
-        var inserted = id != null;
-        var updated = false;
-        if (!inserted)
+        using var update = connection.CreateCommand();
+        update.Transaction = tx;
+        update.CommandText = """
+            UPDATE images SET size_bytes=$s,mtime=$m,width=$w,height=$h,folder_id=$fo,status=0
+            WHERE path=$p AND (size_bytes IS NOT $s OR mtime IS NOT $m OR width IS NOT $w
+                OR height IS NOT $h OR folder_id IS NOT $fo OR status IS NOT 0) RETURNING id;
+            """;
+        using var lookup = connection.CreateCommand();
+        lookup.Transaction = tx;
+        lookup.CommandText = "SELECT id FROM images WHERE path=$p";
+        var path = lookup.Parameters.Add("$p", SqliteType.Text);
+
+        for (var i = 0; i < items.Count; i++)
         {
-            cmd.CommandText = """
-                UPDATE images SET size_bytes=$s,mtime=$m,width=$w,height=$h,folder_id=$fo,status=0
-                WHERE path=$p AND (size_bytes IS NOT $s OR mtime IS NOT $m OR width IS NOT $w
-                    OR height IS NOT $h OR folder_id IS NOT $fo OR status IS NOT 0) RETURNING id;
-                """;
-            id = cmd.ExecuteScalar();
-            updated = id != null;
-            if (!updated)
+            cancellation.ThrowIfCancellationRequested();
+            var item = items[i];
+            insert.Parameters.Clear();
+            BindImage(insert, item);
+            if (insert.ExecuteScalar() is long added)
             {
-                cmd.CommandText = "SELECT id FROM images WHERE path=$p";
-                id = cmd.ExecuteScalar();
+                rows[i] = (added, true, false);
+                continue;
+            }
+            // The write lock keeps path ownership stable through classification.
+            update.Parameters.Clear();
+            BindImage(update, item);
+            if (update.ExecuteScalar() is long changed)
+            {
+                rows[i] = (changed, false, true);
+                continue;
+            }
+            path.Value = item.Path;
+            var id = (long)(lookup.ExecuteScalar() ?? throw new InvalidOperationException("缺少索引记录"));
+            rows[i] = (id, false, false);
+        }
+
+        if (favorite)
+        {
+            using var mark = connection.CreateCommand();
+            mark.Transaction = tx;
+            mark.CommandText = "UPDATE images SET favorite=1 WHERE id=$id";
+            var id = mark.Parameters.Add("$id", SqliteType.Integer);
+            foreach (var row in rows)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                id.Value = row.Id;
+                if (mark.ExecuteNonQuery() == 0) throw new InvalidOperationException("缺少索引记录");
             }
         }
-        var key = (long)(id ?? throw new InvalidOperationException("缺少索引记录"));
+
+        cancellation.ThrowIfCancellationRequested();
         tx.Commit();
-        return (key, inserted, updated);
+        return rows;
     }
 
     public long UpsertImage(ImageItem item)

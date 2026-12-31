@@ -520,7 +520,7 @@ export const SidebarDrawer = memo(function SidebarDrawer({
               <ChevronRight size={12}/>
             </button>
             <button className={`cs-side-item cs-media-category-select ${smartMusic ? 'active' : ''}`} onClick={()=>{onSmartMusic()}}>
-              <span className="cs-side-icon"><Disc3 size={14}/></span><span className="cs-side-label">{ui("歌手与专辑")}</span>
+              <span className="cs-side-icon"><Disc3 size={14}/></span><span className="cs-side-label cs-artist-link" title={ui("歌手与专辑")}>{ui("歌手与专辑")}</span>
             </button>
           </div>
         )}
@@ -614,7 +614,7 @@ export const SidebarDrawer = memo(function SidebarDrawer({
             <Settings size={15} />{ui("偏好设置")}
           </button>
           <details className="ir-creative">
-            <summary className="cs-menu-item" role="menuitem" data-open-creative-tools><Paintbrush size={15}/><span>{inEnglish()?'Creative tools':'创作工具'}</span><ChevronRight size={13}/></summary>
+            <summary className="cs-menu-item" role="menuitem" data-open-creative-tools><Paintbrush size={15}/><span>{inEnglish()?'Creative tools':ui('创作工具')}</span><ChevronRight size={13}/></summary>
           <button className="cs-menu-item" role="menuitem" disabled={!onForge} onClick={()=>{onCloseAppMenu();onForge?.()}}>
             <SlidersHorizontal size={15}/>{ui("格式工坊")}
           </button>
@@ -629,7 +629,7 @@ export const SidebarDrawer = memo(function SidebarDrawer({
             </button>
           )}
           {onOpenCutout&&<button className="cs-menu-item" role="menuitem" data-open-person-cutout
-            onClick={()=>{onCloseAppMenu();onOpenCutout()}}><ScanLine size={15}/>{inEnglish()?'Cut out person':'人物抠图'}</button>}
+            onClick={()=>{onCloseAppMenu();onOpenCutout()}}><ScanLine size={15}/>{inEnglish()?'Cut out person':ui('人物抠图')}</button>}
           </details>
           <button className="cs-menu-item" role="menuitem" onClick={()=>{onCloseAppMenu();onSnap()}}>
             <Camera size={15}/>{ui("截图与贴图")}

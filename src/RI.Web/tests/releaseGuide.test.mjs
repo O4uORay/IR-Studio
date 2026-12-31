@@ -1,8 +1,10 @@
 import { test } from 'node:test'
+import traditionalGuide from '../src/utils/i18n/guide/zh-Hant.ts'
+import japaneseGuide from '../src/utils/i18n/guide/ja.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { manualParts } from '../src/utils/irOfficialManualContent.ts'
+import { manualParts, previousCloseChapters } from '../src/utils/irOfficialManualContent.ts'
 import { official, loadShelf, restore } from '../src/utils/notebookBookshelfModel.ts'
 
 test('Shipped book has stable targets, bilingual text and no personal image references',()=>{
@@ -47,5 +49,82 @@ test('Prism and Cut screenshots are pinned for both languages',()=>{
     const jpg=readFileSync(new URL('src/RI.DesktopHost/Assets/Guide/'+file,root))
     assert.equal(jpg.readUInt16BE(),0xffd8)
     assert.equal(createHash('sha256').update(jpg).digest('hex').toUpperCase(),manifest[file])
+  }
+})
+
+test('Only untouched copies of the 1.0.0 guide receive the new close instructions in reading mode', async () => {
+  const {transformWithOxc} = await import('vite')
+  const file = new URL('../src/components/canvas/ManualLanguage.tsx',import.meta.url)
+  const {code} = await transformWithOxc(readFileSync(file,'utf8'),file.pathname,{jsx:{runtime:'automatic'}})
+  const esm = code.replace(/from "([^"]+)"/g,(_,name) => {
+    const path = name.startsWith('.') ? new URL(name+'.ts',file).href : import.meta.resolve(name)
+    return 'from "'+path+'"'
+  })
+  const {readCloseUpdate,projectManual} = await import('data:text/javascript,'+encodeURIComponent(esm))
+  const current = official()
+  const saved = structuredClone(current)
+  for (const block of saved.blocks) {
+    if (previousCloseChapters.has(block.id)) block.text = previousCloseChapters.get(block.id).zh
+  }
+  const contents = saved.blocks.map(b=>b.kind==='text'?[b.id,b.text,null]:[b.id,b.caption,b.source.diagram])
+  assert.equal(createHash('sha256').update(JSON.stringify(contents)).digest('hex'),
+    'd791048d1f130021f2ac1414640391a39110d1d6a58ffc58ff45e9200ae1dbeb')
+  const original = JSON.stringify(saved)
+  const read = readCloseUpdate(saved)
+  assert.deepEqual(read,current.blocks)
+  for(const language of ['zh','en','zh-Hant','ja']){
+    const localized=projectManual(read,language)
+    assert.equal(localized.length,88)
+    assert.deepEqual(localized.map(x=>x.id),current.blocks.map(x=>x.id))
+    const text=b=>b.kind==='text'?b.text:b.caption
+    for(const [i,block] of localized.entries()){
+      assert.ok(text(block).trim(),language+block.id)
+      assert.equal(text(block).split('\\n').length,text(current.blocks[i]).split('\\n').length,block.id)
+      assert.equal(text(block).match(/^#+/)?.[0],text(current.blocks[i]).match(/^#+/)?.[0])
+    }
+    const start=text(localized[1])
+    if(language==='ja')assert.match(start,/フォルダー/)
+    if(language==='zh-Hant')assert.match(start,/資料夾/)
+    const changed=structuredClone(read)
+    changed[0].text='用户自写的标题'
+    changed[1].text='文件夹和路径 · Mock:/private.png'
+    const snapshot=JSON.stringify(changed)
+    assert.deepEqual(projectManual(changed,language).slice(0,2),changed.slice(0,2))
+    assert.equal(JSON.stringify(changed),snapshot)
+  }
+  assert.equal(readCloseUpdate(current),current.blocks)
+  const chapter=(blocks,id)=>blocks.find(b=>b.id==='ir-guide-'+id+'-body').text
+  assert.match(chapter(read,'audio'),/偏好设置 → 常规 → 关闭主窗口时/)
+  assert.match(chapter(projectManual(read),'audio'),/Preferences → General → When closing IR/)
+  assert.match(chapter(projectManual(read),'island'),/select it again to confirm/)
+  assert.equal(JSON.stringify(saved),original)
+  for (const edit of [
+    b => {b.blocks[0].text='My edit'},
+    b => {b.blocks[3].sheet='custom'},
+    b => {b.blocks.find(x=>x.kind==='image').rotation=10},
+    b => {b.artwork=[{}]},
+    b => {b.toc=[{}]},
+    b => {b.blocks.reverse()}
+  ]) {
+    const modified=structuredClone(saved)
+    edit(modified)
+    assert.equal(readCloseUpdate(modified),modified.blocks)
+    assert.match(chapter(projectManual(modified.blocks),'audio'),/Music & tray/)
+  }
+  const custom=saved.blocks.find(b=>b.id==='ir-guide-audio-body')
+  custom.text='My own instructions'
+  assert.equal(chapter(projectManual(saved.blocks),'audio'),custom.text)
+})
+
+test('Both additional guides cover all 88 official block ids without falling back to another language', () => {
+  const ids=manualParts.map(part=>part.id).sort()
+  assert.equal(ids.length,88)
+  for (const labels of [traditionalGuide,japaneseGuide]) {
+    assert.deepEqual(Object.keys(labels).sort(),ids)
+    for(const {id,zh} of manualParts){
+      assert.ok(labels[id].trim(),id)
+      assert.equal(labels[id].split('\\n').length,zh.split('\\n').length,id)
+      assert.equal(labels[id].split('{}').length,zh.split('{}').length,id)
+    }
   }
 })

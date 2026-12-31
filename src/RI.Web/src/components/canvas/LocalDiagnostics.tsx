@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { invoke } from '../../bridge'
-import { useInterfaceLanguage } from '../../utils/uiLanguage'
+import {uiDateLocale, tr as localLabel, useInterfaceLanguage } from '../../utils/uiLanguage'
 import './local-diagnostics.css'
 
 type Report = {
@@ -26,7 +26,9 @@ const causes:Record<string,[string,string]>={
 }
 const areas:Record<string,string>={App:'应用',Workspace:'工作台',Library:'图库',Drawing:'画册',Notebook:'笔记本',Media:'媒体',Phone:'手机',Storage:'存储'}
 function title(r:Report,en:boolean){
-  return (causes[r.signal]?.[en?1:0] || r.signal)+' · '+(en?r.area:areas[r.area]??r.area)
+  const label=causes[r.signal]
+  const area=areas[r.area]
+  return (label ? en ? label[1] : localLabel(label[0]) : r.signal)+' · '+(en||!area ? r.area : localLabel(area))
 }
 
 function ReportDetail({report:r}:{report:Report}) {
@@ -35,17 +37,17 @@ function ReportDetail({report:r}:{report:Report}) {
   async function copy(){
     try {
       const result=await rpc<{copied:boolean}>('copy',r.id)
-      if(result.copied){setStatus(en?'ZIP copied. Paste it into a conversation you trust.':'已复制 ZIP，可粘贴到你信任的会话中。');return}
+      if(result.copied){setStatus(en?'ZIP copied. Paste it into a conversation you trust.':localLabel('已复制 ZIP，可粘贴到你信任的会话中。'));return}
     } catch { /* Offer the same safe fallback for a locked clipboard. */ }
-    setStatus(en?'Could not copy. Open the folder and choose the matching ZIP.':'无法复制，请打开目录，按编号选择 ZIP 文件。')
+    setStatus(en?'Could not copy. Open the folder and choose the matching ZIP.':localLabel('无法复制，请打开目录，按编号选择 ZIP 文件。'))
   }
   return <div className="ir-diag-detail">
-    <p>{en?'Review before sharing. The ZIP contains only the report below.':'分享前请核对内容，ZIP 内仅含下方报告。'}</p>
+    <p>{en?'Review before sharing. The ZIP contains only the report below.':localLabel('分享前请核对内容，ZIP 内仅含下方报告。')}</p>
     <code>IR-Report-{r.id}.zip</code>
     <pre tabIndex={0}>{JSON.stringify(r,null,2)}</pre>
     <div className="ir-diag-controls">
-      <button type="button" className="cs-ghost-btn" onClick={()=>void copy()}>{en?'Copy ZIP file':'复制 ZIP 文件'}</button>
-      <button type="button" className="cs-ghost-btn" onClick={()=>void rpc('folder').catch(()=>setStatus(en?'Folder unavailable':'目录不可用'))}>{en?'Open report folder':'打开报告目录'}</button>
+      <button type="button" className="cs-ghost-btn" onClick={()=>void copy()}>{en?'Copy ZIP file':localLabel('复制 ZIP 文件')}</button>
+      <button type="button" className="cs-ghost-btn" onClick={()=>void rpc('folder').catch(()=>setStatus(en?'Folder unavailable':localLabel('目录不可用')))}>{en?'Open report folder':localLabel('打开报告目录')}</button>
     </div>
     <div role="status">{status}</div>
   </div>
@@ -76,21 +78,21 @@ export function LocalDiagnostics() {
     finally{setBusy(false)}
   }
   return <section className="ir-local-diag" data-local-diagnostics="">
-    <strong>{en?'Local diagnostics':'本地故障诊断'}</strong>
-    <p>{en?'No automatic uploads. Reports contain version, timestamps, event codes and runtime details. Stored locally for up to 7 days, at most 10 reports.':'不自动上传。仅记录版本、时间、事件代码及运行环境。报告保留在本机，最多 7 天、10 份。'}</p>
+    <strong>{en?'Local diagnostics':localLabel('本地故障诊断')}</strong>
+    <p>{en?'No automatic uploads. Reports contain version, timestamps, event codes and runtime details. Stored locally for up to 7 days, at most 10 reports.':localLabel('不自动上传。仅记录版本、时间、事件代码及运行环境。报告保留在本机，最多 7 天、10 份。')}</p>
     <div className="ir-diag-controls">
-      <button type="button" className="cs-ghost-btn" disabled={busy} onClick={()=>void run('generate')}>{en?'Generate report':'生成诊断报告'}</button>
-      <button type="button" className="cs-ghost-btn" disabled={busy} onClick={()=>void refresh()}>{en?'Refresh':'刷新'}</button>
-      {!!state?.reports.length&&<button type="button" className="cs-ghost-btn" disabled={busy} onClick={()=>ask(true)}>{en?'Clear reports':'清理报告'}</button>}
+      <button type="button" className="cs-ghost-btn" disabled={busy} onClick={()=>void run('generate')}>{en?'Generate report':localLabel('生成诊断报告')}</button>
+      <button type="button" className="cs-ghost-btn" disabled={busy} onClick={()=>void refresh()}>{en?'Refresh':localLabel('刷新')}</button>
+      {!!state?.reports.length&&<button type="button" className="cs-ghost-btn" disabled={busy} onClick={()=>ask(true)}>{en?'Clear reports':localLabel('清理报告')}</button>}
     </div>
-    {confirm&&<div className="ir-diag-controls">{en?'Remove all local diagnostic reports?':'清理本机的全部诊断报告？'}
-      <button type="button" className="cs-ghost-btn" onClick={()=>ask(false)}>{en?'Cancel':'取消'}</button>
-      <button type="button" className="cs-ghost-btn" onClick={()=>void run('clear')}>{en?'Clear':'清理'}</button>
+    {confirm&&<div className="ir-diag-controls">{en?'Remove all local diagnostic reports?':localLabel('清理本机的全部诊断报告？')}
+      <button type="button" className="cs-ghost-btn" onClick={()=>ask(false)}>{en?'Cancel':localLabel('取消')}</button>
+      <button type="button" className="cs-ghost-btn" onClick={()=>void run('clear')}>{en?'Clear':localLabel('清理')}</button>
     </div>}
-    {fault&&<p role="status">{en?'Diagnostics unavailable. Check disk space and permissions.':'诊断不可用，请检查磁盘空间和目录权限。'}</p>}
+    {fault&&<p role="status">{en?'Diagnostics unavailable. Check disk space and permissions.':localLabel('诊断不可用，请检查磁盘空间和目录权限。')}</p>}
     {state?.reports.map(r=><div key={r.id} className="ir-diag-record">
       <button className="ir-diag-summary" type="button" aria-expanded={selected===r.id} onClick={()=>setSelected(selected===r.id?'':r.id)}>
-        <span>{title(r,en)}</span><time>{new Date(r.atUtc).toLocaleString(en?'en-US':'zh-CN')}</time>
+        <span>{title(r,en)}</span><time>{new Date(r.atUtc).toLocaleString(uiDateLocale())}</time>
       </button>
       {selected===r.id&&<ReportDetail report={r}/>}
     </div>)}
@@ -120,12 +122,12 @@ export function DiagnosticsNotice(){
   },[])
   if(!pending)return null
   const close=()=>{void rpc('ack',pending.id).catch(()=>{});setPending(null)}
-  return <aside className="ir-diagnostics-notice" role="region" aria-label={en?'Previous session':'上次运行'}>
-    <strong>{en?'Previous session':'上次运行'}</strong>
+  return <aside className="ir-diagnostics-notice" role="region" aria-label={en?'Previous session':localLabel('上次运行')}>
+    <strong>{en?'Previous session':localLabel('上次运行')}</strong>
     <p>{title(pending,en)}</p>
     <div className="ir-diag-controls">
-      {!details&&<button type="button" className="cs-ghost-btn" onClick={()=>show(true)}>{en?'Review report':'查看报告'}</button>}
-      <button type="button" className="cs-ghost-btn" onClick={close}>{details?(en?'Close':'关闭'):(en?'Dismiss':'忽略')}</button>
+      {!details&&<button type="button" className="cs-ghost-btn" onClick={()=>show(true)}>{en?'Review report':localLabel('查看报告')}</button>}
+      <button type="button" className="cs-ghost-btn" onClick={close}>{details?(en?'Close':localLabel('关闭')):(en?'Dismiss':localLabel('忽略'))}</button>
     </div>
     {details&&<ReportDetail report={pending}/>}
   </aside>

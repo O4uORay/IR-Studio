@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from 'react'
+import { surfaceAwake } from '../utils/surfaceActivity.ts'
 import type { MellowGradientConfig } from './geminiSkins'
 
 const W = 64
@@ -154,7 +155,7 @@ export const MellowGradientBackdrop = memo(function MellowGradientBackdrop({
     const updateRunState = () => {
       window.clearInterval(timer)
       timer = 0
-      const hidden = document.hidden || !windowActive || document.documentElement.hasAttribute('data-ir-background')
+      const hidden = !surfaceAwake() || document.hidden || !windowActive || document.documentElement.hasAttribute('data-ir-background')
       const running = shouldAnimate && !hidden
       canvas.dataset.mellowRunning = running ? 'true' : 'false'
       canvas.dataset.mellowMotion = preset

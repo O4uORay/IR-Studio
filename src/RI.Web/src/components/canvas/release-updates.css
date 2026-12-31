@@ -1,0 +1,53 @@
+.ir-release-controls,.ir-release-notice {
+  color:var(--text-secondary);
+  font-size:var(--text-xs);
+  font-variant-numeric:tabular-nums;
+  line-height:1.55;
+}
+.ir-release-controls {margin:14px 0 12px;padding:10px 0;border-block:1px solid var(--border-subtle)}
+.ir-release-notice {
+  position:fixed;right:20px;bottom:22px;z-index:80;width:min(392px,90vw);
+  max-height:calc(100vh - 44px);overflow:auto;overflow-wrap:anywhere;
+  border-radius:16px;background:var(--surface-elevated);box-shadow:var(--shadow-md);
+}
+.ir-release-card {
+  background:color-mix(in srgb,var(--ir-accent-start) 5%,var(--surface-elevated));
+  border:1px solid color-mix(in srgb,var(--ir-accent-start) 22%,transparent);
+  border-radius:15px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:15px 16px;
+}
+.ir-release-controls .ir-release-card {margin-top:9px}
+.ir-release-actions,.ir-release-actions label,.ir-release-history,.ir-release-meta,.ir-release-trust,.ir-release-progress {
+  display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;
+}
+.ir-release-actions label {cursor:pointer;margin-inline-start:auto;gap:6px}
+.ir-release-actions input {margin:0;accent-color:var(--ir-accent-start)}
+.ir-release-history {margin-top:5px;justify-content:space-between}
+.ir-release-meta strong {color:var(--text-primary);font-size:var(--text-md,16px);font-weight:650}
+.ir-release-meta strong+span {color:var(--text-primary);background:var(--ir-accent-soft);border-radius:6px;padding:1px 7px}
+.ir-release-meta time {margin-inline-start:auto}
+.ir-release-card .ir-release-notes {
+  white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto;overscroll-behavior:contain;
+  font-size:var(--text-sm);color:var(--text-primary);user-select:text;margin:1px 0;
+}
+.ir-release-trust {gap:4px 6px;color:var(--text-primary)}
+.ir-release-trust span {color:var(--text-secondary);margin-inline-start:6px}
+.ir-release-trust svg {color:var(--ir-accent-start)}
+.ir-release-actions button {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;
+  border:0;color:var(--text-primary);padding:5px 9px;font:inherit;cursor:pointer;min-height:30px;
+  background:transparent;border-radius:9px;
+}
+.ir-release-actions button:hover {background:var(--ir-accent-soft)}
+.ir-release-actions [data-update-check] {border:1px solid var(--border-subtle);background:var(--surface-elevated);font-weight:550}
+.ir-release-actions button.ir-release-primary {
+  background:var(--ir-accent-start);color:var(--ir-accent-ink);padding:7px 14px;font-weight:600;
+}
+.ir-release-actions button.ir-release-primary:hover {background:color-mix(in srgb,var(--ir-accent-start) 90%,var(--text-primary))}
+.ir-release-actions button:disabled {opacity:.55;cursor:default}
+.ir-release-actions button:focus-visible {outline:2px solid var(--ir-accent-start);outline-offset:2px}
+.ir-release-actions [data-update-skip] {margin-inline-start:auto;color:var(--text-muted)}
+.ir-release-progress progress {flex:1;min-width:90px;height:7px;border:0;border-radius:9px;overflow:hidden;accent-color:var(--ir-accent-start)}
+.ir-release-progress progress::-webkit-progress-bar {background:var(--ir-accent-soft)}
+.ir-release-progress progress::-webkit-progress-value {background:var(--ir-accent-start)}
+.ir-release-card [role=status]:empty {display:none}
+.ir-release-card [data-update-state=failed] {color:var(--danger,var(--text-primary))}

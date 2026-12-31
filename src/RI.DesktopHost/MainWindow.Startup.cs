@@ -160,7 +160,6 @@ public partial class MainWindow
             _card?.Close();
             App.Trace("启动：品牌动效自然衔接画廊");
             _music ??= new MusicDesktop(this);
-            _ = WarmViewerAfterHandoffAsync();
             return true;
         }
         catch (Exception ex)

@@ -7,27 +7,28 @@
   Organize photos, videos and music. Write, draw and edit where you keep your collection.
 </p>
 
-<p align="center"><strong>Stable 1.0.0</strong> · Windows x64 · Free · Source-available · English / 简体中文</p>
+<p align="center"><strong>Stable 1.2.0</strong> · Windows x64 · Free · Source-available · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Setup-1.0.0-x64.exe"><strong>Installer (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.0.0/IR-Studio-Portable-1.0.0-x64.zip"><strong>Portable (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Setup-1.2.0-x64.exe"><strong>Installer (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Portable-1.2.0-x64.zip"><strong>Portable (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=en">Interactive site</a> ·
   <a href="docs/USER-GUIDE.en.md">User guide</a> ·
-  <a href="#preview-12">Explore the 1.2 preview</a>
+  <a href="#new-12">What’s new</a>
 </p>
 
 ![The IR Studio library in Mellow with its masonry gallery](docs/images/gallery-en.jpg)
 
 <a id="preview-12"></a>
+<a id="new-12"></a>
 
-## What’s coming in 1.2
+## What’s new in 1.2.0
 
-**Version 1.2 is a preview. These features are not included in the current 1.0.0 download.** Select files and folders together, then keep browsing while they import. Use the radial menu for quick actions, zoom in on the photo wall and compare similar images side by side.
+Select files and folders together, then keep browsing while they import. Use the radial menu for quick actions, zoom in on the photo wall and compare similar images side by side.
 
-Four interface languages and a compact reader are also in development. See the preview for upgrade and data retention details. [Preview guide](docs/USER-GUIDE.en.md#preview-12)
+The interface now includes Traditional Chinese and Japanese. Back up your data and exit IR before running the installer. [New features and upgrade guide](docs/USER-GUIDE.en.md#new-12)
 
-_Features and screenshots below show 1.0.0._
+_Some screenshots show earlier versions._
 
 <table>
   <tr>
@@ -123,9 +124,9 @@ Manage local tracks and the play queue, or switch between the mini player and tu
 
 ## Installation and usage
 
-Requires Windows 10 version 2004 or newer on x64. Windows binaries are unsigned and may trigger an unknown publisher warning. Download from the [release page](https://github.com/O4uORay/IR-Studio/releases/tag/v1.0.0) and check SHA256SUMS.txt.
+Requires Windows 10 version 2004 or newer on x64. Windows binaries are unsigned and may trigger an unknown publisher warning. Download from the [release page](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.0) and check SHA256SUMS.txt.
 
-- **Setup** · Run Setup and review the application, data and cache locations. Uninstalling preserves your data.
+- **Setup** · Uninstall keeps data by default. Full removal permanently deletes the entire installation folder. Move personal files out first.
 - **Portable** · Extract all files to a writable folder, keep `IR.Portable.ini` and run `IR.exe`. After you accept the component terms, the first launch creates the library in `Data`.
 - **Runtimes** · Press `Ctrl+,` and check WebView2 and Visual C++ in Preferences → About. Editing and transcoding require separate FFmpeg and FFprobe tools.
 

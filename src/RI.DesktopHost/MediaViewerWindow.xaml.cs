@@ -27,6 +27,7 @@ public partial class MediaViewerWindow : Window
         Action<string, JsonElement> notifyMain)
     {
         InitializeComponent();
+        Title=IRSnap.NativeStrings.Get("IR 查看器");
         _fullscreen = new(this);
         _fullscreen.Changed += PostWindowPresentation;
         SourceInitialized += OnSourceInitialized;
@@ -36,8 +37,7 @@ public partial class MediaViewerWindow : Window
         IsVisibleChanged += (_, _) => QueueViewportSync();
         _environment = environment;
         _bridge = bridge;
-        ViewerWebView.DefaultBackgroundColor = _bridge.Appearance.Effective == "dark"
-            ? System.Drawing.Color.FromArgb(28,31,51) : System.Drawing.Color.FromArgb(246,242,251);
+        ViewerWebView.DefaultBackgroundColor = System.Drawing.Color.FromArgb(23,25,32);
         WindowStartupLocation = WindowStartupLocation.Manual;
         _notifyMain = notifyMain;
 
@@ -65,6 +65,7 @@ public partial class MediaViewerWindow : Window
     }
 
     private readonly TaskCompletionSource<bool> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private WebSurfaceLifetime? _surfaceLifetime;
     private Task _release = Task.CompletedTask;
     private long _revision;
     private bool _sizing;
@@ -123,9 +124,53 @@ public partial class MediaViewerWindow : Window
         finally{_opening--;}
     }
 
+    // A hidden reusable controller can prepare its first image before Show().
+    // Only the matching presentation may release the gate; old replies are ignored.
+    private sealed record OpeningImage(long Revision, string Token)
+    {
+        internal TaskCompletionSource<string> Ready { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+    private OpeningImage? _openingImage;
+    internal string? LastImageReveal { get; private set; }
+
+    private bool ImageDecoded(JsonElement args)
+    {
+        if (_openingImage is not { } pending || pending.Revision != _revision ||
+            args.ValueKind != JsonValueKind.Object ||
+            !args.TryGetProperty("token", out var token) || token.GetString()!=pending.Token ||
+            !args.TryGetProperty("source", out var source) || source.GetString() is not ("original" or "thumbnail"))
+            return false;
+        return pending.Ready.TrySetResult(source.GetString()!);
+    }
+
+    private async Task<bool> PrepareImageAsync(JsonElement payload, long revision)
+    {
+        var pending = new OpeningImage(revision, Guid.NewGuid().ToString("N"));
+        _openingImage = pending;
+        try
+        {
+            var message = System.Text.Json.Nodes.JsonNode.Parse(payload.GetRawText())!.AsObject();
+            message["presentationToken"] = pending.Token;
+            _core!.PostWebMessageAsJson(JsonSerializer.Serialize(new { @event = "viewerPayload", payload = message }, _json));
+            var ready = pending.Ready.Task;
+            await Task.WhenAny(ready, Task.Delay(120));
+            if (_closed || _destroying || _revision != revision || _openingImage != pending) return false;
+            LastImageReveal = ready.IsCompletedSuccessfully ? ready.Result : "placeholder";
+            return true;
+        }
+        finally { if (_openingImage == pending) _openingImage = null; }
+    }
+
     private async Task PresentCore(JsonElement payload,Window anchor)
     {
         var revision = ++_revision;
+        if (_openingImage is { } superseded)
+        {
+            _openingImage = null;
+            superseded.Ready.TrySetResult("superseded");
+            if (_release.IsCompleted) _release = ReleaseAndHideAsync(superseded.Revision);
+        }
         var next = payload.Clone();
         Prewarm();
         try
@@ -142,6 +187,7 @@ public partial class MediaViewerWindow : Window
         if (revision != _revision) return;
         if(HasDraft)throw new InvalidOperationException(global::IRSnap.InterfaceLanguage.Text("请先保存或放弃查看器中的编辑","Keep or discard the current edits first"));
         var reopening = !IsVisible;
+        LastImageReveal = null;
         _mediaRequests?.ReleaseCurrent();
         _pendingPayload = next;
         var item=next.GetProperty("asset");
@@ -150,14 +196,16 @@ public partial class MediaViewerWindow : Window
         Title=(item.TryGetProperty("name",out var name)?name.GetString():"")+"  ·  IR Studio";
         if (!IsVisible || WindowState == WindowState.Minimized) _fullscreen.SetWorkArea(false);
         if (!_fullscreen.State.Fullscreen && ResizeMode != ResizeMode.CanResize) ResizeMode = ResizeMode.CanResize;
-        // Place the hidden HWND once. Keep the viewport stable through media changes.
+        // Keep audio and video on their normal immediate presentation path.
+        var prepare = reopening && item.GetProperty("kind").GetString()=="image";
         if (reopening)
         {
             if (WindowState == WindowState.Normal) ApplyIdealSizeFromPayload(next, anchor);
+            if (prepare && !await PrepareImageAsync(next,revision)) return;
             Show();
         }
         SyncViewport();
-        _core!.PostWebMessageAsJson(JsonSerializer.Serialize(new { @event = "viewerPayload", payload = next }, _json));
+        if (!prepare) _core!.PostWebMessageAsJson(JsonSerializer.Serialize(new { @event = "viewerPayload", payload = next }, _json));
         if (ShowActivated) Activate();
         PostWindowPresentation();
     }
@@ -174,7 +222,12 @@ public partial class MediaViewerWindow : Window
         if (_closed || _destroying || !_release.IsCompleted) return;
         if(HasDraft){Send("confirmClose",new{});return;}
         ++_revision;
-        if (!IsVisible) return;
+        if (_openingImage is { } pending)
+        {
+            _openingImage = null;
+            pending.Ready.TrySetResult("dismissed");
+        }
+        else if (!IsVisible) return;
         _release = ReleaseAndHideAsync(_revision);
     }
 
@@ -296,6 +349,7 @@ public partial class MediaViewerWindow : Window
             await ViewerWebView.EnsureCoreWebView2Async(_environment);
             if (_closed) return;
             _core = ViewerWebView.CoreWebView2;
+            _surfaceLifetime = new WebSurfaceLifetime(this, _core);
             _core.Settings.AreDefaultContextMenusEnabled = false;
             _core.Settings.AreDevToolsEnabled = App.TestRunUsesIsolatedData;
             _core.Settings.IsZoomControlEnabled = false;
@@ -401,10 +455,14 @@ public partial class MediaViewerWindow : Window
     private void OnClosed(object? sender, EventArgs e)
     {
         _closed = true;
+        _surfaceLifetime?.Dispose();
+        _surfaceLifetime = null;
         _streams?.Dispose();_streams=null;
         _webReady = false;
         Closing -= OnClosing;
         _ready.TrySetResult(false);
+        _openingImage?.Ready.TrySetResult("closed");
+        _openingImage = null;
         Closed -= OnClosed;
         _fullscreen.Changed -= PostWindowPresentation;
         try
@@ -448,6 +506,7 @@ public partial class MediaViewerWindow : Window
                 "getUiSettings" => await _bridge.ReadViewerSettingsAsync(),
                 "viewerImageExport" => await _bridge.SaveViewedImage(this,args),
                 "viewerReady" => Ready(),
+                "viewerImageDecoded" => ImageDecoded(args),
                 "audioInfo"=>await Task.Run(()=>_bridge.LocalTrack(_pendingPayload.GetProperty("asset").GetProperty("path").GetString()!)),
                 "stagePlayback" or "stageStatus" or "stageFocus" or "musicDesktop" or "desktopWidgets"=>_bridge.StageRequest(this,method,args),
                 "stageMini"=>MiniAudio(args.GetProperty("mini").GetBoolean()),

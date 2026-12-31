@@ -1,7 +1,7 @@
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
 import { useEffect, useState } from 'react'
 import {
-  assignHotkey, displayHotkey, GLOBAL_HOTKEY_ACTIONS, HOTKEY_ACTIONS, HOTKEYS,
+  assignHotkey, displayHotkey, DEFAULT_RADIAL, type RadialMode, GLOBAL_HOTKEY_ACTIONS, HOTKEY_ACTIONS, HOTKEYS,
   hotkeyChord, restoreHotkey, type GlobalHotkeyAction, type GlobalHotkeyStatus,
   type HotkeyAction, type HotkeySettings
 } from '../../utils/hotkeyRegistry'
@@ -14,6 +14,7 @@ export function HotkeySettingsPanel({ settings, status, onChange }: {
 }) {
   useUiLocale()
 
+  const radial = settings.radial ?? DEFAULT_RADIAL
   const [recording, setRecording] = useState<HotkeyAction>()
   const [feedback, setFeedback] = useState('')
 
@@ -67,13 +68,13 @@ export function HotkeySettingsPanel({ settings, status, onChange }: {
                 setFeedback('')
               }}
               onBlur={() => setRecording(current => current === action ? undefined : current)}>
-              {recording === action ? ui("请按键 · Esc 取消") : displayHotkey(settings, action) || ui("未绑定")}
+              {recording === action ? ui("请按键 · Esc 取消") : displayHotkey(settings, action) || (action === 'radial' ? ui("鼠标中键") : ui("未绑定"))}
             </button>
-            <button type="button" className="cs-ghost-btn" aria-label={definition.label + ui("：解绑")}
+            {action !== 'radial' && <button type="button" className="cs-ghost-btn" aria-label={definition.label + ui("：解绑")}
               onClick={() => {
                 onChange(assignHotkey(settings, action, null).settings)
                 setFeedback(ui("已解绑「") + definition.label + '」')
-              }}>{ui("解绑")}</button>
+              }}>{ui("解绑")}</button>}
             <button type="button" className="cs-ghost-btn" aria-label={definition.label + ui("：恢复默认")}
               onClick={() => {
                 const next = restoreHotkey(settings, action)
@@ -93,12 +94,26 @@ export function HotkeySettingsPanel({ settings, status, onChange }: {
     <div className="cs-hotkey-header">
       <p>{ui("点击键位开始录制。编辑文本时保留原生输入。")}</p>
       <button type="button" className="cs-ghost-btn" onClick={() => {
-        onChange({ bindings: {} })
+        onChange({ ...settings, bindings: {} })
         setFeedback(ui("已恢复全部默认组合"))
       }}>{ui("恢复全部默认")}</button>
     </div>
     <p className="cs-hotkey-feedback" role="status">{feedback}</p>
-    {renderGroup(ui("软件内快捷键"), HOTKEY_ACTIONS.filter(action => !action.startsWith('global.')), false)}
+    {renderGroup(ui("快捷轮盘"), ['radial'], false)}
+    <div className="cs-hotkey-row">
+      <label><input type="checkbox" data-radial-enable checked={radial.enabled}
+        onChange={e => onChange({ ...settings, radial: { ...radial, enabled: e.currentTarget.checked } })} /> {ui("启用轮盘")}</label>
+      <label>{ui("操作方式")} <select data-radial-mode className="cs-ghost-btn" value={radial.mode}
+        disabled={!radial.enabled}
+        onChange={e => onChange({ ...settings, radial: { ...radial, mode: e.currentTarget.value as RadialMode } })}>
+        <option value="both">{ui("按住甩选或轻点唤起")}</option>
+        <option value="hold">{ui("按住甩选")}</option>
+        <option value="click">{ui("轻点唤起")}</option>
+      </select></label>
+    </div>
+    <span className="cs-hotkey-hint">{ui("按住后向目标滑动并松开，或轻点后单击选项。点击中心或按 Esc 取消。")}</span>
+    <span className="cs-hotkey-hint">{ui("录制快捷键可替代鼠标中键。恢复默认可重新使用中键。")}</span>
+    {renderGroup(ui("软件内快捷键"), HOTKEY_ACTIONS.filter(action => action !== 'radial' && !action.startsWith('global.')), false)}
     {renderGroup(ui("系统全局快捷键"), GLOBAL_HOTKEY_ACTIONS, true)}
   </div>
 }

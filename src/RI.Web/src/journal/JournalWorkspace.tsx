@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentProps } from 'react'
+import { visibleInterval } from '../utils/surfaceActivity.ts'
 import { useCalendarDrawer } from './useCalendarDrawer'
 import { LayoutGrid, ArrowUpRight, Bell, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Feather, NotebookPen, Pencil, Plus, Repeat2, Search, X } from 'lucide-react'
-import { tr as ui, useInterfaceLanguage } from '../utils/uiLanguage'
+import {uiDateLocale, tr as ui, useInterfaceLanguage } from '../utils/uiLanguage'
 import { notebookStore } from '../utils/notebookStore'
 import { openShelf } from '../utils/bookshelfStore'
 import type { NotebookWorkspace } from '../components/canvas/NotebookWorkspace'
@@ -10,6 +11,7 @@ import { createEntry, leadText, monthIndex, nameOf, publicNotes, repeatText, tas
 import { myDay,describeTime,type DayRow } from './myDay'
 import { completeEvent,loadJournal, mountJournal, useJournal } from './journalStore'
 import { manageWidgets } from '../widgets/WidgetRuntime'
+import { useStudioFeature } from '../hooks/useStudioFeature.ts'
 import { QuickAdd } from './QuickAdd'
 import { daysUntil } from './quickPlan'
 import { JournalEditor } from './JournalEditor'
@@ -51,7 +53,7 @@ function EntryLine({item,assets,note,edit,preview,noteMap,status,clock,en,failed
         <strong>{e.title||ui('日志')}</strong><Pencil size={14}/>
       </button>
       </div>
-      {status&&<small className="jr-state">{status.done?(status.at?ui('完成于 {}',new Date(status.at).toLocaleString(en?'en-US':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})):ui('已完成')):describeTime(status.start,status.end,clock,en)}</small>}
+      {status&&<small className="jr-state">{status.done?(status.at?ui('完成于 {}',new Date(status.at).toLocaleString(uiDateLocale(),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})):ui('已完成')):describeTime(status.start,status.end,clock,en)}</small>}
       {(continued||e.repeat!=='once'||e.lead>=0)&&<div className="jr-facts">
         {continued&&<span>{ui('从前一天延续')}</span>}
         {e.repeat!=='once'&&<span><Repeat2 size={12}/>{repeatText(e.repeat)}</span>}
@@ -77,7 +79,8 @@ function EntryLine({item,assets,note,edit,preview,noteMap,status,clock,en,failed
 
 export function JournalWorkspace({target,...props}:Props){
   const lang=useInterfaceLanguage()
-  const locale=lang==='en'?'en-US':'zh-CN'
+  const widgetsEnabled=useStudioFeature('widgets')
+  const locale=uiDateLocale()
   const {entries,today,status,alarmError}=useJournal()
   const drawer=useCalendarDrawer()
   const snap=useSyncExternalStore(notebookStore.subscribe,notebookStore.getSnapshot)
@@ -88,8 +91,8 @@ export function JournalWorkspace({target,...props}:Props){
   const [clock,setClock]=useState(()=>new Date())
   useEffect(()=>{
     const release=mountJournal()
-    const timer=window.setInterval(()=>setClock(new Date()),60000)
-    return ()=>{clearInterval(timer);release()}
+    const stopClock=visibleInterval(()=>setClock(new Date()),60000)
+    return ()=>{stopClock();release()}
   },[])
   useEffect(()=>{if(target.day){select(target.day);search('')}},[target])
   const notes=useMemo(()=>publicNotes(snap.state.notes),[snap.state.notes])
@@ -161,7 +164,7 @@ export function JournalWorkspace({target,...props}:Props){
         <div className="jr-top">
           <label><Search size={15}/><input placeholder={ui('搜索日志和日程')} value={text} onChange={e=>{search(e.target.value);more(40)}}/></label>
           {text&&<button aria-label={ui('清空搜索')} onClick={()=>search('')}><X size={14}/></button>}
-          <button title={ui('桌面小组件')} aria-label={ui('桌面小组件')} onClick={manageWidgets}><LayoutGrid size={15}/>{ui('小组件')}</button>
+          {widgetsEnabled&&<button title={ui('桌面小组件')} aria-label={ui('桌面小组件')} onClick={manageWidgets}><LayoutGrid size={15}/>{ui('小组件')}</button>}
           <button onClick={()=>go(today)}><CalendarDays size={15}/>{ui('今天')}</button>
           <input type="date" aria-label={ui('跳转日期')} min="1000-01-01" max="9999-12-31" value={day}
             onChange={e=>{if(e.target.value)go(e.target.value)}}/>

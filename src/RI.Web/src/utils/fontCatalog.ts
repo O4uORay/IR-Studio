@@ -1,4 +1,4 @@
-import {builtins,isWeight,primaryFamily} from './fontRender.ts'
+import {builtins,isWeight,primaryFamily,resolveBundledFamily} from './fontRender.ts'
 
 export type Family={
   family:string; name:string; aliases:string[]; weights:number[]
@@ -14,7 +14,7 @@ const basic=[250,300,350,400,500,600,700,800,900]
 export function buildCatalog(installed:Family[]){
  const map=new Map<string,Family>()
  for(const row of installed){
-   if(!row.family||row.family.startsWith('@')||!row.weights?.length)continue
+   if(!row.family||row.family.startsWith('@')||!row.weights?.length||resolveBundledFamily(row.family)!==row.family)continue
    const name=row.name===row.family&&common[row.family]||row.name
    map.set(row.family.toLowerCase(),name===row.name?row:{...row,name,aliases:[...row.aliases,name]})
  }
@@ -38,7 +38,7 @@ export function visibleFamilies(rows:readonly Family[],tab:FontTab,query:string,
  const byName=new Map(rows.map(row=>[row.family,row]))
  let available:Family[]
  if(tab==='favorites'||tab==='recent'){
-   available=prefs[tab].map(name=>byName.get(name)).filter((r):r is Family=>!!r)
+   available=[...new Set(prefs[tab].map(resolveBundledFamily))].map(name=>byName.get(name)).filter((r):r is Family=>!!r)
  }else available=rows.filter(row=>tab==='all'||row[tab])
  const out=available.filter(matches)
  if(!tokens.length)return out

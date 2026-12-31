@@ -1,8 +1,12 @@
+import { isAddMode, normalizePickerView, type AddMode, type PickerView } from './utils/importSelection'
+import { drawerGate } from './utils/drawerGate'
 import { changeBackground, savedBackground } from './utils/backgroundSettings.ts'
 import {useGalleryTools} from './assistant/galleryTools'
+import {studioOptions, useStudioFeature} from './hooks/useStudioFeature.ts'
 import { useGallerySearch } from './hooks/useGallerySearch'
 import {changeCharacters,readCharacters,type ImageCharacters} from './utils/imageCharacters'
 import {readBarPosition,type BarPoint} from './utils/toolbarPosition'
+import { useSurfaceAwake } from './hooks/useSurfaceAwake'
 import { tr as ui, useInterfaceLanguage as useUiLocale } from './utils/uiLanguage.ts'
 import { CloseButton } from './components/CloseButton'
 import { ReleaseUpdates } from './components/canvas/ReleaseUpdates'
@@ -13,9 +17,12 @@ import {flushPendingSketchPages} from './utils/sketchbookStore'
 import {Forge} from './Forge'
 import { Dedupe } from './dedupe/Dedupe'
 import CutoutDialog from './components/canvas/CutoutDialog'
+import { editorCandidate, galleryEditorMenu, galleryEditors } from './utils/galleryEditors'
+import { createVisibleSelection, indexFolders } from './utils/galleryIndex'
 import { canSendToCut, resolveCutPaths } from './utils/cutLibrary'
 import { LocateFixed as ReturnToSearch, X as DismissSearch } from 'lucide-react'
 import { viewerTarget } from './utils/viewerMode'
+import { startupIdle } from './utils/startupIdle.ts'
 import { revealWorkbench } from './components/canvas/StartupHandoff'
 import { DrawerShell } from './components/canvas/DrawerShell'
 import {
@@ -32,9 +39,8 @@ import { createVideoPlaybackState } from './utils/videoPlayback'
 import { buildVideoEpisodeQueue } from './utils/videoEpisodeQueue'
 import { pinGalleryTimes, sameAssetRevision, type GalleryTimePatch } from './utils/galleryBrowseState'
 import { createPortal } from 'react-dom'
-import ImageEditor from './components/canvas/ImageEditor'
+import { resolveBundledFamily } from './utils/fontRender'
 import type { PrismHandoffDraft } from './utils/prismHandoff'
-import VideoStudio from './components/canvas/VideoStudio'
 import { supportsImageEditing } from './utils/imageEditing'
 import { normalizePath } from './utils/normalizePath'
 import { startTransition, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
@@ -184,7 +190,7 @@ import {
   type AudioPlayMode,
   type PersistedMediaPlayerSettings
 } from './utils/mediaPlayerSettings'
-import { useMusicDesktop,useIslandTransport } from './music/MusicDesktop'
+import { useMusicDesktop,useIslandTransport,flushMusicDesktopSettings } from './music/MusicDesktop'
 import { useAudioLyrics } from './utils/useAudioLyrics'
 import { audioCoverUrl, mergeTrackMetadata, requestAudioMetadata, normalizeAudioTrackInfo, parseArtistTitleFromFilename, type AudioMetaEntry } from './utils/audioLibraryAggregation'
 import {
@@ -209,6 +215,8 @@ import {
   type SortMode
 } from './components/canvas/FloatingToolbar'
 import { CanvasGallery } from './components/canvas/CanvasGallery'
+import { RadialMenu, type RadialHandle } from './components/canvas/RadialMenu'
+import { DEFAULT_NOTEBOOK_CATEGORY_ID } from './utils/notebookModel'
 import { GalleryScrollOverlay } from './components/canvas/GalleryScrollOverlay'
 import { compareRecentViews, mergeRecentViews, RECENT_SORT_DEFAULT, type RecentView } from './utils/recentViews'
 import {
@@ -218,7 +226,9 @@ import {
   type SavedViewContext,
   type SnapshotState
 } from './utils/startupState'
+import { releaseMediaElement } from './utils/releaseMediaElement.ts'
 import { PhotoWall3D } from './components/canvas/PhotoWall3D'
+import { normalizeWallEffects, type WallEffects } from './utils/photoWall/effects.ts'
 import { createInspectorGridSource, InspectorDrawer } from './components/canvas/InspectorDrawer'
 import { assetToImmediateDetail } from './utils/inspectorInstant'
 import { EmbeddedViewer } from './components/StandaloneViewerApp'
@@ -599,14 +609,13 @@ type GalleryArrangeSnapshot = {
   sort?: { mode: SortMode; direction: SortDirection; recent: boolean }
 }
 
-function releaseMediaElement(media: HTMLMediaElement | null) {
-  if (!media) return
-  media.pause()
-  media.removeAttribute('src')
-  media.load()
+// The desktop has native editor windows. Only the browser entry injects
+// in-page editors, so the main WebView never imports the two studio roots.
+type BrowserEditors = {
+  ImageEditor?: typeof import('./components/canvas/ImageEditor').default
+  VideoStudio?: typeof import('./components/canvas/VideoStudio').default
 }
-
-export function App() {
+export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
   const interfaceLanguage = useUiLocale()
 
   const initialLayout = useMemo(() => normalizeLayout(safeGetJson(LAYOUT_STORAGE_KEY, DEFAULT_LAYOUT)), [])
@@ -647,7 +656,12 @@ export function App() {
   const lastScrollTopRef = useRef<number>(0)
   const scrollSaveTimerRef = useRef<number | null>(null)
   const [scale, setScale] = useState(170)
-  const [windowActive, setWindowActive] = useState(true)
+  const [windowFocused, setWindowActive] = useState(true)
+  const surfaceAwake = useSurfaceAwake()
+  const assistantEnabled = useStudioFeature('assistant')
+  const widgetsEnabled = useStudioFeature('widgets')
+  useEffect(()=>{ void studioOptions.load() },[])
+  const windowActive = windowFocused && surfaceAwake
 
   // Navigation & history (including subfolders, custom filters & category albums)
   const [section, setSection] = useState<Section>(getInitialSection)
@@ -989,9 +1003,17 @@ export function App() {
   const [accentTheme, setAccentTheme] = useState<AccentThemeConfig>(() => readCachedAccentTheme())
   const [themeDecor, setThemeDecor] = useState<ThemeDecorIntensity>(() => readCachedThemeDecor())
   const [mellowConfig, setMellowConfig] = useState<MellowGradientConfig>(() => readCachedMellowConfig())
-  const [addFlowMode, setAddFlowMode] = useState<'dialog' | 'direct' | 'files'>(() => {
+  const [wallControlsExpanded, setWallControlsExpanded] = useState(() =>
+    safeGetJson('ir-wall-controls-v1', {expanded:false}).expanded === true)
+  const wallControlsEdited = useRef(false)
+  const [wallEffects, setWallEffects] = useState(() => normalizeWallEffects(safeGetJson('ir-wall-effects-v1', {})))
+  const wallEffectsEdited = useRef(false)
+  const [pickerView, setPickerView] = useState<PickerView>(() =>
+    normalizePickerView(safeGetJson<{mode?:string}>('ir-picker-view-v1', {}).mode))
+  const pickerViewEdited = useRef(false)
+  const [addFlowMode, setAddFlowMode] = useState<AddMode>(() => {
     const cached = safeGetJson<{ mode?: string }>('ir-add-flow-v1', {})
-    return cached?.mode==='files'?'files':cached?.mode === 'direct' ? 'direct' : 'dialog'
+    return isAddMode(cached?.mode)?cached.mode:'dialog'
   })
   const [adaptiveAccent, setAdaptiveAccent] = useState<AdaptiveAccentTokens | null>(null)
   const [toast, setToast] = useState<{message: string; undo?: () => void} | null>(null)
@@ -1001,6 +1023,8 @@ export function App() {
   const searchRef = useRef<HTMLInputElement>(null)
   const orbRef = useRef<HTMLDivElement>(null)
   const galleryScrollRef = useRef<HTMLDivElement>(null)
+  const radialRef = useRef<RadialHandle>(null)
+  const radialCursor = useRef({ x: -1, y: -1 })
   const canvasStageRef = useRef<HTMLDivElement>(null)
   const bgVideoRef = useRef<HTMLVideoElement>(null)
   const bgImgRef = useRef<HTMLDivElement>(null)
@@ -1049,10 +1073,11 @@ export function App() {
   }, [])
 
   useEffect(()=>{
+    if(!assistantEnabled)return
     const showAssistantSettings=()=>openModal('settings')
     window.addEventListener('ir-assistant-settings',showAssistantSettings)
     return ()=>window.removeEventListener('ir-assistant-settings',showAssistantSettings)
-  },[openModal])
+  },[openModal,assistantEnabled])
 
   // Hydrate all persisted settings from Host Bridge (getUiSettings)
   useEffect(() => {
@@ -1076,7 +1101,22 @@ export function App() {
       if (!surfaceEdited.current && saved?.mellowConfigV1) {
         setMellowConfig(writeCachedMellowConfig(sanitizeMellowConfig(saved.mellowConfigV1)))
       }
-      if (saved?.addFlowV1 && (saved.addFlowV1.mode === 'files' || saved.addFlowV1.mode === 'dialog' || saved.addFlowV1.mode === 'direct')) {
+      if (!wallControlsEdited.current && saved) {
+        const expanded = saved.wallControlsV1?.expanded === true
+        setWallControlsExpanded(expanded)
+        safeSetJson('ir-wall-controls-v1', {expanded})
+      }
+      if (!wallEffectsEdited.current && saved) {
+        const restored = normalizeWallEffects(saved.wallEffectsV1)
+        setWallEffects(restored)
+        safeSetJson('ir-wall-effects-v1', restored)
+      }
+      if (!pickerViewEdited.current && saved) {
+        const mode = normalizePickerView(saved.pickerViewV1?.mode)
+        setPickerView(mode)
+        safeSetJson('ir-picker-view-v1', {mode})
+      }
+      if (saved?.addFlowV1 && isAddMode(saved.addFlowV1.mode)) {
         setAddFlowMode(saved.addFlowV1.mode)
         safeSetJson('ir-add-flow-v1', { mode: saved.addFlowV1.mode })
       }
@@ -1398,7 +1438,7 @@ export function App() {
     safeSetJson(TYPOGRAPHY_STORAGE_KEY, typography)
     const family =
       typography.preset === 'system' && typography.systemFont
-        ? `"${typography.systemFont}", "Microsoft YaHei UI", sans-serif`
+        ? `"${resolveBundledFamily(typography.systemFont)}", "Microsoft YaHei UI", sans-serif`
         : FONT_PRESETS[typography.preset === 'system' ? 'default' : typography.preset].family
     document.documentElement.style.setProperty('--font-ui', family)
     window.dispatchEvent(new Event('ir-interface-font'))
@@ -1526,6 +1566,7 @@ export function App() {
 
   // Zero-recalc GPU-composited background parallax: writes transform directly on the single background DOM node
   useEffect(() => {
+    if (!surfaceAwake) return
     const scroller = galleryScrollRef.current
     const stage = canvasStageRef.current
     const zoomFactor = Number((1.08 * (bgConfig.zoom / 100)).toFixed(4))
@@ -1559,7 +1600,7 @@ export function App() {
       motion.removeEventListener('change', schedule)
       applyTransform(0)
     }
-  }, [bgConfig.scrollParallax, bgConfig.zoom, bgConfig.mode, bgConfig.customUrl, section, viewMode])
+  }, [surfaceAwake, bgConfig.scrollParallax, bgConfig.zoom, bgConfig.mode, bgConfig.customUrl, section, viewMode])
 
   // Derive the native resize surround from the same opaque color as the titlebar.
   useLayoutEffect(() => {
@@ -1724,6 +1765,7 @@ export function App() {
   const [refreshGeneration, setRefreshGeneration] = useState(0)
   const [timeArrangeGeneration, setTimeArrangeGeneration] = useState(0)
   useEffect(() => {
+    if (!surfaceAwake) return
     const assets = data.assets.filter(asset => {
       const patch = calibratedTimes.current.get(asset.id)
       return !asset.timeCalibrated && !(patch && sameAssetRevision(asset, patch))
@@ -1747,7 +1789,7 @@ export function App() {
       if (!disposed && cursor < assets.length) timer = window.setTimeout(calibrate, 250)
     }
     return () => { disposed = true; window.clearTimeout(timer) }
-  }, [data.assets])
+  }, [data.assets, surfaceAwake])
 
   const snapshotRequest = useRef(0)
   const reload = useCallback(async (silent = false, verifyDisk = false) => {
@@ -1960,11 +2002,13 @@ export function App() {
     }
 
     const waitMs = Math.max(0, deferInspectorIpcUntilRef.current - Date.now())
-    if (waitMs > 0) fetchTimer = window.setTimeout(runFetch, waitMs)
+    let cancelFetch: (()=>void)|undefined
+    if (waitMs > 0) fetchTimer = window.setTimeout(()=>{cancelFetch=drawerGate.after(runFetch)}, waitMs)
     else runFetch()
 
     return () => {
       cancelled = true
+      cancelFetch?.()
       if (fetchTimer) window.clearTimeout(fetchTimer)
     }
   }, [selectedPath, rememberDetail, rememberAnalysis]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -2141,9 +2185,11 @@ export function App() {
     setViewMode(nextMode)
   }, [viewMode, sidebarOpen, inspectorOpen])
 
-  const activeFolderNode = useMemo(
-    () => (folderId != null ? data.folders.find(f => f.id === folderId) : undefined),
-    [data.folders, folderId]
+  const folderIndex = useMemo(() => indexFolders(data.folders), [data.folders])
+  const activeFolderNode = folderId != null ? folderIndex.byId.get(folderId) : undefined
+  const linkedFolderIds = useMemo(
+    () => folderId == null ? new Set<number>() : folderIndex.linked(folderId),
+    [folderIndex, folderId]
   )
 
   const activeCustomFilter = useMemo(
@@ -2172,7 +2218,7 @@ export function App() {
   const isPhoneOverview = section === 'phone' && folderId == null
   useEffect(() => {
     if (!startupViewValidated || snapshotState !== 'ready' || folderId == null) return
-    if (!data.folders.some(folder => folder.id === folderId)) {
+    if (!activeFolderNode) {
       setFolderId(undefined)
       setActiveSubfolderPath(undefined)
       setSelectedPath(undefined)
@@ -2182,7 +2228,7 @@ export function App() {
       setActiveSubfolderPath(undefined)
       if (section === 'phone' && activeSubfolderPath.startsWith('phone:')) setFolderId(undefined)
     }
-  }, [startupViewValidated, snapshotState, folderId, activeSubfolderPath, data.folders, subfolders, section])
+  }, [startupViewValidated, snapshotState, folderId, activeSubfolderPath, activeFolderNode, subfolders, section])
 
   // Immediate child subfolders for the top quick-switch capsule bar
   const currentChildSubfolders = useMemo(() => {
@@ -2310,22 +2356,7 @@ export function App() {
     if (isPhoneOverview) return browseAssets.filter(a => a.phoneAlbumKey && !a.hidden &&
       !privateAssetIds.has(a.id) && !phoneMuted(mutedFolderPaths, a.phoneAlbumKey) && !isMutedInView(a.path))
     const q = deferredSearch.trim().toLowerCase()
-    const linkedFolderIds = new Set<number>()
-    if (folderId != null) {
-      const queue = [folderId]
-      const visited = new Set<number>()
-      while (queue.length) {
-        const id = queue.shift()!
-        if (visited.has(id)) continue
-        visited.add(id)
-        const node = data.folders.find(f => f.id === id)
-        if (node?.linkedFolderId != null) linkedFolderIds.add(node.linkedFolderId)
-        for (const f of data.folders) {
-          if (f.parentId === id && !visited.has(f.id)) queue.push(f.id)
-        }
-      }
-    }
-
+    const folderToken = activeFolderNode?.name.toLowerCase()
     const activeKindsFilter =
       mediaFilters.size > 0 && mediaFilters.size < 3 ? mediaFilters : null
 
@@ -2366,8 +2397,8 @@ export function App() {
           if (!isPathInside(a.path, activeSubfolderPath)) return false
         } else if (linkedFolderIds.size > 0) {
           if (!linkedFolderIds.has(a.folderId)) return false
-        } else if (activeFolderNode) {
-          const token = activeFolderNode.name.toLowerCase()
+        } else if (folderToken !== undefined) {
+          const token = folderToken
           if (!a.path.toLowerCase().includes(token) && !a.name.toLowerCase().includes(token)) {
             return false
           }
@@ -2403,7 +2434,7 @@ export function App() {
     if (effectiveSortMode === 'custom' && customOrder.length > 0) {
       const rank = new Map<string, number>()
       customOrder.forEach((p, idx) => rank.set(p, idx))
-      list = [...list].sort((a, b) => {
+      list.sort((a, b) => {
         const ra = rank.get(a.path) ?? Number.MAX_SAFE_INTEGER
         const rb = rank.get(b.path) ?? Number.MAX_SAFE_INTEGER
         return ra - rb
@@ -2412,8 +2443,8 @@ export function App() {
       list = sortGalleryByTime(list, effectiveSortDirection === 'asc')
     } else {
       const dir = effectiveSortDirection === 'asc' ? 1 : -1
-      list = [...list].sort((a, b) => {
-        if (effectiveSortMode === 'recent') return compareRecentViews(activeRecentOrderMap ?? new Map(), a.path, b.path, effectiveSortDirection)
+      list.sort((a, b) => {
+        if (effectiveSortMode === 'recent' && activeRecentOrderMap) return compareRecentViews(activeRecentOrderMap, a.path, b.path, effectiveSortDirection)
         if (effectiveSortMode === 'name') return a.name.localeCompare(b.name, 'zh-CN') * dir
         if (effectiveSortMode === 'size') return (a.sizeBytes - b.sizeBytes) * dir
         if (effectiveSortMode === 'created') return (a.id - b.id) * dir
@@ -2425,7 +2456,7 @@ export function App() {
   }, [
     browseAssets,
     mutedFolderPaths,
-    data.folders,
+    linkedFolderIds,
     activePhoneAlbum,
     isPhoneOverview,
     section,
@@ -2612,7 +2643,7 @@ export function App() {
       while (cursor && !seenFolders.has(cursor.id)) {
         seenFolders.add(cursor.id)
         folderChain.unshift(cursor)
-        cursor = cursor.parentId != null ? data.folders.find(f => f.id === cursor!.parentId) : undefined
+        cursor = cursor.parentId != null ? folderIndex.byId.get(cursor.parentId) : undefined
       }
       for (const f of folderChain) {
         const isCurrentFolder = f.id === activeFolderNode.id && !activeSubfolderPath
@@ -2661,7 +2692,7 @@ export function App() {
       label: SECTION_LABELS[section],
       onClick: resetFiltersAndScrollTop
     }]
-  }, [interfaceLanguage, activeCategoryAlbum, activeCustomFilter, activePhoneAlbum, activeFolderNode, activeSubfolderPath, data.folders, subfolders, section, navigateTo, search, dateFilter])
+  }, [interfaceLanguage, activeCategoryAlbum, activeCustomFilter, activePhoneAlbum, activeFolderNode, activeSubfolderPath, folderIndex, subfolders, section, navigateTo, search, dateFilter])
 
   const breadcrumb = useMemo(
     () => breadcrumbItems.map(item => item.label).join(' / '),
@@ -2783,6 +2814,23 @@ export function App() {
       recordAssetView(asset.path, effectiveSortMode === 'recent')
     }
   }, [recordAssetView, effectiveSortMode])
+
+  // Warm only on an actual selection in standalone mode. Rapid selection
+  // changes cancel the outstanding hint; a double click never waits for it.
+  const viewerPrepared = useRef(false)
+  useEffect(() => {
+    if (!surfaceAwake || !workbenchVisible || !selectedPath || openTarget !== 'standalone' || !isDesktopHost() || viewerPrepared.current) return
+    const item = indexedAssetsByPath.get(selectedPath)
+    if (!item || item.hidden || !['image', 'audio', 'video'].includes(item.kind)) return
+    let hint:ReturnType<typeof startupIdle.defer>|undefined
+    const cancel=drawerGate.after(()=>{
+      hint=startupIdle.defer(() => {
+        viewerPrepared.current = true
+        void invoke('prepareViewer').catch(() => { viewerPrepared.current = false })
+      })
+    })
+    return () => { cancel();hint?.cancel() }
+  }, [surfaceAwake, workbenchVisible, selectedPath, openTarget, indexedAssetsByPath])
 
   const openAssetInStandaloneWindow = useCallback(async (asset: Asset, originRect?: { left: number; top: number; width: number; height: number }, continuation = false) => {
     setSelectedPath(asset.path)
@@ -2983,6 +3031,19 @@ export function App() {
       return next
     })
   }, [])
+
+  const syncTrashedPaths = useCallback(async (paths: ReadonlySet<string>) => {
+    setSelectedPaths(prev => {
+      const next = new Set(prev)
+      paths.forEach(path => next.delete(path))
+      return next
+    })
+    if (selectedPath && paths.has(selectedPath)) {
+      setSelectedPath(undefined)
+      setInspectorOpen(false)
+    }
+    return reload(true)
+  }, [selectedPath, reload])
 
   const trashOrRestoreAsset = useCallback(async (asset: Asset, restore: boolean) => {
     try {
@@ -3675,10 +3736,24 @@ export function App() {
   const systemAlbum = audioMetadata?.album || ''
   const systemPlaybackState = audioTrack ? (audioPlaying ? 'playing' : 'paused') : 'stopped'
   const hasSystemAudio = Boolean(audioTrack)
+  const prepareWindowClose = useCallback(async () => {
+    if (settingsHydratedRef.current && startupViewValidated) {
+      const liveTop = galleryScrollRef.current ? Math.round(galleryScrollRef.current.scrollTop) : lastScrollTopRef.current
+      lastScrollTopRef.current = Math.max(0, liveTop)
+      persistCurrentLayoutNow(lastScrollTopRef.current)
+    }
+    if(document.querySelector('[data-journal-dirty="true"]')){
+      showToast(ui("请先保存或取消日志编辑"))
+      return false
+    }
+    try {await flushJournal();await flushPendingSketchPages();await flushHostUiSettings();await themeWrite.current;await flushMusicDesktopSettings()}
+    catch {showToast(ui("当前内容未保存，请检查空间后重试"));return false}
+    return true
+  }, [startupViewValidated, persistCurrentLayoutNow, showToast])
   useMusicDesktop(globalAudioElRef, audioTrack?.id, systemTitle, systemArtist,
     audioLyrics && audioLyrics.assetId === audioTrack?.id ? audioLyrics.text : '',
     () => (audioTrack) ? setMusicStageOpen(true) : navigateTo('music'),
-    () => { if (modal === 'none' || modal === 'settings') { setMusicStageOpen(false); openModal('settings') } },undefined)
+    () => { if (modal === 'none' || modal === 'settings') { setMusicStageOpen(false); openModal('settings') } },undefined,prepareWindowClose)
   const audioTrackName = audioTrack?.name
   const systemPlaying=audioPlaying
   useIslandTransport({
@@ -3740,13 +3815,15 @@ export function App() {
   }), [])
 
   // Batch operations
+  const visibleSelection = useMemo(() => createVisibleSelection(visibleAssets), [visibleAssets])
   const selectedAssetList = useMemo(
-    () => visibleAssets.filter(a => selectedPaths.has(a.path)),
-    [visibleAssets, selectedPaths]
+    () => visibleSelection.select(selectedPaths),
+    [visibleSelection, selectedPaths]
   )
 
   const imageActions=useGalleryTools({
-    activeImage:inspectorOpen&&!artLayout.active&&!zenMode&&viewMode!=='wall3d'&&effectiveSelectedDetail?.kind==='image'
+    enabled:assistantEnabled,
+    activeImage:assistantEnabled&&inspectorOpen&&!artLayout.active&&!zenMode&&viewMode!=='wall3d'&&effectiveSelectedDetail?.kind==='image'
       ?effectiveSelectedDetail:undefined,
     charactersReady:characterReady,
     canCutout:!!effectiveSelectedDetail&&supportsImageEditing(effectiveSelectedDetail.extension),
@@ -3880,16 +3957,7 @@ export function App() {
           else failedCount++
         })
 
-        setSelectedPaths(prev => {
-          const next = new Set(prev)
-          succeededPaths.forEach(p => next.delete(p))
-          return next
-        })
-        if (selectedPath && succeededPaths.has(selectedPath)) {
-          setSelectedPath(undefined)
-          setInspectorOpen(false)
-        }
-        await reload(true)
+        await syncTrashedPaths(succeededPaths)
 
         if (failedCount === 0) {
           showToast(ui("已将 {} 项素材移到回收站", succeededPaths.size))
@@ -3898,7 +3966,7 @@ export function App() {
         }
       }
     })
-  }, [selectedAssetList, selectedPath, reload, showToast])
+  }, [selectedAssetList, syncTrashedPaths, showToast])
 
   const handleBatchTagSubmit = useCallback(async () => {
     const extraTags = batchTagText.split(/[,，]/).map(s => s.trim()).filter(Boolean)
@@ -4159,7 +4227,7 @@ export function App() {
   // Global keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (bypassHotkey(e) || viewer || musicStageOpen || e.repeat || document.querySelector('.jr-editor')) return
+      if (bypassHotkey(e) || viewer || musicStageOpen || e.repeat || document.querySelector('.jr-editor,.ir-aa-shell')) return
       const match = (action: Parameters<typeof matchesHotkey>[1]) => matchesHotkey(hotkeys, action, e)
 
       if (match('dismiss')) {
@@ -4193,6 +4261,10 @@ export function App() {
 
       if (modal !== 'none' || confirmDialog || deleteFileTarget || batchTagOpen || categoryAlbumModal || customFilterModal || renameNode) return
 
+      if (match('radial') && radialRef.current?.key(e.code, radialCursor.current, galleryScrollRef.current)) {
+        e.preventDefault()
+        return
+      }
       if (match('search')) {
         e.preventDefault()
         if (toolbarCollapsed) setToolbarCollapsed(false)
@@ -4251,7 +4323,7 @@ export function App() {
       if (match('copyImage') && selectedPath) {
         const selection = window.getSelection()?.toString()
         if (!selection) {
-          const found = visibleAssets.find(a => a.path === selectedPath)
+          const found = visibleSelection.get(selectedPath)
           if (found && found.kind === 'image') {
             e.preventDefault()
             void handleCopyAssetImage(found)
@@ -4260,7 +4332,7 @@ export function App() {
         }
       }
       if (match('openSelection') && selectedPath && viewMode !== 'wall3d') {
-        const found = visibleAssets.find(a => a.path === selectedPath)
+        const found = visibleSelection.get(selectedPath)
         if (found && (found.kind === 'image' || found.kind === 'video' || found.kind === 'audio')) {
           e.preventDefault()
           void openAssetViewer(found)
@@ -4299,7 +4371,7 @@ export function App() {
     artLayout.rightOpen,
     selectedPath,
     viewMode,
-    visibleAssets,
+    visibleSelection,
     hotkeys,
     audioTrack,
     musicStageOpen,
@@ -4362,7 +4434,27 @@ export function App() {
     saveHostUiSettings({ mellowConfigV1: clean })
   }, [])
 
-  const handleChangeAddFlowMode = useCallback((next: 'dialog' | 'direct' | 'files') => {
+  const changeWallControls = useCallback((expanded: boolean) => {
+    wallControlsEdited.current = true
+    setWallControlsExpanded(expanded)
+    safeSetJson('ir-wall-controls-v1', {expanded})
+    saveHostUiSettings({ wallControlsV1: {expanded} })
+  }, [])
+  const changeWallEffects = useCallback((next: WallEffects) => {
+    wallEffectsEdited.current = true
+    const clean = normalizeWallEffects(next)
+    setWallEffects(clean)
+    safeSetJson('ir-wall-effects-v1', clean)
+    // Coalesce slider input in the existing queue. Window close also drains it.
+    saveHostUiSettings({ wallEffectsV1: clean })
+  }, [])
+  const handlePickerViewChange = useCallback((mode: PickerView) => {
+    pickerViewEdited.current = true
+    setPickerView(mode)
+    safeSetJson('ir-picker-view-v1', {mode})
+    saveHostUiSettings({pickerViewV1: {mode}})
+  }, [])
+  const handleChangeAddFlowMode = useCallback((next: AddMode) => {
     setAddFlowMode(next)
     safeSetJson('ir-add-flow-v1', { mode: next })
     saveHostUiSettings({ addFlowV1: { mode: next } })
@@ -4373,6 +4465,7 @@ export function App() {
   const importRef = useRef<ImportHandle>(null)
   const addFolder = useCallback(() => importRef.current?.start(), [])
   const handleAddResourceClick = useCallback(() => {
+    if(addFlowMode==='mixed'){importRef.current?.browse();return}
     if(addFlowMode==='files'){importRef.current?.startFiles();return}
     if (addFlowMode === 'direct') {
       addFolder()
@@ -4800,6 +4893,17 @@ export function App() {
     void galleryViewer.current(a, rect)
   }, [])
   const handleGalleryFavorite = useCallback((a: Asset) => { void toggleFavoriteRef.current(a) }, [])
+  function revealGalleryFile(target: Asset) {
+    void invoke('revealAsset', { assetId: target.id }).catch(err =>
+      showToast(ui("定位文件失败：{}", err instanceof Error ? err.message : String(err)))
+    )
+  }
+  function addGalleryAssetToAlbum(target: Asset, albumId?: string) {
+    if (albumId) { handleAddToCategory(albumId, [target]); return }
+    setModalAnchor(lastAnchorRef.current)
+    setCategoryAlbumName('')
+    setCategoryAlbumModal({ mode: 'create', addAssetIds: [target.id] })
+  }
   const handleGalleryContext = useCallback((x: number, y: number, asset: Asset) => {
     setStageMenu(undefined)
     setFolderMenu(undefined)
@@ -4834,19 +4938,8 @@ export function App() {
   const handleWindowMinimize = useCallback(() => invoke('windowMinimize'), [])
   const handleWindowMaximize = useCallback(() => invoke('windowMaximize'), [])
   const handleWindowClose = useCallback(async () => {
-    if (settingsHydratedRef.current && startupViewValidated) {
-      const liveTop = galleryScrollRef.current ? Math.round(galleryScrollRef.current.scrollTop) : lastScrollTopRef.current
-      lastScrollTopRef.current = Math.max(0, liveTop)
-      persistCurrentLayoutNow(lastScrollTopRef.current)
-    }
-    if(document.querySelector('[data-journal-dirty="true"]')){
-      showToast(ui("请先保存或取消日志编辑"))
-      return
-    }
-    try {await flushJournal();await flushPendingSketchPages();await flushHostUiSettings();await themeWrite.current}
-    catch {showToast(ui("当前内容未保存，请检查空间后重试"));return}
-    await invoke('windowClose')
-  }, [startupViewValidated, persistCurrentLayoutNow])
+    if (await prepareWindowClose()) await invoke('windowClose')
+  }, [prepareWindowClose])
 
   return (
     <div
@@ -4912,7 +5005,7 @@ export function App() {
         />
       )}
 
-      {dedupeSeed !== undefined && <Dedupe seed={dedupeSeed} assets={indexedAssetsByPath} excluded={privateAssetIds}
+      {dedupeSeed !== undefined && <Dedupe key={dedupeSeed} seed={dedupeSeed} onTrashed={syncTrashedPaths} assets={indexedAssetsByPath} excluded={privateAssetIds}
         suspended={viewingLocation||!!(deleteFileTarget||cutout||forge||viewer||categoryAlbumModal||confirmDialog||editorSession||videoStudioState.open||modal!=='none')}
         menuOpen={!!assetMenu?.result} dismissMenu={()=>setAssetMenu(undefined)}
         menu={(x,y,asset)=>setAssetMenu({x,y,asset,result:true})}
@@ -4958,7 +5051,7 @@ export function App() {
           onNavigate={requestSidebarNavigation}
           onSelectFolder={(id, subPath) => {
             if (subPath?.startsWith('phone:') && viewMode !== 'masonry') handleSetViewMode('masonry')
-            const linked = data.folders.find(node => node.id === id)?.linkedFolderId
+            const linked = folderIndex.byId.get(id)?.linkedFolderId
             navigateTo(linked != null && phoneFolderIds.has(linked) ? 'phone' : 'all', id, subPath, undefined, undefined)
           }}
           onToggleMuteFolderPath={toggleMuteFolderPath}
@@ -5025,19 +5118,12 @@ export function App() {
           onSnap={()=>void invoke('snapAction',{action:'home'}).catch(e=>showToast(e.message))}
           onForge={forge?undefined:()=>setForge({assets:[],compress:false})}
           onOpenCutout={()=>{
-            const asset=selectedAssetList.find(a=>a.kind==='image'&&!a.hidden&&!privateAssetIds.has(a.id)&&supportsImageEditing(a.extension))
+            const asset=selectedAssetList.find(a => !privateAssetIds.has(a.id) && galleryEditors.openPrism(a))
             if(asset)setCutout(asset)
             else void invoke<Asset|null>('imageEditorPickLocalFile').then(a=>{if(a)setCutout(a)}).catch(e=>showToast(String(e)))
           }}
-          onOpenImageStudio={() => {
-            const candidate = selectedAssetList.find(a => a.kind === 'image' && !a.hidden && supportsImageEditing(a.extension))
-              ?? visibleAssets.find(a => a.kind === 'image' && !a.hidden && supportsImageEditing(a.extension))
-            openInPrism(candidate)
-          }}
-          onOpenVideoStudio={() => {
-            const candidate = selectedAssetList.find(a => ['video','audio','image'].includes(a.kind) && !a.hidden && !privateAssetIds.has(a.id))
-            openInCut(candidate)
-          }}
+          onOpenImageStudio={() => openInPrism(editorCandidate('openPrism', selectedAssetList, visibleAssets, privateAssetIds))}
+          onOpenVideoStudio={() => openInCut(editorCandidate('openCut', selectedAssetList, visibleAssets, privateAssetIds))}
           onOpenSettings={() => openModal('settings')}
           onDedupe={() => {setViewingLocation(false);setDedupeSeed(0)}}
           onOpenAbout={() => openModal('about')}
@@ -5325,6 +5411,18 @@ export function App() {
             />
           ) : !smartMusic && isLibrarySection && viewMode === 'wall3d' && !activePhoneAlbum ? (
             <PhotoWall3D
+              wallControlsExpanded={wallControlsExpanded}
+              onWallControlsExpandedChange={changeWallControls}
+              wallEffects={wallEffects}
+              onWallEffectsChange={changeWallEffects}
+              audioCovers={playbackCovers}
+              audioMetadata={audioMetadataMap}
+              requestMetadata={requestTrackMetadata}
+              onContext={handleGalleryContext}
+              motionOff={motionConfig.speed === 0}
+              viewerActive={standaloneViewerOpen || !!viewer}
+              blocked={!!(assetMenu || viewer || standaloneViewerOpen || editorSession || modal !== 'none' || confirmDialog || deleteFileTarget || dedupeSeed !== undefined)}
+              background={{image:activeBgImage, color:solidColor, video:isVideoBg ? bgConfig.customUrl : undefined, dark:theme==='dark'}}
               assets={visibleAssets}
               breadcrumb={breadcrumb}
               sections={WALL_SECTIONS}
@@ -5343,7 +5441,9 @@ export function App() {
                 handleSetViewMode('masonry')
                 setInspectorOpen(true)
               }}
-              onOpenViewer={a => void openAssetViewer(a)}
+              onOpenViewer={handleGalleryOpen}
+              onOpenPrism={openInPrism}
+              canOpenPrism={galleryEditors.openPrism}
               onRevealAsset={a => void invoke('revealAsset', { assetId: a.id }).catch(() => {})}
               onSetBackground={a => setAssetAsBackground(a)}
             />
@@ -5351,6 +5451,13 @@ export function App() {
             <div
               ref={galleryScrollRef}
               data-import-zone={section!=='trash'&&section!=='private'}
+              onPointerMoveCapture={hotkeys.bindings.radial && hotkeys.radial?.enabled !== false ? event => {
+                radialCursor.current.x = event.clientX
+                radialCursor.current.y = event.clientY
+              } : undefined}
+              onPointerLeave={() => { radialCursor.current.x = -1 }}
+              onPointerDownCapture={event => { if (event.button === 1) radialRef.current?.press(event) }}
+              onAuxClickCapture={event => { if (event.button === 1) radialRef.current?.aux(event) }}
               className={`cs-canvas-scroll ${toolbarCollapsed ? 'toolbar-collapsed' : ''} ${effectiveInspectorOpen && inspectorPinned ? 'inspector-docked' : ''}`}
               onClick={e => {
                 if (e.target === e.currentTarget && selectedPaths.size > 1) {
@@ -5730,7 +5837,8 @@ export function App() {
         )}
 
         {/* Right Inspector Drawer */}
-        <DrawerShell side="right" overlay={!effectiveInspectorPinned} open={effectiveInspectorOpen}>
+        <DrawerShell side="right" overlay={!effectiveInspectorPinned} open={effectiveInspectorOpen}
+          deferFirstDock={isLibrarySection && viewMode==='masonry' && visibleAssets.length>512 && !artLayout.active}>
         <InspectorDrawer
           imageActions={imageActions}
           preparePreview={workbenchVisible && initialGalleryMounted && isLibrarySection && !zenMode && viewMode !== 'wall3d'}
@@ -5905,8 +6013,8 @@ export function App() {
 
       {/* Top-layer Portal Notebook Alarm Reminder Toast (zero gallery re-renders) */}
       <DiagnosticsNotice/>
-      <ReleaseUpdates background/>
-      {settingsReady&&startupPhase==='ready'&&<WidgetRuntime mellow={mellowConfig} library={()=>({imageAssets:publicNotebookImages(),folders:adjustedFolders,subfolders:data.subfolders,categoryAlbums,
+      <ReleaseUpdates background prepare={prepareWindowClose}/>
+      {widgetsEnabled&&settingsReady&&startupPhase==='ready'&&<WidgetRuntime mellow={mellowConfig} library={()=>({imageAssets:publicNotebookImages(),folders:adjustedFolders,subfolders:data.subfolders,categoryAlbums,
         assetNotes,recentAssetPaths:[...recentOrderMap].filter(([,rank])=>rank<200).map(([p])=>normalizePath(p))})} navigate={()=>navigateTo('notebook')} toast={showToast} dark={theme==='dark'}/>}
       <NotebookAlarmToast onNavigateNotebook={day => { if(day)openJournal(day);else openShelf(false); navigateTo('notebook') }} />
 
@@ -5999,7 +6107,7 @@ export function App() {
           onDelete={handleBatchDeleteFiles}
         />
       )}
-      {editorSession && (
+      {editorSession && ImageEditor && (
         <ImageEditor
           key={`${editorSession.asset.id}:${editorSession.seq}`}
           asset={editorSession.asset}
@@ -6007,7 +6115,7 @@ export function App() {
           onClose={() => setEditorSession(undefined)}
         />
       )}
-      {videoStudioState.open && (
+      {videoStudioState.open && VideoStudio && (
         <VideoStudio
           key={videoStudioState.asset?.id ?? 'video-studio-empty'}
           initialAsset={videoStudioState.asset}
@@ -6025,8 +6133,9 @@ export function App() {
           x={assetMenu.x}
           y={assetMenu.y}
           asset={assetMenu.asset}
-          onCutout={assetMenu.asset.kind==='image'&&!assetMenu.asset.hidden&&supportsImageEditing(assetMenu.asset.extension)
-            ?()=>{setAssetMenu(undefined);setCutout(assetMenu.asset)}:undefined}
+          {...galleryEditorMenu(assetMenu.asset, indexedAssetsByPath, privateAssetIds, () => setAssetMenu(undefined), {
+            openPrism: openInPrism, openCut: openInCut, cutout: setCutout,
+          })}
           onLocate={assetMenu.result?()=>{
             setAssetMenu(undefined);setViewingLocation(true)
             locateAsset(assetMenu.asset)
@@ -6062,9 +6171,7 @@ export function App() {
           onCreateCategoryAlbumAndAdd={() => {
             const target = assetMenu.asset
             setAssetMenu(undefined)
-            setModalAnchor(lastAnchorRef.current)
-            setCategoryAlbumName('')
-            setCategoryAlbumModal({ mode: 'create', addAssetIds: [target.id] })
+            addGalleryAssetToAlbum(target)
           }}
           onAddToNotebookRef={noteId => {
             const target = assetMenu.asset
@@ -6080,14 +6187,6 @@ export function App() {
             setAssetMenu(undefined)
             void openAssetViewer(assetMenu.asset)
           }}
-          onEditImage={assetMenu.asset.kind === 'image' && !assetMenu.asset.hidden && supportsImageEditing(assetMenu.asset.extension) ? () => {
-            openInPrism(assetMenu.asset)
-            setAssetMenu(undefined)
-          } : undefined}
-          onEditVideo={['video','audio','image'].includes(assetMenu.asset.kind) && !assetMenu.asset.hidden && !privateAssetIds.has(assetMenu.asset.id) ? () => {
-            openInCut(assetMenu.asset)
-            setAssetMenu(undefined)
-          } : undefined}
           onOpenStandalone={() => {
             const target = assetMenu.asset
             setAssetMenu(undefined)
@@ -6112,9 +6211,7 @@ export function App() {
           onReveal={() => {
             const target = assetMenu.asset
             setAssetMenu(undefined)
-            void invoke('revealAsset', { assetId: target.id }).catch(err =>
-              showToast(ui("定位文件失败：{}", err instanceof Error ? err.message : String(err)))
-            )
+            revealGalleryFile(target)
           }}
           onFavorite={() => {
             const target = assetMenu.asset
@@ -6156,6 +6253,42 @@ export function App() {
         />
       )}
 
+      {isLibrarySection && !activePhoneAlbum && !smartMusic && !artLayout.active &&
+        viewMode !== 'wall3d' && section !== 'trash' && section !== 'private' &&
+        <RadialMenu ref={radialRef} hotkeys={hotkeys} motionOff={motionConfig.speed === 0}
+          blocked={!!(viewer || standaloneViewerOpen || editorSession || videoStudioState.open || musicStageOpen ||
+            forge || cutout || dedupeSeed !== undefined || focalEditAssetId !== null || modal !== 'none' ||
+            categoryAlbumModal || customFilterModal || renameNode || batchTagOpen || confirmDialog || deleteFileTarget ||
+            assetMenu || stageMenu || folderMenu || categoryAlbumMenu || customFilterMenu || phoneAlbumMenu || appMenuOpen)}
+          selected={selectedPath && selectedPaths.has(selectedPath) ? selectedPath : selectedAssetList[0]?.path}
+          resolve={path => {
+            const asset = indexedAssetsByPath.get(path)
+            return asset && !asset.hidden && visibleSelection.get(path)?.id === asset.id ? asset : undefined
+          }}
+          albums={categoryAlbums} counts={categoryAlbumCounts} addToAlbum={addGalleryAssetToAlbum}
+          commands={asset => ({
+            favorite: () => handleGalleryFavorite(asset),
+            prism: galleryEditors.openPrism(asset) ? () => openInPrism(asset) : undefined,
+            similar: asset.kind === 'image' && !privateAssetIds.has(asset.id)
+              ? () => { setViewingLocation(false); setDedupeSeed(asset.id) } : undefined,
+            locate: () => revealGalleryFile(asset),
+            viewer: () => { void galleryViewer.current(asset) }
+          })}
+          blank={{
+            add: handleAddResourceClick,
+            wall: () => handleSetViewMode('wall3d'),
+            dedupe: () => { setViewingLocation(false); setDedupeSeed(0) },
+            note: () => {
+              openShelf(false)
+              notebookStore.selectCategory(DEFAULT_NOTEBOOK_CATEGORY_ID)
+              navigateTo('notebook')
+            },
+            snap: isDesktopHost() ? () => {
+              void invoke('snapRun', { action: 'capture' }).catch(err =>
+                showToast(err instanceof Error ? err.message : ui("启动截图失败")))
+            } : undefined,
+            settings: () => openModal('settings')
+          }} />}
       {/* Gallery Blank-Area Context Menu (Quick Arrange) */}
       {stageMenu && (
         <GalleryStageContextMenu
@@ -6326,7 +6459,8 @@ export function App() {
       {phoneImportOpen && <PhoneImportDialog onClose={() => setPhoneImportOpen(false)} onImported={refreshAfterPhoneImport} />}
 
       {/* Unified Anchored Modals */}
-      <FolderImport ref={importRef}
+      <FolderImport ref={importRef} onReturn={()=>openModal('resource')}
+        pickerView={pickerView} onPickerViewChange={handlePickerViewChange}
         destination={{favorite:section==='favorite',album:activeCategoryAlbumId,
           name:categoryAlbums.find(a=>a.id===activeCategoryAlbumId)?.name??(section==='favorite'?ui('收藏夹'):ui('素材库'))}}
         addToAlbum={(album,ids)=>{
@@ -6354,8 +6488,10 @@ export function App() {
         }}
       />
       <CanvasModals
+        prepareUpdate={prepareWindowClose}
         themeDecor={themeDecor}
         onChangeThemeDecor={handleChangeThemeDecor}
+        onBrowse={()=>importRef.current?.browse()}
         onAddFiles={()=>importRef.current?.startFiles()}
         onAddFolder={addFolder}
         hotkeys={hotkeys}

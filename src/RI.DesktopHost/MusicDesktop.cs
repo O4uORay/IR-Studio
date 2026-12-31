@@ -13,6 +13,7 @@ namespace RI.DesktopHost;
 internal sealed record MusicOptions
 {
     public string CloseMode { get; init; } = "exit";
+    public bool CloseModeExplicit { get; init; }
     public bool Visible { get; init; }
     public bool Locked { get; init; }
     public string Lines { get; init; } = "both";
@@ -38,6 +39,7 @@ internal sealed record MusicOptions
         value is { Length: 7 } && Regex.IsMatch(value,"^#[a-fA-F0-9]{6}$") ? value : fallback;
     internal MusicOptions Clean() => this with {
         CloseMode = CloseMode is "tray" or "playing" ? CloseMode : "exit",
+        CloseModeExplicit = CloseModeExplicit && CloseMode is ("exit" or "playing" or "tray"),
         Lines = Lines is "one" or "two" ? Lines : "both",
         Font = !string.IsNullOrWhiteSpace(Font) && Regex.IsMatch(Font, @"^[\p{L}\p{N} _-]{1,64}$") ? Font : "Microsoft YaHei UI",
         Start = Hex(Start,"#1685FF"), End = Hex(End,"#FFABB7"),
@@ -50,7 +52,85 @@ internal sealed record MusicOptions
         Opacity = Math.Clamp(Opacity,25,100),
         Align = Align is "left" or "right" ? Align : "center"
     };
-    internal bool Reside(bool playing) => CloseMode == "tray" || (CloseMode == "playing" && playing);
+    internal bool Reside(bool playing, bool keepWidgets = false) =>
+        CloseMode == "tray" || (CloseMode == "playing" && playing) ||
+        (keepWidgets && !(CloseMode == "exit" && CloseModeExplicit));
+
+    // Old profiles saved "exit" even if the user had never touched this choice.
+    // A later explicit choice is the only reason to override widget residence.
+    internal static MusicOptions Read(string file)
+    {
+        if (!File.Exists(file)) return new();
+        var data = File.ReadAllText(file);
+        var options = (JsonSerializer.Deserialize<MusicOptions>(data, MusicDesktop.Json) ?? new()).Clean();
+        using var saved = JsonDocument.Parse(data);
+        if (saved.RootElement.ValueKind == JsonValueKind.Object && saved.RootElement.TryGetProperty("font", out _) &&
+            !saved.RootElement.TryGetProperty("followAppFont", out _))
+            options = options with { FollowAppFont = false };
+        // Upgrade only the unchanged v1 default appearance.
+        if (!data.Contains("\"weight\"") && options is { Start: "#FFE4AC", End: "#FFA882", Size: 36, Outline: 2, Shadow: 6, Opacity: 96, Gap: 4 })
+            options = options with { Start = "#1685FF", End = "#FFABB7", Size = 38, Outline = 0, Shadow = 0, Opacity = 100, Gap = 7 };
+        return options;
+    }
+}
+
+// Match the host's ordered, coalesced preference writes without creating a second
+// store in SQLite. The immutable JSON snapshot is still shared with desktop lyrics.
+internal sealed class MusicOptionsWriter(string file, MusicOptions initial)
+{
+    private sealed class Batch(MusicOptions snapshot, string? mode)
+    {
+        internal MusicOptions Snapshot = snapshot;
+        internal string? Mode = mode;
+    }
+
+    private readonly object gate = new();
+    private Batch? pending;
+    private volatile MusicOptions saved = initial;
+    internal MusicOptions Saved => saved;
+    internal Task Completion { get; private set; } = Task.CompletedTask;
+
+    internal Task SaveAsync(MusicOptions snapshot, string? closeMode = null)
+    {
+        if (closeMode is not (null or "exit" or "tray" or "playing"))
+            throw new ArgumentException(nameof(closeMode));
+        lock (gate)
+        {
+            // Combine pending lyrics edits, but never acknowledge two different choices with one write.
+            if (pending != null && (closeMode == null || pending.Mode == null || pending.Mode == closeMode))
+            {
+                pending.Snapshot = snapshot;
+                pending.Mode ??= closeMode;
+                return Completion;
+            }
+            var batch = pending = new Batch(snapshot, closeMode);
+            var previous = Completion;
+            return Completion = Task.Run(async () =>
+            {
+                try { await previous.ConfigureAwait(false); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                { /* Only the callers of the failed batch should see its error. */ }
+                lock (gate)
+                {
+                    if (pending == batch) pending = null;
+                }
+                // An older lyrics snapshot cannot undo a committed choice, nor resurrect a failed one.
+                var next = batch.Snapshot with
+                {
+                    CloseMode = batch.Mode ?? saved.CloseMode,
+                    CloseModeExplicit = batch.Mode != null || saved.CloseModeExplicit
+                };
+                var temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
+                {
+                    await File.WriteAllTextAsync(temp, JsonSerializer.Serialize(next, MusicDesktop.Json)).ConfigureAwait(false);
+                    File.Move(temp, file, true);
+                    saved = next;
+                }
+                finally { if (File.Exists(temp)) File.Delete(temp); }
+            });
+        }
+    }
 }
 
 internal sealed record MusicWord(double At, int End);
@@ -98,7 +178,7 @@ internal sealed class MusicDesktop : IDisposable
 {
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly MainWindow host;
-    private readonly string file;
+    private readonly MusicOptionsWriter writer;
     private readonly Forms.NotifyIcon icon;
     private readonly Drawing.Icon glyph;
     private IRSnap.IrFluentMenu? activeTrayMenu;
@@ -107,29 +187,21 @@ internal sealed class MusicDesktop : IDisposable
     private readonly DispatcherTimer save = new() { Interval = TimeSpan.FromMilliseconds(320) };
     private DesktopLyrics? overlay;
     private bool playing, hasTrack, dirty, exiting;
-    private readonly DispatcherTimer exitTimeout = new() { Interval = TimeSpan.FromSeconds(2) };
+    private long exitId;
+    private bool quitRequested;
+    private readonly DispatcherTimer exitTimeout = new() { Interval = TimeSpan.FromSeconds(30) };
     internal MusicOptions Options { get; private set; } = new();
-    internal bool ShouldHide => !exiting && icon.Visible && (Options.Reside(playing) || host.Widgets?.Keep == true);
+    internal bool ShouldHide => !exiting && icon.Visible && Options.Reside(playing, host.Widgets?.Keep == true);
     internal bool InTray { get; private set; }
     internal MusicDesktop(MainWindow owner)
     {
         host = owner;
-        file = Path.Combine(DatabaseFactory.DataDirectory, "music-desktop-v1.json");
-        try { if (File.Exists(file))
-            {
-                var data = File.ReadAllText(file);
-                Options = (JsonSerializer.Deserialize<MusicOptions>(data, Json) ?? new()).Clean();
-                // Previously the user's choice and the old default used the same field.
-                using var saved=JsonDocument.Parse(data);
-                if (saved.RootElement.ValueKind==JsonValueKind.Object && saved.RootElement.TryGetProperty("font",out _) &&
-                    !saved.RootElement.TryGetProperty("followAppFont",out _))
-                    Options=Options with { FollowAppFont=false };
-                // Upgrade only the unchanged v1 default appearance.
-                if (!data.Contains("\"weight\"") && Options is { Start: "#FFE4AC", End: "#FFA882", Size: 36, Outline: 2, Shadow: 6, Opacity: 96, Gap: 4 })
-                    Options = Options with { Start = "#1685FF", End = "#FFABB7", Size = 38, Outline = 0, Shadow = 0, Opacity = 100, Gap = 7 };
-            } }
+        var file = Path.Combine(DatabaseFactory.DataDirectory, "music-desktop-v1.json");
+        exitTimeout.Tick += (_, _) => CancelExit();
+        try { Options = MusicOptions.Read(file); }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { App.Trace("音乐偏好读取失败 " + e.GetType().Name); }
-        save.Tick += (_,_) => Flush();
+        writer = new MusicOptionsWriter(file, Options);
+        save.Tick += async (_, _) => await FlushLyricsAsync();
         using var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/IR;component/Assets/Ray.ico")).Stream;
         glyph = new Drawing.Icon(resource,32,32);
         icon = new Forms.NotifyIcon { Icon = glyph, Text = "IR Studio" };
@@ -151,6 +223,26 @@ internal sealed class MusicDesktop : IDisposable
             return;
         }
 
+        activeTrayMenu = new IRSnap.IrFluentMenu(TrayEntries());
+        activeTrayMenu.FormClosed += (_, _) => activeTrayMenu = null;
+        activeTrayMenu.ShowAt(anchor);
+    }
+
+    internal void ApplyNativeLanguage()
+    {
+        // Menu text is measured once per popup. Never leave stale hit rectangles.
+        activeTrayMenu?.CloseMenu();
+        overlay?.ApplyNativeLanguage(playing);
+    }
+
+    internal void NotifyReminder()
+    {
+        if (icon.Visible) icon.ShowBalloonTip(5000, IRSnap.NativeStrings.Get("笔记本提醒"),
+            IRSnap.NativeStrings.Get("打开 IR Studio 查看提醒"), Forms.ToolTipIcon.Info);
+    }
+
+    internal List<IRSnap.FluentMenuEntry> TrayEntries()
+    {
         IRSnap.Options snapOpts;
         try { snapOpts = IRSnap.Options.Load(); }
         catch { snapOpts = new IRSnap.Options(); }
@@ -229,9 +321,7 @@ internal sealed class MusicDesktop : IDisposable
         entries.Add(new IRSnap.FluentMenuEntry(null, IsSeparator: true));
         entries.Add(new IRSnap.FluentMenuEntry(global::IRSnap.InterfaceLanguage.Text("完全退出", "Quit IR"), "exit", OnClick: Exit, Danger: true));
 
-        activeTrayMenu = new IRSnap.IrFluentMenu(entries);
-        activeTrayMenu.FormClosed += (_, _) => activeTrayMenu = null;
-        activeTrayMenu.ShowAt(anchor);
+        return entries;
     }
 
     private bool disposed;
@@ -264,18 +354,58 @@ internal sealed class MusicDesktop : IDisposable
         Emit("foreground");
         host.Activate();
     }
-    internal void Exit()
+    internal void Exit() => RequestClose(quit: true);
+
+    // System-menu close and Alt+F4 use the same save guard as the title-bar button.
+    // Only Quit overrides the user's tray preference, and only after a matching reply.
+    internal void RequestClose(bool quit)
     {
-        if (host.Widgets?.HasDraft==true){host.Widgets.RevealDrafts();return;}
-        if (exiting) return;
-        exiting = true;
-        host.SnapCommand("stop");
-        exitTimeout.Tick += (_,_) => { exitTimeout.Stop(); host.Close(); };
+        if (disposed || exiting || exitTimeout.IsEnabled) return;
+        if (quit && host.Widgets?.HasDraft == true) { host.Widgets.RevealDrafts(); return; }
+        quitRequested = quit;
+        exitId++;
         exitTimeout.Start();
-        Emit("exit");
+        try { Emit(quit ? "exit" : "close"); }
+        catch (InvalidOperationException) { CancelExit(); }
     }
+
+    private void CancelExit()
+    {
+        exitTimeout.Stop();
+        exiting = false;
+        if (!disposed && InTray && quitRequested) Restore();
+    }
+
+    internal void CancelDeferredExit()
+    {
+        if (exiting) CancelExit();
+    }
+
+    private bool FinishExit(JsonElement args, bool confirm)
+    {
+        if (disposed || exiting || !exitTimeout.IsEnabled ||
+            !args.TryGetProperty("exitId", out var id) || id.GetInt64() != exitId) return false;
+        if (!confirm) { CancelExit(); return true; }
+        if (!quitRequested)
+        {
+            exitTimeout.Stop();
+            host.Close();
+            return true;
+        }
+        exiting = true;
+        try { host.Close(); }
+        finally
+        {
+            // A cancelled editor prompt must leave tray and shortcuts usable.
+            if (!disposed && !host.DeferredClosePending) CancelExit();
+            else if (!disposed && InTray) Restore();
+        }
+        return disposed || exiting;
+    }
+
     private void Emit(string action) => host.WebView.CoreWebView2?.PostWebMessageAsJson(
-        JsonSerializer.Serialize(new { @event = "musicDesktop", action, options = Options, background = InTray }, Json));
+        JsonSerializer.Serialize(new { @event = "musicDesktop", action, options = Options, background = InTray,
+            wantsWidgetResidence = host.Widgets?.Keep == true, exitId }, Json));
     internal void Toggle() => Apply(Options with { Visible = !Options.Visible });
     internal void Lock() => Apply(Options with { Locked = !Options.Locked });
     private void Command(string action)
@@ -308,20 +438,37 @@ internal sealed class MusicDesktop : IDisposable
         Emit("options");host.SendMusicOptions();
     }
     private void QueueSave() { dirty = true; save.Stop(); save.Start(); }
-    private void Flush()
+    private async Task FlushLyricsAsync()
     {
         save.Stop();
         if (!dirty) return;
-        try
+        dirty = false;
+        try { await writer.SaveAsync(Options); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            var temp = file + "." + Environment.ProcessId + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(Options,Json));
-            File.Move(temp,file,true);
-            dirty = false;
+            dirty = true;
+            App.Trace("音乐偏好保存失败 " + e.GetType().Name);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { App.Trace("音乐偏好保存失败 " + e.GetType().Name); }
     }
-    internal object Request(JsonElement args)
+
+    internal async Task<object> SetCloseModeAsync(string? mode)
+    {
+        ArgumentNullException.ThrowIfNull(mode);
+        var snapshot = Options;
+        await writer.SaveAsync(snapshot, mode);
+        if (!disposed)
+        {
+            if (ReferenceEquals(Options, snapshot)) { save.Stop(); dirty = false; }
+            var saved = writer.Saved;
+            Options = Options with { CloseMode = saved.CloseMode, CloseModeExplicit = saved.CloseModeExplicit };
+            Emit("options");
+            host.SendMusicOptions();
+        }
+        return Notice();
+    }
+
+    private object Notice() => new { options = Options, background = InTray, wantsWidgetResidence = host.Widgets?.Keep == true };
+    internal object Request(JsonElement args, bool workbench = false)
     {
         switch(args.GetProperty("action").GetString())
         {
@@ -331,7 +478,14 @@ internal sealed class MusicDesktop : IDisposable
             case "get": break;
             case "toggle": Toggle(); break;
             case "lock": Lock(); break;
-            case "set": Apply(args.GetProperty("options").Deserialize<MusicOptions>(Json)!); break;
+            case "set":
+                // Delayed font/lyrics edits from either window must not restore a stale close policy.
+                var submitted = args.GetProperty("options").Deserialize<MusicOptions>(Json) ?? throw new ArgumentException();
+                Apply(submitted with { CloseMode = Options.CloseMode, CloseModeExplicit = Options.CloseModeExplicit });
+                break;
+            case "confirmExit" when workbench: return FinishExit(args, true);
+            case "cancelExit" when workbench: return FinishExit(args, false);
+            case "setCloseMode" or "confirmExit" or "cancelExit": throw new UnauthorizedAccessException();
             case "sync":
                 if (overlay is null && host.Widgets?.IslandActive!=true) break;
                 if (args.TryGetProperty("track",out var track)){
@@ -343,12 +497,23 @@ internal sealed class MusicDesktop : IDisposable
                 overlay?.Refresh();
                 return true;
         }
-        return new { options = Options, background = InTray };
+        return Notice();
     }
     public void Dispose()
     {
-        exitTimeout.Stop();
+        if (disposed) return;
         disposed = true;
+        exitTimeout.Stop();
+        // A blocked quit must not stop Snap. Only the installed host can contact its
+        // matching companion. SnapLink verifies the peer and bounds the IPC wait.
+        var stop = exiting && !App.TestRunUsesIsolatedData &&
+            string.Equals(Environment.ProcessPath, Path.Combine(AppContext.BaseDirectory, "IR.exe"), StringComparison.OrdinalIgnoreCase)
+            ? Task.Run(async () =>
+            {
+                if (IRLink.SnapLink.Running(false))
+                    await IRLink.SnapLink.Send(false, new("stop", Owner: Environment.ProcessId)).ConfigureAwait(false);
+            })
+            : Task.CompletedTask;
         activeTrayMenu?.CloseMenu();
         activeTrayMenu = null;
         icon.Visible = false;
@@ -356,6 +521,13 @@ internal sealed class MusicDesktop : IDisposable
         glyph.Dispose();
         overlay?.Close();
         overlay = null;
-        Flush();
+        save.Stop();
+        // At terminal teardown only, drain the worker itself, never a dispatcher continuation.
+        try { (dirty ? writer.SaveAsync(Options) : writer.Completion).GetAwaiter().GetResult(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        { App.Trace("音乐偏好保存失败 " + e.GetType().Name); }
+        // Do not leave the final acknowledgement on the shutting-down WPF dispatcher.
+        try { stop.GetAwaiter().GetResult(); }
+        catch (Exception e) { App.Trace("Snap 退出确认失败 " + e.GetType().Name); }
     }
 }

@@ -3,12 +3,19 @@ const legends=[
   ['本地文件','索引','工作区'],['素材库','分类相册','检视器'],['普通窗口','窗口全屏','真全屏'],
   ['曲目','唱片与歌手','播放队列'],['章节','图文正文','图注'],['选择操作','录制组合','检查冲突']
 ]
-export function BookDiagram({index,language,alt}:{index:number;language?:'zh'|'en';alt?:string}){
+export function BookDiagram({index,language,alt,reserve}:{index:number;language?:import('../../utils/uiLanguage').UiLanguage;alt?:string;reserve?:boolean}){
   const locale=useInterfaceLanguage()
-  if(Number.isInteger(index) && index>=10 && index<=15) {
+  const screenshot=Number.isInteger(index) && index>=10 && index<=15
+  // Preserve the exact printed height for the contents' page numbers. Do not
+  // decode screenshots or create vector artwork behind the opaque index.
+  if(reserve)return <svg aria-hidden="true" data-guide-reserved="" viewBox={screenshot?'0 0 1560 915':'0 0 660 190'}/>
+  if(screenshot) {
+    // The bundled screenshots exist only in Chinese and English. Translate
+    // their captions independently, without requesting nonexistent files.
+    const imageLocale = (language??locale)==='en' || (language??locale)==='ja' ? 'en' : 'zh'
     const file=(index<13?'prism':'cut')+'-'+((index-10)%3+1)
-    return <img data-guide-shot={file} src={'/guide/'+(language??locale)+'-'+file+'.jpg'} alt={alt??file}
-      decoding="async" style={{aspectRatio:'1560/915',objectFit:'contain'}}/>
+    return <img data-guide-shot={file} src={'/guide/'+imageLocale+'-'+file+'.jpg'} alt={alt??file}
+      loading="lazy" decoding="async" style={{aspectRatio:'1560/915',objectFit:'contain'}}/>
   }
   return <svg viewBox="0 0 660 190" role="img" aria-label={legends[index]?.map(label=>ui(label)).join(' → ')} data-book-diagram={index}>
     <rect width="660" height="190" rx="12" fill="currentColor" opacity=".055"/>

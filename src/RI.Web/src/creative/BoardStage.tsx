@@ -1,3 +1,4 @@
+import {tr as localLabel} from '../utils/uiLanguage.ts'
 import {useCanvasView} from './useCanvasView'
 import {ViewerQuickCropOverlay} from '../components/canvas/ViewerQuickEditBar'
 import type {CropState} from './CanvasTools'
@@ -141,7 +142,7 @@ export function BoardStage({view,setPercent,crop,setCrop,quiet,source,recipe,reg
      if(!target)return
      drag.current={type:handle??'move',start:p,layer:target,original:doc,points:[],id:e.pointerId}
    }else{
-     if(doc.layers.length>=32){fail(en?'Maximum 32 layers':'最多 32 个图层');return}
+     if(doc.layers.length>=32){fail(en?'Maximum 32 layers':localLabel('最多 32 个图层'));return}
      const style=tool==='highlight'?{...pen,width:Math.max(22,pen.width)}:pen
      const layer=makeMark(newDrawing(tool),labels[tool][Number(en)],tool,[p,p],style)
      drag.current={type:'draw',start:p,layer,original:doc,points:[p],id:e.pointerId}

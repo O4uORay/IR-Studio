@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import type {AssetDetail} from '../types'
 import type {Attribution} from '../utils/imageCharacters'
-import {useInterfaceLanguage} from '../utils/uiLanguage'
+import { tr as localLabel, useInterfaceLanguage} from '../utils/uiLanguage'
 import {AssistantMarkdown} from './AssistantMarkdown'
 import {providerName} from './AccountControls'
 import {logos} from './AccountLogos'
@@ -26,7 +26,7 @@ type Role='answer'|'description'|'positive'|'negative'|'palette'
 
 export function ImageAssistant({detail,actions,palette,note,people,onCopy}:Props){
   const en=useInterfaceLanguage()==='en'
-  const t=(zh:string,english:string)=>en?english:zh
+  const t=(zh:string,english:string)=>en?english:localLabel(zh)
   const {settings,busy:chatting,signingIn}=useAssistant()
   const [input,type]=useState('')
   const [status,progress]=useState('')

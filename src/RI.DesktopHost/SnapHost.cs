@@ -49,7 +49,8 @@ public sealed partial class DesktopBridge
     internal async Task<string> SetInterfaceLanguage(JsonElement args)
     {
         var language = IRSnap.InterfaceLanguage.Save(args.GetProperty("language").GetString());
-        if (SnapLink.Running(false))
+        await _window.Dispatcher.InvokeAsync(_window.ApplyNativeLanguage);
+        if (!App.TestRunUsesIsolatedData && SnapLink.Running(false))
         {
             try { await StartSnap(new Request("language", Owner:Environment.ProcessId)); }
             catch (Exception ex) { App.Trace("Snap language sync: " + ex.GetType().Name); }

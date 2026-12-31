@@ -1,6 +1,6 @@
 import {ArtProjectDialog} from './ArtProjectDialog'
 import {ArrowUpFromLine} from 'lucide-react'
-import ImageEditor from './ImageEditor'
+import { lazy, Suspense } from 'react'
 import {useEditorShortcuts,editorShortcutHint} from '../../utils/editorShortcuts'
 import ArtPen from './editor/ArtPen'
 import {PenTool,ImagePlus,Blend,ClipboardPaste,Copy as CopyLayers} from 'lucide-react'
@@ -129,6 +129,10 @@ function pushRecentColor(list: string[], hexColor: string): string[] {
   try { localStorage.setItem(RECENT_COLORS_KEY, JSON.stringify(next)) } catch { /* ignore */ }
   return next
 }
+
+// Returning a raster to the sketchbook needs the same JS callbacks and
+// undo history. Load this in-place editor only for that specific gesture.
+const LayerEditor = lazy(() => import('./SketchLayerEditor'))
 
 export function SketchbookView({ book, save, back, rename, toast }: Props) {
   useUiLocale()
@@ -1427,7 +1431,7 @@ export function SketchbookView({ book, save, back, rename, toast }: Props) {
       data-art-eraser-mode={whole ? 'whole' : 'partial'}
       data-art-immersed={artLayout.immersed ? 'true' : 'false'}
     >
-      {prismEdit&&<ImageEditor key={prismEdit.asset.path} asset={prismEdit.asset} returnSession={prismEdit.session} onClose={prismEdit.session.onCancel}/>}
+      {prismEdit&&<Suspense fallback={null}><LayerEditor key={prismEdit.asset.path} asset={prismEdit.asset} returnSession={prismEdit.session} onClose={prismEdit.session.onCancel}/></Suspense>}
       {penPreview&&<ArtPen width={paperW} height={paperH} sourceUrl={penPreview}
         onApply={async (pngUrl:string)=>{await attachRaster(stack.current,pngUrl,ui("钢笔图层"));openPen(null)}} onClose={()=>openPen(null)}/>}
       {/* Top-Left Floating Identity Capsule */}

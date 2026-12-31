@@ -140,6 +140,7 @@ function Bookshelf(props:Props) {
       {!books.length && <p>{ui("从第一本书开始。也可以在偏好设置的「状态与关于」恢复说明书。")}</p>}
       {drag && <div className="bk-ghost" style={{left:drag.x,top:drag.y}}><Binding book={books.find(b=>b.id===drag.id)!} url={media.url}/></div>}
     </div>}
+    {book&&phase&&!isSketchbook(book)&&<div aria-hidden="true" className="bk-shelf-dim"/>}
     {book&&(isSketchbook(book)
       ? <SketchbookView key={book.id} book={book} save={save} back={leave} rename={()=>setDraft(book)} toast={props.onShowToast}/>
       : <BookPages key={book.id} book={book} phase={phase}

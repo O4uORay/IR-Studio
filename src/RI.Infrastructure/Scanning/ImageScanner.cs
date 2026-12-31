@@ -16,7 +16,8 @@ public sealed class ImageScanner : IImageScanner
 
     // Preserve the original extension and attribute filters. A bad subtree must not erase valid siblings.
     public List<string> ScanImport(string root, CancellationToken token, Action<int,int,int> report,
-        out (int Skipped, int Errors) counts)
+        out (int Skipped, int Errors) counts, bool recursive = true,
+        Func<DirectoryInfo,bool>? visitDirectory = null)
     {
         var options = new EnumerationOptions {
             IgnoreInaccessible = false,
@@ -32,10 +33,11 @@ public sealed class ImageScanner : IImageScanner
             if (token.IsCancellationRequested) break;
             try
             {
+                if (visitDirectory != null && !visitDirectory(dir)) continue;
                 foreach (var entry in dir.EnumerateFileSystemInfos("*", options))
                 {
                     if (token.IsCancellationRequested) break;
-                    if (entry is DirectoryInfo child) folders.Push(child);
+                    if (entry is DirectoryInfo child) { if (recursive) folders.Push(child); }
                     else if (SupportedExtensions.Contains(entry.Extension)) files.Add(entry.FullName);
                     else skipped++;
                     report(files.Count, skipped, errors);

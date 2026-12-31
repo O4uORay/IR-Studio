@@ -306,19 +306,66 @@ internal static class ViewerReuseSmoke
             }
             if(Environment.GetEnvironmentVariable("IR_MEDIA_CYCLES")=="30")
             {
-                using var host=Process.GetCurrentProcess();
-                for(int i=0;i<30;i++){
+                using var host = Process.GetCurrentProcess();
+                void Sample(string label)
+                {
+                    var processes = environment.GetProcessInfos();
+                    host.Refresh();
+                    Console.WriteLine($"CYCLE {label} {host.WorkingSet64} {host.PrivateMemorySize64} {host.HandleCount} {processes.Count}");
+                    foreach (var info in processes)
+                    {
+                        try
+                        {
+                            using var process = Process.GetProcessById(info.ProcessId);
+                            Console.WriteLine($"WEBVIEW {label} {info.Kind} {info.ProcessId} {process.WorkingSet64} {process.PrivateMemorySize64} {process.HandleCount}");
+                        }
+                        catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+                        {
+                            Console.WriteLine($"WEBVIEW_UNAVAILABLE {label} {info.ProcessId} {e.GetType().Name}");
+                        }
+                    }
+                }
+                async Task Retire(JsonElement item)
+                {
+                    viewer.Dismiss();
+                    await Until(() => Task.FromResult(!viewer.IsVisible));
+                    if (!ReferenceEquals(browser, viewer.ViewerWebView.CoreWebView2) ||
+                        await browser.ExecuteScriptAsync("!!document.querySelector('img[src],video,audio,.cs-sv-stage')") != "false")
+                        throw new InvalidOperationException("Viewer was replaced or kept live media after dismissal.");
+                    CheckReleased(item);
+                }
+                // Finish the startup presentation before the first measured reopen.
+                await Until(async()=>await browser.ExecuteScriptAsync("document.querySelector('.cs-sv-stage img')?.naturalWidth===2000")=="true");
+                await Retire(narrow);
+                for (int i = 1; i <= 30; i++)
+                {
+                    var cycle = Stopwatch.StartNew();
                     await viewer.PresentAsync(narrow,viewer);
                     await Until(async()=>await browser.ExecuteScriptAsync("document.querySelector('.cs-sv-stage img')?.naturalWidth===2000")=="true");
-                    viewer.Dismiss();
+                    var imageMs = cycle.ElapsedMilliseconds;
+                    await Retire(narrow);
+                    cycle.Restart();
                     await viewer.PresentAsync(movie,viewer);
                     await Until(async()=>await browser.ExecuteScriptAsync("document.querySelector('video.cs-sv-video')?.readyState>=2")=="true");
-                    viewer.Dismiss();
+                    var videoMs = cycle.ElapsedMilliseconds;
+                    await Retire(movie);
+                    Console.WriteLine($"READY_MS {i} {imageMs} {videoMs}");
                     await Task.Delay(150);
-                    host.Refresh();
-                    Console.WriteLine($"CYCLE {i+1} {host.WorkingSet64} {host.PrivateMemorySize64} {host.HandleCount} {environment.GetProcessInfos().Count}");
+                    Sample(i.ToString());
                 }
+                await Task.Delay(5000);
+                Sample("idle5");
+                await Task.Delay(25000);
+                Sample("idle30");
+                timer.Restart();
                 await viewer.PresentAsync(narrow,viewer);
+                await Until(async()=>await browser.ExecuteScriptAsync("document.querySelector('.cs-sv-stage img')?.naturalWidth===2000")=="true");
+                Console.WriteLine($"IDLE_REOPEN_MS={timer.ElapsedMilliseconds}");
+                if (Environment.GetEnvironmentVariable("IR_VIEWER_CYCLES_ONLY") == "1")
+                {
+                    await Retire(narrow);
+                    return;
+                }
             }
             await Probe("portrait",2000);
             await viewer.PresentAsync(landscape,viewer);

@@ -12,6 +12,7 @@ public partial class MainWindow
 
     private void StartNativeMediaControls(IntPtr window)
     {
+        if (App.TestRunUsesIsolatedData && Environment.GetEnvironmentVariable("IR_SUPPRESS_SYSTEM_MEDIA") == "1") return;
         if (IRSnap.Bindings.GlobalHotkeysAllowed && !App.TestRunUsesIsolatedData)
             _globalHotkeys = new GlobalHotkeyManager(window);
         try

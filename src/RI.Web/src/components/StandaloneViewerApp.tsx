@@ -11,6 +11,8 @@ import {DraftShelf} from '../drafts/DraftShelf'
 import {CreativeBoard} from '../creative/CreativeBoard'
 import type {History} from '../creative/useBoardHistory'
 import {useImageFit} from '../viewer/useImageFit'
+import {useViewerImageMotion} from '../viewer/useViewerImageMotion'
+import {ViewerFirstFrame} from '../viewer/ViewerFirstFrame'
 import {useViewerLook,ViewerAppearance} from '../viewer/ViewerAppearance'
 import {ImageDock,FileDetails} from '../viewer/ViewerTools'
 import {ViewerOutput} from '../viewer/ViewerOutput'
@@ -33,7 +35,6 @@ import {
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from 'react'
 import {
@@ -76,6 +77,7 @@ import '../viewer/viewer.css'
 import '../viewer/picture.css'
 
 export type ViewerInitPayload = {
+  presentationToken?: string
   external?:boolean
   editable?:boolean
   browseFolder?:boolean
@@ -196,7 +198,7 @@ export function StandaloneViewerApp() {
     <ViewerErrorBoundary key={session.id}>
       <StandaloneViewerInner initial={session.payload} release={release} hotkeys={hotkeys} topmost={topmost} setTopmost={setTopmost} />
     </ViewerErrorBoundary>
-  ) : null
+  ) : <ViewerFirstFrame/>
 }
 
 type EmbeddedActions={
@@ -266,9 +268,6 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
   const imageRef = useRef<HTMLImageElement>(null)
   const [failedImagePath, setFailedImagePath] = useState<string | null>(null)
   const [imgScale, setImgScale] = useState(1)
-  const [imgPan, setImgPan] = useState({ x: 0, y: 0 })
-  const [imgPanning, setImgPanning] = useState(false)
-  const imgPanRef = useRef({ active: false, pointerId: -1, startX: 0, startY: 0, initX: 0, initY: 0 })
 
   // PotPlayer video state
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -589,7 +588,6 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
   useEffect(() => {
     if (!asset) return
     setImgScale(1)
-    setImgPan({ x: 0, y: 0 })
     setOriginalLoading(false)
     setFailedImagePath(null)
     // Video state is initialized by the session key. A passive reset here can
@@ -867,95 +865,31 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
     toggleVideoPlay, seekVideoBy, stepVideoFrame, bumpHud, captureVideoFrame, videoSession, vidRate,
     board, shelf,hasPrevEpisode, hasNextEpisode, episodeQueue, episodeIndex, switchToEpisode, viewerMenu, closeStandaloneWindow, handleCopyImage, vidFullscreen, handleModeKey, canQuickEdit, handleOpenInPrism, quickEdit,tool,look,draft.pending,navigateLocal])
 
-  const imgScaleRef = useRef(imgScale)
-  imgScaleRef.current = imgScale
-  const imgPanStateRef = useRef(imgPan)
-  imgPanStateRef.current = imgPan
-
+  const imageMotion = useViewerImageMotion(isImage ? asset?.path : undefined, stageRef,
+    imageRef, quickEdit.previewCanvas, setImgScale, bumpHud)
   const imageZoomed = Math.abs(imgScale - 1) > 0.02
   const toggleActualSize = () => {
     const image = imageRef.current
     if (!image?.naturalWidth || !image.offsetWidth) return
-    const next = imageZoomed ? 1 : (quickEdit.previewWidth || image.naturalWidth) / image.offsetWidth
-    imgScaleRef.current = next
-    imgPanStateRef.current = { x: 0, y: 0 }
-    setImgScale(next)
-    setImgPan({ x: 0, y: 0 })
-    flashNotice(imageZoomed ? ui("适应窗口") : ui("1:1 原尺寸"))
+    const zoomed = Math.abs(imageMotion.pose.current.scale - 1) > 0.02
+    imageMotion.reset(zoomed ? 1 : (quickEdit.previewWidth || image.naturalWidth) / image.offsetWidth)
+    flashNotice(zoomed ? ui("适应窗口") : ui("1:1 原尺寸"))
   }
 
-  // Native non-passive wheel listener on stage guarantees 100% reliable cursor-anchored zoom in WebView2
   useEffect(() => {
     const stageEl = stageRef.current
-    if (!stageEl) return
+    if (!stageEl || !isVideo) return
     const onWheel = (e: WheelEvent) => {
       const target = e.target as HTMLElement | null
-      if (target?.closest('.cs-ep-drawer, .cs-episode-drawer, .cs-gif-clip-bar, .cs-speed-popover, .cs-vid-popover, .cs-sv-params,.iv-panel,.iv-dock,.vqe-bar,[data-edit-board]')) {
-        return
-      }
+      if (target?.closest('.cs-ep-drawer, .cs-episode-drawer, .cs-gif-clip-bar, .cs-speed-popover, .cs-vid-popover, .cs-sv-params,.iv-panel,.iv-dock,.vqe-bar,[data-edit-board]')) return
       bumpHud()
-      if (isImage) {
-        e.preventDefault()
-        if (!Number.isFinite(e.deltaY) || e.deltaY === 0) return
-        const rect = stageEl.getBoundingClientRect()
-        if (!rect || rect.width <= 0 || rect.height <= 0) return
-        const dx = e.clientX - (rect.left + rect.width * 0.5)
-        const dy = e.clientY - (rect.top + rect.height * 0.5)
-        const stepPower = clamp(Math.abs(e.deltaY) / 120, 0.35, 2)
-        const factor = e.deltaY < 0 ? Math.pow(1.16, stepPower) : 1 / Math.pow(1.16, stepPower)
-
-        const prevScale = Number.isFinite(imgScaleRef.current) && imgScaleRef.current > 0 ? imgScaleRef.current : 1
-        const nextScale = clamp(Number((prevScale * factor).toFixed(3)), 0.1, 8)
-        if (!Number.isFinite(nextScale) || Math.abs(nextScale - prevScale) < 0.001) return
-
-        imgScaleRef.current = nextScale
-        setImgScale(nextScale)
-        if (Math.abs(nextScale - 1) < 0.02) {
-          imgPanStateRef.current = { x: 0, y: 0 }
-          setImgPan({ x: 0, y: 0 })
-        } else {
-          const ratio = nextScale / prevScale
-          const px = Number.isFinite(imgPanStateRef.current.x) ? imgPanStateRef.current.x : 0
-          const py = Number.isFinite(imgPanStateRef.current.y) ? imgPanStateRef.current.y : 0
-          const nx = clamp(dx - (dx - px) * ratio, -rect.width * nextScale, rect.width * nextScale)
-          const ny = clamp(dy - (dy - py) * ratio, -rect.height * nextScale, rect.height * nextScale)
-          const nextPan = {
-            x: Number.isFinite(nx) ? nx : 0,
-            y: Number.isFinite(ny) ? ny : 0
-          }
-          imgPanStateRef.current = nextPan
-          setImgPan(nextPan)
-        }
-      } else if (isVideo) {
-        e.preventDefault()
-        const updated = videoSession.setVolume(clamp(Number((videoSession.volume + (e.deltaY < 0 ? 0.05 : -0.05)).toFixed(2)), 0, 1), true)
-        flashNotice(ui("音量 {}%", Math.round(updated.volume * 100)))
-      }
+      e.preventDefault()
+      const updated = videoSession.setVolume(clamp(Number((videoSession.volume + (e.deltaY < 0 ? 0.05 : -0.05)).toFixed(2)), 0, 1), true)
+      flashNotice(ui("音量 {}%", Math.round(updated.volume * 100)))
     }
     stageEl.addEventListener('wheel', onWheel, { passive: false })
     return () => stageEl.removeEventListener('wheel', onWheel)
-  }, [isImage, isVideo, bumpHud, flashNotice, asset?.path, videoSession])
-
-  const handleImagePointerDown = (e: ReactPointerEvent<HTMLImageElement>) => {
-    if (e.button !== 0 || imgScale <= 1.01) return
-    e.preventDefault()
-    e.currentTarget.setPointerCapture(e.pointerId)
-    imgPanRef.current = { active: true, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, initX: imgPan.x, initY: imgPan.y }
-    setImgPanning(true)
-  }
-
-  const handleImagePointerMove = (e: ReactPointerEvent<HTMLImageElement>) => {
-    const p = imgPanRef.current
-    if (!p.active || e.pointerId !== p.pointerId) return
-    setImgPan({ x: p.initX + (e.clientX - p.startX), y: p.initY + (e.clientY - p.startY) })
-  }
-
-  const handleImagePointerUp = (e: ReactPointerEvent<HTMLImageElement>) => {
-    if (!imgPanRef.current.active) return
-    imgPanRef.current.active = false
-    setImgPanning(false)
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
-  }
+  }, [isVideo, bumpHud, flashNotice, asset?.path, videoSession])
 
   const handleBlankDoubleClick = (e: ReactMouseEvent<HTMLElement>) => {
     const t = e.target as HTMLElement
@@ -966,7 +900,7 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
   }
 
   const floating=!board&&(look.look.layout==='floating'||immersive)
-  useImageFit(imageRef,isImage,quickEdit.previewWidth,quickEdit.previewHeight)
+  useImageFit(imageRef,isImage,quickEdit.previewWidth,quickEdit.previewHeight,asset?.path)
   if (!asset) return null
   const showTopbar = !!viewerMenu||!floating||(!immersive&&!look.look.autoHide)||!!tool||draft.pending||quickEdit.open||hudVisible || hudPinnedHover || isAudio || paramsOpen || (isVideo && ((!vidPlaying && !immersive) || videoSession.gifModeOpen || speedMenuOpen || subtitlePopoverOpen || settingsPopoverOpen || episodeDrawerOpen || draggingSeek || Boolean(draggingAbHandle)))
   const vidProgress = vidDuration > 0 ? clamp(vidTime / vidDuration, 0, 1) : 0
@@ -1270,16 +1204,16 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
             <AudioStage initial={initial} items={siblings} url={rawUrl??''} theme={look.dark?'dark':'light'} audio={audioElRef}
               navigate={navigateLocal} jump={jumpLocal} notify={showToast}/>
           ) : (
-            <div key={asset.path} className="cs-sv-image-frame">
+            <div key={asset.path} className="cs-sv-image-frame" data-viewer-asset={asset.id}>
             {failedImagePath === asset.path ? (
               <span className="cs-viewer-notice" role="status">{ui("无法显示此图片")}</span>
             ) : (
               <div className="vqe-img-wrap">
                 <canvas ref={quickEdit.previewCanvas} className="iv-edit-canvas" aria-hidden="true"
-                  hidden={!quickEdit.previewWidth} style={{transform: `translate3d(${(Number.isFinite(imgPan.x) ? imgPan.x : 0).toFixed(1)}px, ${(Number.isFinite(imgPan.y) ? imgPan.y : 0).toFixed(1)}px, 0) scale(${Number.isFinite(imgScale) ? imgScale : 1})`}}/>
+                  hidden={!quickEdit.previewWidth}/>
                 <img
                   ref={imageRef}
-                  className={`cs-sv-img ${imgScale > 1.02 ? 'can-pan' : ''} ${imgPanning ? 'panning' : ''}`}
+                  className="cs-sv-img"
                   src={effectiveImageSrc}
                   onLoad={e=>measure(e.currentTarget.naturalWidth+' × '+e.currentTarget.naturalHeight)}
                   onError={e => {
@@ -1292,13 +1226,7 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
                   alt={asset.name}
                   decoding="async"
                   draggable={false}
-                  style={{
-                    transform: `translate3d(${(Number.isFinite(imgPan.x) ? imgPan.x : 0).toFixed(1)}px, ${(Number.isFinite(imgPan.y) ? imgPan.y : 0).toFixed(1)}px, 0) scale(${Number.isFinite(imgScale) ? imgScale : 1})`,opacity:quickEdit.previewWidth?0:1
-                  }}
-                  onPointerDown={handleImagePointerDown}
-                  onPointerMove={handleImagePointerMove}
-                  onPointerUp={handleImagePointerUp}
-                  onPointerCancel={handleImagePointerUp}
+                  style={{opacity:quickEdit.previewWidth?0:1}}
                   onDoubleClick={e => {
                     e.stopPropagation()
                     toggleFullscreen()
@@ -1306,6 +1234,8 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
                 />
               </div>
             )}
+            {!embedded && failedImagePath !== asset.path && <ViewerFirstFrame key={effectiveImageSrc}
+              image={imageRef} original={effectiveImageSrc} thumbnail={imagePlaceholderUrl} token={initial.presentationToken}/>}
             </div>
           )}
 
@@ -1742,8 +1672,8 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
         scale={imgScale} pixelWidth={quickEdit.previewWidth} pixelHeight={quickEdit.previewHeight} visible={showTopbar} disabled={draft.dirty||!!board}
         turn={canQuickEdit&&!draft.loading?quickEdit.rotateCw:undefined}
         hover={v=>{setHudPinnedHover(v);if(!v)bumpHud()}}
-        fit={()=>{setImgScale(1);setImgPan({x:0,y:0})}}
-        zoom={by=>setImgScale(v=>clamp(v*by,.1,8))}>
+        fit={()=>imageMotion.reset()}
+        zoom={imageMotion.zoom}>
           <PictureActions canQuickEdit={canQuickEdit} editing={quickEdit.open}
             openBoard={()=>void openBoard()} toggleEdit={()=>void openBoard('color')}
             handleOpenInPrism={handleOpenInPrism} sendCut={sendCut} save={()=>panel('export')}>

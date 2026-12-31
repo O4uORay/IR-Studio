@@ -1,0 +1,232 @@
+.ir-pw-effects {
+  --fx-paper: #f5efe2;
+  --fx-muted: #b7b6b2;
+  --fx-line: #ffffff19;
+  --fx-track: #57585a;
+  position: absolute;
+  z-index: calc(var(--z-floating-bar, 40) + 1);
+  inset: 57px 18px auto auto;
+  width: min(320px, calc(100% - 36px));
+  max-height: calc(100% - 75px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color-scheme: dark;
+  color: var(--fx-paper);
+  background: #252629;
+  border: 1px solid #ffffff26;
+  border-radius: 16px;
+  box-shadow: 0 14px 42px #05060755;
+  font: 12.5px/1.45 var(--font-ui, system-ui), sans-serif;
+  cursor: default;
+  touch-action: auto;
+  animation: ir-wall-drawer-in 175ms cubic-bezier(.2,.74,.22,1);
+}
+
+@keyframes ir-wall-drawer-in {
+  from { transform: translateX(12px); opacity: 0 }
+  to { transform: none; opacity: 1 }
+}
+
+.ir-pw-effects .ir-fx-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 11px 10px 18px;
+  border-bottom: 1px solid var(--fx-line);
+  background: #2b2c2f;
+}
+
+.ir-pw-effects .ir-fx-head strong {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ir-pw-effects button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 31px;
+  padding: 5px 8px;
+  color: var(--fx-paper);
+  background: #38393c;
+  border: 1px solid #ffffff14;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ir-pw-effects button svg { flex: none }
+.ir-pw-effects button.ir-fx-close {
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+  color: var(--fx-muted);
+  border-color: transparent;
+  background: transparent;
+}
+.ir-pw-effects button:enabled:hover { background: #47484b; color: #fff }
+.ir-pw-effects button:active,
+.ir-pw-effects button[aria-expanded="true"],
+.ir-pw-effects button[data-wall-apply]:enabled { background: var(--fx-paper); color: #242526 }
+.ir-pw-effects button:disabled { cursor: default; opacity: .55 }
+.ir-pw-effects :is(input, textarea, button):focus-visible {
+  outline: 2px solid #f5e2bf;
+  outline-offset: 2px;
+}
+
+.ir-pw-effects .ir-fx-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #626367 transparent;
+  padding: 0 18px;
+  touch-action: pan-y;
+}
+.ir-pw-effects section { padding: 14px 0 12px; margin: 0 }
+.ir-pw-effects section + section { border-top: 1px solid var(--fx-line) }
+.ir-pw-effects section:last-child { padding: 8px 0 16px }
+.ir-pw-effects h3 {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  letter-spacing: .035em;
+  font-weight: 600;
+  color: var(--fx-muted);
+}
+
+.ir-pw-effects .ir-fx-row {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  min-height: 33px;
+  padding-block: 2px;
+  color: var(--fx-paper);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.ir-pw-effects .ir-fx-range { grid-template-columns: minmax(78px, 39%) minmax(48px, 1fr) 39px }
+.ir-pw-effects .ir-fx-value {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: #dedbd3;
+  text-align: right;
+}
+.ir-pw-effects .ir-fx-row[data-disabled="true"] { opacity: .48; cursor: default }
+.ir-pw-effects .ir-fx-range input[type="range"] {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: linear-gradient(90deg, #efdfc9 var(--fx-fill), #606268 var(--fx-fill)) center / 100% 3px no-repeat;
+  border-radius: 4px;
+  box-shadow: none;
+  touch-action: none;
+  cursor: inherit;
+}
+.ir-pw-effects .ir-fx-range input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: transparent;
+}
+.ir-pw-effects .ir-fx-range input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -4px;
+  height: 11px;
+  width: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fx-paper);
+  box-shadow: 0 1px 3px #0008;
+}
+.ir-pw-effects .ir-fx-range input[type="range"]:active::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px #f5efe21c;
+}
+.ir-pw-effects .ir-fx-toggle { grid-template-columns: 1fr auto }
+.ir-pw-effects .ir-fx-toggle input[type="checkbox"] {
+  appearance: none;
+  width: 30px;
+  height: 17px;
+  border: 0;
+  margin: 0;
+  padding: 2.5px;
+  background: var(--fx-track);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.ir-pw-effects .ir-fx-toggle input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 120ms ease;
+}
+.ir-pw-effects .ir-fx-toggle input[type="checkbox"]:checked { background: var(--fx-paper) }
+.ir-pw-effects .ir-fx-toggle input[type="checkbox"]:checked::before {
+  transform: translateX(13px);
+  background: #323237;
+}
+
+.ir-pw-effects .ir-fx-caption {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.ir-pw-effects .ir-fx-caption h3 { margin: 0 }
+.ir-pw-effects button[data-wall-reset] {
+  color: var(--fx-muted);
+  background: none;
+  border-color: transparent;
+  font-size: 11.5px;
+}
+.ir-pw-effects .ir-fx-actions { display: flex; gap: 8px }
+.ir-pw-effects .ir-fx-actions button { flex: 1 }
+.ir-pw-effects .ir-fx-preset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.ir-pw-effects .ir-fx-preset textarea {
+  min-height: 102px;
+  width: 100%;
+  padding: 9px;
+  resize: vertical;
+  user-select: text;
+  appearance: none;
+  border: 1px solid var(--fx-line);
+  border-radius: 8px;
+  background: #191a1d;
+  font: 11.5px/1.55 Consolas, monospace;
+  color: var(--fx-paper);
+  caret-color: var(--fx-paper);
+}
+.ir-pw-effects .ir-fx-preset textarea::placeholder { color: var(--fx-muted) }
+.ir-pw-effects .ir-fx-preset small,
+.ir-pw-effects section p { font-size: 11.5px; color: var(--fx-muted) }
+.ir-pw-effects section p { margin: 10px 0 0 }
+.ir-pw-effects section p[data-problem="true"] { color: #ffbaaa }
+
+@media (max-width: 920px) {
+  .ir-pw-effects { right: 12px; width: min(320px, calc(100% - 24px)) }
+}
+@media (max-height: 760px) {
+  .ir-pw-effects .ir-fx-row { min-height: 30px }
+  .ir-pw-effects section { padding: 10px 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ir-pw-effects { animation: none }
+  .ir-pw-effects .ir-fx-toggle input::before { transition: none }
+}
+.ir-pw-root[data-reduced-motion="true"] .ir-pw-effects { animation: none }
+.ir-pw-root[data-reduced-motion="true"] .ir-pw-effects .ir-fx-toggle input::before { transition: none }

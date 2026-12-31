@@ -5,7 +5,7 @@ import {type Book, isSketchbook} from '../../utils/notebookBookshelfModel'
 import {acceptImportedShelf,ensureShelfLoaded} from '../../utils/bookshelfStore'
 import {flushPendingSketchPages} from '../../utils/sketchbookStore'
 import {exportPortable,importPortable} from '../../utils/portableProjects'
-import {tr as ui,useInterfaceLanguage} from '../../utils/uiLanguage'
+import { tr as ui,useInterfaceLanguage} from '../../utils/uiLanguage'
 import '../../styles/art-project.css'
 
 export async function importArtProject(){
@@ -32,7 +32,7 @@ export function ArtProjectDialog({book,current,close,toast}:{
   book:Book;current?:string;close:()=>void;toast:(s:string)=>void
 }){
   const en=useInterfaceLanguage()==='en'
-  const txt=(zh:string,english:string)=>en?english:zh
+  const txt=(zh:string,english:string)=>en?english:ui(zh)
   const ref=useRef<HTMLDialogElement>(null)
   const [mode,setMode]=useState<'all'|'single'|'pick'>(current?'single':'all')
   const [chosen,pick]=useState(()=>new Set(current?[current]:[]))

@@ -1,4 +1,4 @@
-import {inEnglish} from '../utils/uiLanguage'
+import {currentUiLanguage} from '../utils/uiLanguage'
 import {invoke} from '../bridge'
 import {publicNotes} from '../journal/entryTools'
 import {mountJournal,flushJournal,readableEntries,commitEntries} from '../journal/journalStore'
@@ -33,7 +33,7 @@ export async function respond(call:Call,layout:Layout,dark:boolean,library:()=>S
         const notes=publicNotes(notebookStore.getSnapshot().state.notes)
         const editing=args.kind==='event'&&args.target?entries.find(e=>e.kind==='event'&&e.id===args.target):undefined
         if(args.kind==='event'&&args.target&&!editing)throw Error()
-        return {editing,language:inEnglish()?'en':'zh',kind:args.kind,day:args.day,clock:layout.items.find(i=>i.id===args.target),customColor:!!(anchor.decor?.paper||anchor.decor?.ink||anchor.decor?.accent),skin:widgetPalette(anchor,dark,mellow),
+        return {editing,language:currentUiLanguage(),kind:args.kind,day:args.day,clock:layout.items.find(i=>i.id===args.target),customColor:!!(anchor.decor?.paper||anchor.decor?.ink||anchor.decor?.accent),skin:widgetPalette(anchor,dark,mellow),
           notes:notes.map(n=>({id:n.id,title:n.title,content:n.content.slice(0,60),todos:n.todos.map(t=>({id:t.id,text:t.text}))})),
           entries:entries.filter(e=>e.kind==='event').map(e=>({...e,body:'',photos:[]}))}
       }

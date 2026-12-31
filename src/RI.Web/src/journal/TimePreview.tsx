@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {CalendarDays,Clock3} from 'lucide-react'
-import {useInterfaceLanguage} from '../utils/uiLanguage'
+import { tr as localLabel, useInterfaceLanguage} from '../utils/uiLanguage'
 import {parsePlan,daysUntil} from './quickPlan'
 import {dateKey} from './calendar'
 
@@ -51,11 +51,11 @@ export function TimePreview({text,day,children,active}:{text:string;day?:string;
 }
 
 function HintLine({hint,en}:{hint:Hint;en:boolean}){
-  const label=hint.offset===0?(en?'Today':'今天'):hint.offset===1?(en?'Tomorrow':'明天'):hint.day
+  const label=hint.offset===0?(en?'Today':localLabel('今天')):hint.offset===1?(en?'Tomorrow':localLabel('明天')):hint.day
   return <div className="qp-time-hint" role="status" aria-live="polite">
     <span title={hint.day}><CalendarDays size={15}/>{label}</span>
     <span><Clock3 size={15}/>{hint.time}</span>
-    {hint.uncertain&&<small>{en?'Check date and time':'请核对时间'}</small>}
-    {hint.more>0&&<small>{en?'+'+hint.more+' more':'另有 '+hint.more+' 项'}</small>}
+    {hint.uncertain&&<small>{en?'Check date and time':localLabel('请核对时间')}</small>}
+    {hint.more>0&&<small>{en?'+'+hint.more+' more':localLabel('另有 {} 项',hint.more)}</small>}
   </div>
 }

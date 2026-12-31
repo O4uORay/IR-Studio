@@ -1,11 +1,13 @@
 import {useEffect,useRef,useState,type PointerEvent} from 'react'
 import {clamp} from './types'
+import {createDividerDrag} from './dividerDrag.ts'
 import {invoke} from '../../../bridge'
 export const initialCutLayout={bin:true,panel:true,curve:true,left:285,right:290,curveWidth:205}
 export type CutLayout=typeof initialCutLayout
 export function useCutLayout(standalone:boolean) {
   const [layout,set]=useState(initialCutLayout)
   const [width,updateWidth]=useState(window.innerWidth)
+  const [dividerDrag]=useState(()=>createDividerDrag(window))
   const ready=useRef(false)
   const ref=useRef(layout);ref.current=layout
   function persist(current:CutLayout){
@@ -24,8 +26,8 @@ export function useCutLayout(standalone:boolean) {
     if(standalone)void invoke<CutLayout|null>('cutLayoutLoad').then(l=>{
       if(alive&&!ready.current&&l)set({...initialCutLayout,...l})
     }).catch(()=>{})
-    return ()=>{alive=false;window.removeEventListener('resize',width)}
-  },[standalone])
+    return ()=>{alive=false;dividerDrag.dispose();window.removeEventListener('resize',width)}
+  },[standalone,dividerDrag])
   const {bin,panel,curve}=layout
   const min=width<1180?[245,155,232]:[255,170,255]
   const base=[bin?min[0]:0,curve?min[1]:0,panel?min[2]:0]
@@ -38,8 +40,8 @@ export function useCutLayout(standalone:boolean) {
     if(e.button!==0)return
     const x=e.clientX,start={left,curveWidth:middle,right}[name]
     const move=(ev:globalThis.PointerEvent)=>change({[name]:clamp(Math.round(start+(ev.clientX-x)*(name==='right'?-1:1)),name==='curveWidth'?155:206,name==='curveWidth'?360:520)},false)
-    const end=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);persist(ref.current)}
-    window.addEventListener('pointermove',move);window.addEventListener('pointerup',end)
+    const original=ref.current[name]
+    dividerDrag.start(e.pointerId,move,()=>persist(ref.current),()=>change({[name]:original},false))
   }
-  return {layout,change,drag,columns:(bin?left+'px 4px ':'')+(curve?middle+'px 4px ':'')+'minmax(0,1fr)'+(panel?' 4px '+right+'px':'')}
+  return {layout,change,drag,dividerDrag,columns:(bin?left+'px 4px ':'')+(curve?middle+'px 4px ':'')+'minmax(0,1fr)'+(panel?' 4px '+right+'px':'')}
 }

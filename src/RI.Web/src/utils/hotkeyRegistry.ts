@@ -16,6 +16,7 @@ export const HOTKEYS = {
   screenshot: { get label() { return ui("视频原画截图") }, contexts: ['video'], defaults: ['KeyS'] },
   vinyl: { get label() { return ui("展开 / 收起黑胶音乐台") }, contexts: ['gallery', 'vinyl'], defaults: ['Ctrl+Shift+KeyM'] },
   notebook: { get label() { return ui("切换笔记本") }, contexts: ['gallery'], defaults: ['Ctrl+Shift+KeyN'] },
+  radial: { get label() { return ui("快捷轮盘") }, contexts: ['gallery'], defaults: [] },
   settings: { get label() { return ui("打开偏好设置") }, contexts: ['gallery'], defaults: ['Ctrl+Comma'] },
   search: { get label() { return ui("搜索素材") }, contexts: ['gallery'], defaults: ['Ctrl+KeyK', 'Win+KeyK'] },
   openSelection: { get label() { return ui("打开选中素材") }, contexts: ['gallery'], defaults: ['Space'] },
@@ -43,7 +44,10 @@ export const HOTKEYS = {
 
 export type HotkeyAction = keyof typeof HOTKEYS
 export type GlobalHotkeyAction = Extract<HotkeyAction, 'global.playPause' | 'global.previous' | 'global.next' | 'global.toggleWindow'>
-export type HotkeySettings = { bindings: Partial<Record<HotkeyAction, string | null>> }
+export type RadialMode = 'both' | 'hold' | 'click'
+export type RadialSettings = { enabled: boolean; mode: RadialMode }
+export const DEFAULT_RADIAL: RadialSettings = { enabled: true, mode: 'both' }
+export type HotkeySettings = { bindings: Partial<Record<HotkeyAction, string | null>>; radial?: RadialSettings }
 export const DEFAULT_HOTKEY_SETTINGS: HotkeySettings = { bindings: {} }
 export type GlobalHotkeyStatus = Partial<Record<GlobalHotkeyAction, {
   status: 'registered' | 'unbound' | 'occupied' | 'invalid' | 'unavailable'
@@ -114,13 +118,13 @@ function validAssignment(action: HotkeyAction, chord: string): boolean {
 
 export function assignHotkey(settings: HotkeySettings, action: HotkeyAction, chord: string | null): Assignment {
   if (chord !== null && !validAssignment(action, chord)) return { settings, invalid: true }
-  const next = { bindings: { ...settings.bindings, [action]: chord } }
+  const next = { ...settings, bindings: { ...settings.bindings, [action]: chord } }
   const conflict = conflictFor(next, action)
   return conflict ? { settings, conflict } : { settings: next }
 }
 
 export function restoreHotkey(settings: HotkeySettings, action: HotkeyAction): Assignment {
-  const next = { bindings: { ...settings.bindings } }
+  const next = { ...settings, bindings: { ...settings.bindings } }
   delete next.bindings[action]
   const conflict = conflictFor(next, action)
   return conflict ? { settings, conflict } : { settings: next }
@@ -129,6 +133,13 @@ export function restoreHotkey(settings: HotkeySettings, action: HotkeyAction): A
 export function readHotkeySettings(raw: unknown): HotkeySettings {
   const value = (raw as Partial<HotkeySettings> | null)?.bindings
   const result: HotkeySettings = { bindings: {} }
+  const radial = (raw as Partial<HotkeySettings> | null)?.radial
+  if (radial && typeof radial === 'object') {
+    result.radial = {
+      enabled: radial.enabled !== false,
+      mode: radial.mode === 'hold' || radial.mode === 'click' ? radial.mode : 'both'
+    }
+  }
   for (const action of HOTKEY_ACTIONS) {
     const chord = value?.[action]
     if (chord === null || (typeof chord === 'string' && validAssignment(action, chord))) {

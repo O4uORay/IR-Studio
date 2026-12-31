@@ -14,6 +14,7 @@ internal static class ReleaseIdentity
         var app = typeof(ReleaseIdentity).Assembly;
         return new
         {
+            channel = UpdateTrust.BuildChannel,
             version = app.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
                 ?? app.GetName().Version?.ToString(),
             author = app.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company,

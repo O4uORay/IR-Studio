@@ -11,6 +11,7 @@ import type {Asset} from '../types'
 import type {ImageActions,ImagePatch} from './imageTypes'
 
 type Live=GalleryState & {
+  enabled:boolean
   accept:(patch:Patch)=>void
   applyImage:(change:ImageChange)=>void
   charactersReady:boolean
@@ -102,20 +103,20 @@ const imagePorts:ImagePorts={
 export function useGalleryTools(state:Live):ImageActions|undefined{
   const [last,remember]=useState<{entry?:ImageChange;revision:number}>({revision:0})
   const ref=useRef(state)
-  const tools=useRef<ReturnType<typeof createGalleryTools>|null>(null)
-  if(!tools.current)tools.current=createGalleryTools(()=>ref.current,{
+  const tools=useMemo(()=>state.enabled?createGalleryTools(()=>ref.current,{
     tags:ids=>bridge('irGalleryReadTags',{ids}),
     video:id=>bridge('videoCardMetadata',{id}),
     audio:ids=>getAudioMetadataBatch(ids).catch(()=>{throw Error(ui('未能读取音频信息'))}),
     save:(patch,verify)=>persist(patch,verify,()=>ref.current),
     drop:dropGalleryDraft
-  })
+  }):null,[state.enabled])
   useLayoutEffect(()=>{ref.current=state})
   useLayoutEffect(()=>{
-    tools.current!.invalidate()
-  },[state.assets,state.selected,state.privateIds,state.muted,state.phoneFolders,state.albums,state.notes,state.ready])
+    tools?.invalidate()
+  },[tools,state.assets,state.selected,state.privateIds,state.muted,state.phoneFolders,state.albums,state.notes,state.ready])
   useLayoutEffect(()=>{
-    const toolsRef=tools.current!
+    if(!tools)return
+    const toolsRef=tools
     const release=registerGallery(toolsRef.call)
     window.addEventListener('ir-assistant-clear-drafts',toolsRef.clear)
     return ()=>{
@@ -123,12 +124,12 @@ export function useGalleryTools(state:Live):ImageActions|undefined{
       release()
       toolsRef.clear()
     }
-  },[])
+  },[tools])
 
-  const image=useMemo(()=>currentImage(state),[state.activeImage,state.assets,state.ready,
+  const image=useMemo(()=>state.enabled?currentImage(state):undefined,[state.enabled,state.activeImage,state.assets,state.ready,
     state.selected,state.muted,state.privateIds,state.phoneFolders])
   return useMemo(()=>{
-    if(!state.activeImage)return
+    if(!state.enabled||!state.activeImage)return
     const live=()=>{
       const s=ref.current
       if(!image||!sameImage(currentImage(s),image))throw Error(ui('请选择一张可用图片'))
@@ -159,6 +160,6 @@ export function useGalleryTools(state:Live):ImageActions|undefined{
         await apply({undo:previous})
       }
     }
-  },[image,last,state.activeImage,state.canCutout])
+  },[image,last,state.enabled,state.activeImage,state.canCutout])
 }
 

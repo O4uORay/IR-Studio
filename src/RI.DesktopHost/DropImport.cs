@@ -7,7 +7,7 @@ namespace RI.DesktopHost;
 
 public sealed partial class DesktopBridge
 {
-    // Only the native picker or WebView2 file objects can start a preview.
+    // Sources are supplied by the OS or by a live host-owned picker session.
     // The UI never supplies a raw filesystem path for a commit.
     internal async Task<object?> PickFiles(JsonElement args){
         var picker=new Microsoft.Win32.OpenFileDialog{
@@ -18,85 +18,117 @@ public sealed partial class DesktopBridge
         return picker.ShowDialog(_window)==true?await PreviewImport(args,picker.FileNames):null;
     }
 
-    private sealed record Picked(string Root,string Path,bool Loose);
-    private sealed record Selection(string Id,List<Picked> Items, int Skipped, int Errors);
     private Selection? _selection;
     private static string ScopeKey(long id)=>"IR.ImportScope."+id;
     private string Scope(long id)=>_settings.Get(ScopeKey(id))??"all";
 
-    internal async Task<object?> PreviewImport(JsonElement args,string[]? drops)
+    internal Task<object?> PreviewImport(JsonElement args,string[]? drops)=>PreviewImport(args,drops,null);
+
+    private CancellationTokenSource ScanStop(MixedSnapshot? snapshot,CancellationToken token)
+    {
+        if(snapshot==null)return CancellationTokenSource.CreateLinkedTokenSource(token);
+        lock(_pickerLock)
+            return CancellationTokenSource.CreateLinkedTokenSource(token,RequirePicker(snapshot.Session).Lifetime.Token);
+    }
+
+    private Action<int,int,int> ScanProgress(ImportState state)
+    {
+        long last=Environment.TickCount64;
+        return (count,skip,err)=>{
+            if(Environment.TickCount64-last<150)return;
+            last=Environment.TickCount64;
+            var progress=state with{Found=count,Skipped=skip,DirectoryErrors=err};
+            Volatile.Write(ref _importStatus,progress);
+            if(_window is not null)_=_window.Dispatcher.InvokeAsync(()=>_window.ReportImport(progress));
+        };
+    }
+
+    private async Task<object?> PreviewImport(JsonElement args,string[]? drops,MixedSnapshot? snapshot)
     {
         var id=RequiredString(args,"id");
         if(!Guid.TryParseExact(id,"D",out _))throw new ArgumentException(nameof(id));
+        using var stop=ScanStop(snapshot,CancellationToken.None);
         if(Interlocked.CompareExchange(ref _rescanRunning,1,0)!=0)throw new IOException(Text("素材库正在扫描","Library busy"));
-        using var stop=new CancellationTokenSource();
+        Selection? published=null;
         try {
-            _selection=null;
-            lock(_importSync)_importStop=stop;
             var state=new ImportState(id,"",DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()){Phase="scanning"};
-            Volatile.Write(ref _importStatus,state);
-            if(drops==null){
+            lock(_importSync){
+                _importStop=stop;
+                Volatile.Write(ref _importStatus,state);
+            }
+            var resume=snapshot==null?null:String(args,"resumeId");
+            var prior=string.IsNullOrEmpty(resume)?null:Volatile.Read(ref _selection);
+            if(prior==null)Interlocked.Exchange(ref _selection,null);
+            if(drops==null && snapshot==null){
                 var picker=new Microsoft.Win32.OpenFolderDialog{
                     Title=Text("选择文件夹，下一步在 IR 预览图片、视频和音频","Choose folder to preview media in IR")};
                 if(picker.ShowDialog(_window)!=true)return null;
                 drops=[picker.FolderName];
             }
-            var candidates=drops;
+            var token=stop.Token;
             var selection=await Task.Run(()=>{
-                var items=new List<Picked>();
-                var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                int skipped=0,errors=0;
-                long last=Environment.TickCount64;
-                void Report(int count,int skip,int err){
-                    if(Environment.TickCount64-last<150)return;
-                    last=Environment.TickCount64;
-                    var progress=state with{Found=items.Count+count,Skipped=skipped+skip,DirectoryErrors=errors+err};
-                    Volatile.Write(ref _importStatus,progress);
-                    _=_window.Dispatcher.InvokeAsync(()=>_window.ReportImport(progress));
+                if(!string.IsNullOrEmpty(resume)){
+                    if(prior==null || prior.Id!=resume || id==resume || prior.Snapshot is not {} old ||
+                       old.Session!=snapshot!.Session || !old.SourceIds.SetEquals(PickerIds(args)))throw ChangedPlan();
+                    _=Recursive(prior,args);
+                    ValidateSnapshot(old,token);
+                    return prior with {Id=id};
                 }
-                foreach(var raw in candidates){
-                    stop.Token.ThrowIfCancellationRequested();
-                    if(!Path.IsPathFullyQualified(raw)||raw.StartsWith(@"\\")||raw.StartsWith("//")){skipped++;continue;}
-                    var p=Path.TrimEndingDirectorySeparator(Path.GetFullPath(raw));
-                    try {
-                        var attributes=File.GetAttributes(p);
-                        if((attributes&(FileAttributes.ReparsePoint|FileAttributes.Hidden|FileAttributes.System))!=0){skipped++;continue;}
-                        if(Directory.Exists(p)){
-                            var paths=_scanner.ScanImport(p,stop.Token,Report,out var counts);
-                            skipped+=counts.Skipped;errors+=counts.Errors;
-                            foreach(var f in paths)if(seen.Add(f))items.Add(new(p,f,false));
-                        }else if(ImageScanner.Supports(p)&&seen.Add(p))items.Add(new(Path.GetDirectoryName(p)!,p,true));
-                        else skipped++;
-                    }catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){errors++;}
-                }
-                stop.Token.ThrowIfCancellationRequested();
-                return new Selection(id,items,skipped,errors);
-            });
-            _selection=selection;
-            return PreviewPage(args);
+                var paths=drops??ResolvePickerSources(args,token);
+                return CollectImport(id,paths,snapshot,token,ScanProgress(state));
+            },token);
+            token.ThrowIfCancellationRequested();
+            lock(_pickerLock){
+                if(snapshot!=null)RequirePicker(snapshot.Session);
+                if(!ReferenceEquals(Interlocked.CompareExchange(ref _selection,selection,prior),prior))throw ChangedPlan();
+                published=selection;
+            }
+            var page=await Task.Run(()=>PreviewPage(args,true,token),token);
+            token.ThrowIfCancellationRequested();
+            published=null;
+            return page;
         } catch(OperationCanceledException){return null;}
         finally{
+            if(published!=null)Interlocked.CompareExchange(ref _selection,null,published);
             lock(_importSync)_importStop=null;
             Volatile.Write(ref _importStatus,null);
             Interlocked.Exchange(ref _rescanRunning,0);
         }
     }
 
-    private Selection Pending(JsonElement args) => _selection is {} plan && plan.Id==RequiredString(args,"id")
-        ? plan : throw new IOException(Text("预览已失效，请重新选择","Preview expired. Select again."));
-    private static bool Include(Picked p,bool recursive) => recursive||p.Loose||
-        string.Equals(p.Root,Path.GetDirectoryName(p.Path),StringComparison.OrdinalIgnoreCase);
-    private object PreviewPage(JsonElement args){
-        var plan=Pending(args);
+    private Selection Pending(JsonElement args) {
+        var plan=Volatile.Read(ref _selection);
+        if(plan==null||plan.Id!=RequiredString(args,"id"))throw ChangedPlan();
+        if(plan.Snapshot!=null)RequirePicker(plan.Snapshot.Session);
+        return plan;
+    }
+    private static bool Include(Picked p,bool recursive)=>recursive||p.Direct;
+
+    private static bool Recursive(Selection selection,JsonElement args){
         var recursive=OptionalBool(args,"recursive",true);
+        if(selection.Snapshot is {} snapshot && recursive!=snapshot.Recursive)throw ChangedPlan();
+        return recursive;
+    }
+    private string PreviewMediaUrl(string path,string kind){
+        if(kind!="image")return MediaUrl(path,null);
+        var extension=Path.GetExtension(path);
+        if(extension.Equals(".png",StringComparison.OrdinalIgnoreCase)||extension.Equals(".webp",StringComparison.OrdinalIgnoreCase))
+            return MediaUrl(path,null)+"&hd=640";
+        return MediaUrl(path,320);
+    }
+    private object PreviewPage(JsonElement args,bool initial=false,CancellationToken token=default){
+        var plan=Pending(args);
+        var recursive=Recursive(plan,args);
         var filter=String(args,"filter")??"all";
         var offset=args.TryGetProperty("offset",out var n)?Math.Max(0,n.GetInt32()):0;
         var counts=new Dictionary<string,int>{{"image",0},{"audio",0},{"video",0}};
+        if(filter is not ("all" or "image" or "video" or "audio"))throw new ArgumentException(nameof(filter));
         var page=new List<object>();
         var matches=new List<int>();
         var eligible=new List<int>();
         int total=0;
         for(int index=0;index<plan.Items.Count;index++){
+            token.ThrowIfCancellationRequested();
             var item=plan.Items[index];
             if(!Include(item,recursive))continue;
             var kind=Kind(Path.GetExtension(item.Path));
@@ -104,20 +136,34 @@ public sealed partial class DesktopBridge
             if(filter!="all"&&kind!=filter)continue;
             matches.Add(index);
             if(total++<offset||page.Count>=36)continue;
-            page.Add(new {index,kind,name=Path.GetFileName(item.Path),url=MediaUrl(item.Path,kind=="image"?240:null)});
+            var name=Path.GetFileName(item.Path);
+            long? bytes=plan.Snapshot?.Files[item.Path].Size;
+            // Only the visible review page may request artwork. Keep the original
+            // stream separate from the session-scoped thumbnail permission.
+            (AudioTrackMetadata? audio,string? coverUrl)=kind=="audio" && plan.Snapshot is {} snapshot
+                ? PickerReviewAudio(snapshot.Session,snapshot.Keys[index]) : (null,null);
+            page.Add(new {index,kind,name,parent=Path.GetDirectoryName(item.Path),bytes,
+                title=audio?.Title,artist=audio?.Artist,durationSec=audio?.DurationSec,coverUrl,
+                sameName=plan.DuplicateNames.Contains(name),source=item.Source,
+                url=PreviewMediaUrl(item.Path,kind)});
         }
         return new {plan.Id,plan.Skipped,plan.Errors,counts,total,page,offset,recursive,matches,eligible,
+            keys=initial?plan.Snapshot?.Keys:null,sources=plan.Snapshot?.Sources,
             editor=plan.Items.All(p=>StaticImage(p.Path))?"Prism":"Cut",
             folder=plan.Items.Any(i=>!i.Loose),name=plan.Items.FirstOrDefault()?.Root??""};
     }
 
     private static List<Picked> Chosen(Selection plan,JsonElement args){
         var excluded=args.TryGetProperty("excluded",out var x)?x.EnumerateArray().Select(v=>v.GetInt32()).ToHashSet():new HashSet<int>();
-        var recursive=OptionalBool(args,"recursive",true);
-        return plan.Items.Where((p,i)=>!excluded.Contains(i)&&Include(p,recursive)).ToList();
+        var recursive=Recursive(plan,args);
+        if(excluded.Any(i=>i<0 || i>=plan.Items.Count))throw ChangedPlan();
+        return plan.Items.Where((p,i)=>!excluded.Contains(i)&&Include(p,recursive))
+            .Select(p=>!recursive && p.Pinned && !p.Loose && !StringComparer.OrdinalIgnoreCase.Equals(p.Root,Path.GetDirectoryName(p.Path))
+                ? p with{Root=Path.GetDirectoryName(p.Path)!,Loose=true}:p).ToList();
     }
     private async Task<object> EditSelection(JsonElement args){
         var plan=Pending(args);
+        if(plan.Snapshot!=null)throw ChangedPlan();
         var paths=Chosen(plan,args).Select(p=>p.Path).ToArray();
         if(paths.Length==0)return false;
         await EditLocal(paths,0);
@@ -161,23 +207,75 @@ public sealed partial class DesktopBridge
         }finally{if(File.Exists(temp))File.Delete(temp);}
     }
 
-    private async Task<object> ConfirmImport(JsonElement args){
+    private Task<object> ConfirmImport(JsonElement args)
+    {
         var plan=Pending(args);
-        var selected=Chosen(plan,args);
-        if(selected.Count==0)throw new InvalidDataException("Empty selection");
-        if(Interlocked.CompareExchange(ref _rescanRunning,1,0)!=0)throw new IOException(Text("素材库正在扫描","Library busy"));
-        _selection=null;
+        if(plan.Snapshot is {} snapshot &&
+            (String(args,"session")!=snapshot.Session||OptionalBool(args,"copy",false)))throw ChangedPlan();
+        return CommitImport(args,plan,null);
+    }
+
+    // The only path to a direct mixed import. The picker resolves opaque IDs on
+    // the worker. No raw path, copying, or numeric indices from another plan.
+    internal Task<object> ImportMixed(JsonElement args)
+    {
+        if(OptionalBool(args,"copy",false)||args.TryGetProperty("excluded",out _)||
+           args.TryGetProperty("resumeId",out _))throw ChangedPlan();
+        return CommitImport(args,null,new MixedSnapshot(RequiredString(args,"session"),OptionalBool(args,"recursive",true)));
+    }
+
+    private async Task<object> CommitImport(JsonElement args,Selection? pending,MixedSnapshot? direct)
+    {
+        var id=RequiredString(args,"id");
+        if(!Guid.TryParseExact(id,"D",out _))throw new ArgumentException(nameof(id));
+        var snapshot=direct??pending?.Snapshot;
         using var stop=new CancellationTokenSource();
+        if(Interlocked.CompareExchange(ref _rescanRunning,1,0)!=0)throw new IOException(Text("素材库正在扫描","Library busy"));
         try {
-            lock(_importSync)_importStop=stop;
-            var recursive=OptionalBool(args,"recursive",true);
-            var favorite=OptionalBool(args,"favorite",false);
-            var ids=OptionalBool(args,"collectIds",false)?new List<long>():null;
-            var state=new ImportState(plan.Id,plan.Items.FirstOrDefault()?.Root??"",DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
-                {Phase="indexing",Skipped=plan.Skipped,DirectoryErrors=plan.Errors,Found=selected.Count};
-            Volatile.Write(ref _importStatus,state);
-            _window.ReportImport(state);
+            var initial=new ImportState(id,"",DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()){
+                Phase=direct!=null?"scanning":"indexing"};
+            lock(_importSync){
+                _importStop=stop;
+                Volatile.Write(ref _importStatus,initial);
+            }
+            if(direct!=null)Interlocked.Exchange(ref _selection,null);
+            _window?.ReportImport(initial);
             var result=await Task.Run(async ()=>{
+                var favorite=OptionalBool(args,"favorite",false);
+                var ids=OptionalBool(args,"collectIds",false)?new List<long>():null;
+                var state=initial;
+                Selection plan;
+                List<Picked> selected;
+                bool recursive;
+                // Revoking a picker aborts pending discovery/validation. Once
+                // validated, the island owns cancellation through the last batch.
+                using(var scan=ScanStop(snapshot,stop.Token)){
+                    try {
+                        if(direct!=null){
+                            plan=CollectImport(id,ResolvePickerSources(args,scan.Token),direct,scan.Token,ScanProgress(initial),review:false);
+                            var omitted=PickerOmissions(args,direct.Session,scan.Token);
+                            selected=omitted.Count==0?plan.Items:plan.Items.Where(x=>!omitted.Contains(x.Path)).ToList();
+                        }else{
+                            plan=pending!;
+                            selected=Chosen(plan,args);
+                            if(selected.Count==0)throw new InvalidDataException("Empty selection");
+                            if(!ReferenceEquals(Interlocked.CompareExchange(ref _selection,null,plan),plan))throw ChangedPlan();
+                        }
+                        recursive=Recursive(plan,args);
+                        state=initial with{Name=plan.Items.FirstOrDefault()?.Root??"",Skipped=plan.Skipped,
+                            DirectoryErrors=plan.Errors,Found=selected.Count};
+                        if(snapshot!=null)ValidateSnapshot(snapshot,scan.Token);
+                        scan.Token.ThrowIfCancellationRequested();
+                    }catch(OperationCanceledException){
+                        return (Volatile.Read(ref _importStatus)??state) with{Phase="cancelled",
+                            Finished=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),AssetIds=ids?.ToArray()};
+                    }
+                }
+                if(selected.Count==0)
+                    return state with{Phase="completed",Finished=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),AssetIds=ids?.ToArray()};
+                state=state with{Phase="indexing"};
+                Volatile.Write(ref _importStatus,state);
+                if(_window is not null)_=_window.Dispatcher.InvokeAsync(()=>_window.ReportImport(state));
                 var next=state;
                 var partial=selected.Count!=plan.Items.Count(i=>Include(i,recursive));
                 if(OptionalBool(args,"copy",false)){
@@ -203,10 +301,12 @@ public sealed partial class DesktopBridge
             });
             Volatile.Write(ref _importStatus,result);
             return result;
+        }catch{
+            Volatile.Write(ref _importStatus,null);
+            throw;
         }finally{
             lock(_importSync)_importStop=null;
             Interlocked.Exchange(ref _rescanRunning,0);
         }
     }
 }
-

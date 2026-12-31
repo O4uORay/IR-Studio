@@ -4,7 +4,7 @@ import {getPaperSettings,paperSound} from '../../utils/bookSound'
 type Phase='opening'|'closing'|null
 function motionEnabled(){
   const prefs=getPaperSettings()
-  return prefs.covers!==false && prefs.effect!=='none' && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  return document.documentElement.dataset.motionOff!=='true' && prefs.covers!==false && prefs.effect!=='none' && !matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 // The shelf and reader coexist only during the handoff. All measurements are
@@ -53,6 +53,8 @@ export function useBookTransition(grid:RefObject<HTMLDivElement|null>){
       timeline.push(animation)
       return animation
     }
+    const shade=shelf.parentElement?.querySelector('.bk-shelf-dim')
+    if(shade)play(shade,[{opacity:0},{offset:.3,opacity:1},{offset:.69,opacity:1},{opacity:0}])
     const ease='cubic-bezier(.28,.06,.2,1)'
     const move=(x:number,y:number,sx=1,sy=sx)=>'translate3d('+x+'px,'+y+'px,0) scale('+sx+','+sy+')'
     const w=view.width,h=view.height
@@ -62,33 +64,28 @@ export function useBookTransition(grid:RefObject<HTMLDivElement|null>){
     const centre=move(w/2-w*.75*sx,h*(1-sy)/2,sx,sy)
     const dock=move(rect.left-view.left-rect.width,rect.top-view.top,rect.width*2/w,rect.height/h)
     const outer=play(panel,[
-      {offset:0,transform:move(0,0),clipPath:'inset(0 0 0 0 round 18px)'},
-      {offset:.16,transform:move(0,0),clipPath:'inset(0 0 0 0 round 12px)',easing:'ease-in'},
-      {offset:.39,transform:move(-w*.14,0,.96,.96),clipPath:'inset(0 0 0 50% round 7px)',easing:'ease-out'},
-      {offset:.6,transform:centre,clipPath:'inset(0 0 0 50% round 7px)',easing:ease},
-      {offset:1,transform:dock,clipPath:'inset(0 0 0 50% round 10px)'}
+      {offset:0,transform:move(0,0),clipPath:'inset(0 0 0 0)'},
+      {offset:.16,transform:move(0,0),clipPath:'inset(0 0 0 0)',easing:'ease-in'},
+      {offset:.39,transform:move(-w*.14,0,.96,.96),clipPath:'inset(0 0 0 50%)',easing:'ease-out'},
+      {offset:.6,transform:centre,clipPath:'inset(0 0 0 50%)',easing:ease},
+      {offset:1,transform:dock,clipPath:'inset(0 0 0 50%)'}
     ])
     const expand=move(view.left-paper.left,view.top-paper.top,w/paper.width,h/paper.height)
     play(leaf,[{offset:0,transform:move(0,0)},{offset:.16,transform:expand},{offset:1,transform:expand}])
-    for(const el of panel.querySelectorAll(':scope > header,nav,.bk-pager,.bk-find,.bk-corner,.bk-options,.ink-bar,.sticker-tools,.sticker-grip')){
+    // The spread, ink, contents and pager are already hidden during this
+    // handoff. Only the visible toolbar needs a fade. In particular, never
+    // animate the continuous article or its opposite face as separate layers.
+    for(const el of panel.querySelectorAll(':scope > :is(header,.bk-find,.bk-options)')){
       play(el,[{offset:0,opacity:1},{offset:.13,opacity:0},{offset:1,opacity:0}])
-    }
-    const left=leaf.querySelector<HTMLElement>('.bk-scroll')!
-    const verso=left.style.left==='50%'?leaf.querySelector<HTMLElement>(':scope > .bk-sheet'):left
-    const leftArt=leaf.querySelector<HTMLElement>(':scope > .journal-layer[data-side="left"]')
-    for(const node of [verso,leftArt]){
-      if(!node||!leaf.classList.contains('bk-dual'))continue
-      play(node,[{offset:0,transform:'scaleX(1)',transformOrigin:'right'},
-        {offset:.16,transform:'scaleX(1)',transformOrigin:'right',easing:'ease-in'},
-        {offset:.39,transform:'scaleX(0)',transformOrigin:'right'},
-        {offset:1,transform:'scaleX(0)',transformOrigin:'right'}])
     }
     // Render the actual jacket at shelf size so its type and texture align
     // exactly with the underlying button on the last frame.
     const jacket=cover.firstElementChild as HTMLElement
     jacket.style.transform=move(0,0,paper.width/2/rect.width,paper.height/rect.height)
-    play(cover,[{offset:0,transform:'rotateY(-90deg)'},{offset:.39,transform:'rotateY(-90deg)',easing:'ease-out'},
-      {offset:.6,transform:'rotateY(0deg)'},{offset:1,transform:'rotateY(0deg)'}])
+    // Close the jacket while the left leaf folds. Once the panel clips to
+    // its right half (.39), the jacket and that half must have equal widths.
+    play(cover,[{offset:0,transform:'rotateY(-90deg)'},{offset:.16,transform:'rotateY(-90deg)',easing:'ease-out'},
+      {offset:.39,transform:'rotateY(0deg)'},{offset:1,transform:'rotateY(0deg)'}])
     const timer=closing?window.setTimeout(()=>paperSound('close'),Math.max(0,duration*.58-100)):0
     outer.onfinish=finish
     const reduced=matchMedia('(prefers-reduced-motion: reduce)')

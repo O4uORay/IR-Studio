@@ -319,7 +319,7 @@ internal class Test
             Check(!Directory.Exists(target)&&sd.Registered()==null,"disabled continue cannot install");
             Picture("setup-conditions-zh");
             zh.Agreement.IsChecked=true;
-            Press(zh.LanguageButton);
+            zh.SelectLanguage("en");
             Check(!zh.Continue.IsEnabled && zh.Agreement.IsChecked==false && zh.English,"language change requires fresh agreement");
             Press(zh.Decline);
             Check(!Directory.Exists(target)&&sd.Registered()==null,"decline before file, component and registry writes");

@@ -43,11 +43,11 @@ function SyncFeedback({status,ready,refreshed,view}:{
     const progress=checking || !state ? undefined : state.percent
     const bytes=batch?.totalBytes ? formatCompactBytes(batch.receivedBytes)+' / '+formatCompactBytes(batch.totalBytes) : ''
     return <div className="sync-transfer">
-      <div><strong>{checking?(en?'Checking existing files':'正在核对已有文件'):(en?'Receiving files':'正在接收文件')}</strong>
+      <div><strong>{checking?(en?'Checking existing files':ui('正在核对已有文件')):(en?'Receiving files':ui('正在接收文件'))}</strong>
       <b>{progress!==undefined?progress+'%':null}</b></div>
-      <progress max={100} value={progress} aria-label={en?'Transfer progress':'传输进度'}/>
-      <div><span>{batch && state ? (checking ? (en?'Selected ':'已选 ')+batch.total :
-        (en?'Processed ':'已处理 ')+state.done+' / '+batch.total+(batch.skipped?' · '+(en?'Skipped ':'跳过 ')+batch.skipped:'')) : formatCompactBytes(status.receivedBytes)}</span>
+      <progress max={100} value={progress} aria-label={en?'Transfer progress':ui('传输进度')}/>
+      <div><span>{batch && state ? (checking ? (en?'Selected ':ui('已选 '))+batch.total :
+        (en?'Processed ':ui('已处理 '))+state.done+' / '+batch.total+(batch.skipped?' · '+(en?'Skipped ':ui('跳过 '))+batch.skipped:'')) : formatCompactBytes(status.receivedBytes)}</span>
         <span>{[bytes,rate].filter(Boolean).join(' · ')}</span></div>
     </div>
   }
@@ -56,11 +56,11 @@ function SyncFeedback({status,ready,refreshed,view}:{
   const canceled=batch?.phase==='canceled'
   const interrupted=batch?.phase==='interrupted'
   const ok=!batch||state?.success
-  const title=!batch ? (en?'Files received':'已收到文件') :
-    canceled ? (en?'Sync canceled':'同步已取消') :
-    interrupted ? (en?'Connection interrupted':'连接已中断') :
-    !ok ? (en?'Sync incomplete':'同步未完成') :
-    !imported ? (en?'Already up to date':'已是最新') : (en?'Sync complete':'同步完成')
+  const title=!batch ? (en?'Files received':ui('已收到文件')) :
+    canceled ? (en?'Sync canceled':ui('同步已取消')) :
+    interrupted ? (en?'Connection interrupted':ui('连接已中断')) :
+    !ok ? (en?'Sync incomplete':ui('同步未完成')) :
+    !imported ? (en?'Already up to date':ui('已是最新')) : (en?'Sync complete':ui('同步完成'))
   const dismiss=()=>{
     if(!batch)last.current=legacy
     setAck(id)
@@ -73,18 +73,18 @@ function SyncFeedback({status,ready,refreshed,view}:{
     </div>
     <h3 id="sync-receipt-title">{title}</h3>
     <div className="sync-receipt-stats">
-      <div><b>{imported}</b>{en?'Imported':'已入库'}</div>
-      {batch&&<div><b>{batch.skipped}</b>{en?'Skipped':'重复跳过'}</div>}
-      {!!state?.missing&&<div><b>{state.missing}</b>{canceled||interrupted?(en?'Remaining':'未完成'):(en?'Failed':'失败')}</div>}
+      <div><b>{imported}</b>{en?'Imported':ui('已入库')}</div>
+      {batch&&<div><b>{batch.skipped}</b>{en?'Skipped':ui('重复跳过')}</div>}
+      {!!state?.missing&&<div><b>{state.missing}</b>{canceled||interrupted?(en?'Remaining':ui('未完成')):(en?'Failed':ui('失败'))}</div>}
     </div>
-    <p>{!ok ? (en?'Saved files are safe. Select the same items to retry.':'已入库的文件会保留，可在手机上重新选择并同步。'):
-      !imported ? (en?'All selected files are already in your library.':'选中的文件已在相册中，无需重复导入。'):
-      refreshed<status.imported ? (en?'Updating albums…':'正在更新手机相册…') :
-      (en?'Ready for another transfer.':'相册已更新，可以继续同步。')}</p>
+    <p>{!ok ? (en?'Saved files are safe. Select the same items to retry.':ui('已入库的文件会保留，可在手机上重新选择并同步。')):
+      !imported ? (en?'All selected files are already in your library.':ui('选中的文件已在相册中，无需重复导入。')):
+      refreshed<status.imported ? (en?'Updating albums…':ui('正在更新手机相册…')) :
+      (en?'Ready for another transfer.':ui('相册已更新，可以继续同步。'))}</p>
     <div className="sync-receipt-actions">
       {imported>0&&<button type="button" className="cs-ghost-btn" onClick={()=>{dismiss();view()}}
-        title={en?'Stop receiving and view albums':'停止接收并查看手机相册'}>{en?'View albums':'查看相册'}</button>}
-      <button type="button" className="cs-primary-btn" autoFocus onClick={dismiss}>{en?'OK':'确定'}</button>
+        title={en?'Stop receiving and view albums':ui('停止接收并查看手机相册')}>{en?'View albums':ui('查看相册')}</button>}
+      <button type="button" className="cs-primary-btn" autoFocus onClick={dismiss}>{en?'OK':ui('确定')}</button>
     </div>
   </dialog>
 }
@@ -92,12 +92,12 @@ function SyncFeedback({status,ready,refreshed,view}:{
 function MigrationNotice(){
   const en=useUiLocale()==='en'
   const [verified,verify]=useState(false)
-  return <aside className="ir-sync-migration" aria-label={en?'IR Sync migration':'IR Sync 迁移'}>
-    <strong>{en?'Moving from a test build? Keep the old app for now.':'从测试版迁移？请先保留旧应用。'}</strong>
-    <p>{en?'Finish syncing. Open important files on the PC and keep a separate backup. Uninstalling may erase local settings and pairing data.':'先完成同步，在电脑上打开重要文件并另做备份。卸载可能清除本机设置和配对记录。'}</p>
+  return <aside className="ir-sync-migration" aria-label={en?'IR Sync migration':ui('IR Sync 迁移')}>
+    <strong>{en?'Moving from a test build? Keep the old app for now.':ui('从测试版迁移？请先保留旧应用。')}</strong>
+    <p>{en?'Finish syncing. Open important files on the PC and keep a separate backup. Uninstalling may erase local settings and pairing data.':ui('先完成同步，在电脑上打开重要文件并另做备份。卸载可能清除本机设置和配对记录。')}</p>
     <label><input type="checkbox" checked={verified} onChange={e=>verify(e.currentTarget.checked)}/>
-      {en?'I verified my backup and have the officially signed APK.':'我已核实重要数据安全，并已取得正式签名的安装包。'}</label>
-    {verified&&<p role="status">{en?'Only if the signatures differ, uninstall the test app manually. Install the verified release, grant permissions again and pair with the PC. Try syncing one file first.':'仅在签名不同时，手动卸载旧测试版。安装核验过的正式版，重新授权并配对电脑。先同步一个文件检查结果。'}</p>}
+      {en?'I verified my backup and have the officially signed APK.':ui('我已核实重要数据安全，并已取得正式签名的安装包。')}</label>
+    {verified&&<p role="status">{en?'Only if the signatures differ, uninstall the test app manually. Install the verified release, grant permissions again and pair with the PC. Try syncing one file first.':ui('仅在签名不同时，手动卸载旧测试版。安装核验过的正式版，重新授权并配对电脑。先同步一个文件检查结果。')}</p>}
   </aside>
 }
 

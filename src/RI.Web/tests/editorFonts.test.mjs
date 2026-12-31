@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {availableWeights,buildCatalog,chooseWeight,emptyChoices,findFamily,previewSample,visibleFamilies,weightPatch} from '../src/utils/fontCatalog.ts'
-import {canvasFont,weightOf,fontStack,primaryFamily} from '../src/utils/fontRender.ts'
+import {canvasFont,weightOf,fontStack,primaryFamily,builtins,resolveBundledFamily} from '../src/utils/fontRender.ts'
 import {fresh,newClip,serialize,parseProject,addCaption} from '../src/components/canvas/cut/project.ts'
 const face=(family,name,weights=[400,700],cjk=false)=>({family,name,weights,aliases:[name,family],italic:false,cjk,latin:true})
 const ui=face('Microsoft YaHei UI','Microsoft YaHei UI',[290,400,700],true)
@@ -9,11 +9,11 @@ const actual=[ui,face('SimSun','宋体',[400],true),face('Georgia','Georgia'),fa
 const rows=buildCatalog(actual)
 
 test('editor font list starts unfiltered, combines duplicate bundled and local families',()=>{
-  assert.equal(rows.length,6)
-  assert.equal(visibleFamilies(rows,'all','',emptyChoices).length,6)
-  assert.equal(rows.filter(f=>f.bundled).length,3)
+  assert.equal(rows.length,5)
+  assert.equal(visibleFamilies(rows,'all','',emptyChoices).length,5)
+  assert.equal(rows.filter(f=>f.bundled).length,2)
   assert.ok(visibleFamilies(rows,'cjk','',emptyChoices).every(f=>f.cjk))
-  assert.equal(visibleFamilies(rows,'latin','',emptyChoices).length,6)
+  assert.equal(visibleFamilies(rows,'latin','',emptyChoices).length,5)
   assert.equal(visibleFamilies(rows,'all','missing font',emptyChoices).length,0)
 })
 test('matches Chinese, English, localized aliases and multi-term names',()=>{
@@ -73,4 +73,25 @@ test('title and subtitle remain independent after load; a missing face is preser
    assert.throws(()=>parseProject(serialize(p)))
    s.subStyle.fontWeight=700
  }
+})
+
+test('Two offline fonts, with a read-only alias for regional sans in archived projects',()=>{
+  const old='Source Han Sans SC VF'
+  const canonical='Source Han Sans VF'
+  assert.deepEqual(builtins.map(f=>f.file),['SourceHanSans-VF.ttf','SourceHanSerif-VF.otf'])
+  assert.equal(resolveBundledFamily('SourceHanSansSC-VF'),canonical)
+  assert.equal(resolveBundledFamily('思源黑体 简体 VF'),canonical)
+  assert.equal(resolveBundledFamily('Source Han Sans SC'),'Source Han Sans SC')
+  assert.equal(primaryFamily(old),canonical)
+  assert.equal(fontStack('"'+old+'", Georgia, serif'),'"'+canonical+'", "Georgia", serif')
+  assert.equal(findFamily(rows,old).family,canonical)
+  const pref={...emptyChoices,favorites:[old,canonical,'Georgia']}
+  assert.deepEqual(visibleFamilies(rows,'favorites','',pref).map(f=>f.family),[canonical,'Georgia'])
+  assert.equal(pref.favorites[0],old)
+  const p=fresh(),s=p.sequences[0]
+  s.clips=[newClip(s,'text',0)]
+  s.clips[0].text.fontFamily=old
+  const loaded = parseProject(serialize(p)).sequences[0].clips[0].text
+  assert.ok(canvasFont(loaded,26).includes('"'+canonical+'"'))
+  assert.equal(loaded.fontFamily,old)
 })

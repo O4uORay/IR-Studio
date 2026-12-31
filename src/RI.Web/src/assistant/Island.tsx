@@ -7,7 +7,7 @@ import {
   ArrowUp, Bot, ChartNoAxesColumn, Disc3, FilePenLine, ListMusic, Check, ChevronDown, Images, LoaderCircle, Minus, MousePointer2,
   UserRound, Music2, Plus, ScanSearch, Search, Settings2, Sparkles, Square, SquarePen, Tag, Undo2, X,
 } from 'lucide-react'
-import {useInterfaceLanguage} from '../utils/uiLanguage'
+import { tr as localLabel, useInterfaceLanguage} from '../utils/uiLanguage'
 import {localCommandName, ask, clearChat, dismissError, getSettings, runTool, stopChat, useAssistant} from './gateway'
 import {providerName} from './AccountControls'
 import './island.css'
@@ -27,7 +27,7 @@ const settings=()=>{
 }
 const useLabels=()=>{
   const en=useInterfaceLanguage()==='en'
-  return (zh:string,english:string)=>en?english:zh
+  return (zh:string,english:string)=>en?english:localLabel(zh)
 }
 
 export function AssistantTrigger({beforeOpen}:{beforeOpen:()=>void}){
@@ -325,6 +325,7 @@ function Panel({value,setValue}:PanelProps){
 }
 
 export function AssistantHost({blocked}:{blocked:boolean}){
+  useEffect(()=>()=>show(false),[])
   const open=useOpen()
   const [value,setValue]=useState('')
   if(!open||blocked)return null

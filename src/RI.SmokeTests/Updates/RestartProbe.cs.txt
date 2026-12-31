@@ -1,0 +1,16 @@
+using System;
+using System.IO;
+static class RestartProbe
+{
+    static void Main()
+    {
+        string home=AppDomain.CurrentDomain.BaseDirectory;
+        if(!File.Exists(Path.Combine(home,".fixture")))return;
+#if NEXT
+        const string version="1.2.1";
+#else
+        const string version="1.2.0";
+#endif
+        File.WriteAllText(Path.Combine(home,"restart.result"),version);
+    }
+}

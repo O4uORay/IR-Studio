@@ -61,6 +61,24 @@ internal sealed class IrFluentMenu : Form
     private readonly System.Windows.Forms.Timer _outsideWatcher;
     private int _hoverRow = -1;
     private string? _hoverSub;
+    private ToolTip? _musicTip;
+    private bool? _playing;
+
+    internal string? MusicTip(string? key) => key switch
+        {
+            "music-prev"=>NativeStrings.Get("上一首"),
+            "music-play"=>NativeStrings.Get(_playing==true ? "暂停" : "播放"),
+            "music-next"=>NativeStrings.Get("下一首"),
+            "music-stage"=>NativeStrings.Get("打开音乐台"),
+            _=>null
+        };
+    private void UpdateMusicTip(string? key)
+    {
+        var text=MusicTip(key);
+        if(text==null && _musicTip==null)return;
+        _musicTip??=new ToolTip {ShowAlways=true};
+        _musicTip.SetToolTip(this,text??string.Empty);
+    }
     private bool _prevLeftDown, _prevRightDown;
     private bool _closing;
 
@@ -219,6 +237,7 @@ internal sealed class IrFluentMenu : Form
             }
             if (e.MusicCard is { } mc)
             {
+                _playing ??= mc.Playing;
                 var r = new Rectangle(pad, y, width - pad * 2, musicH);
                 _hitRows.Add((i, r));
                 int btnSz = SnapVisualTokens.ScaleInt(26, dpi);
@@ -420,7 +439,7 @@ internal sealed class IrFluentMenu : Form
         DrawCrispText(g, string.IsNullOrWhiteSpace(mc.Artist) ? global::IRSnap.InterfaceLanguage.Text("IR Studio 音乐台", "IR Studio Music") : mc.Artist, subFont, artistRect, p.InkSecondary, StringAlignment.Near);
 
         DrawMiniButton(g, prevBtn, "prev", _hoverSub == "music-prev", false, p, dpi);
-        DrawMiniButton(g, playBtn, mc.Playing ? "pause" : "play", _hoverSub == "music-play", true, p, dpi);
+        DrawMiniButton(g, playBtn, (_playing ?? mc.Playing) ? "pause" : "play", _hoverSub == "music-play", true, p, dpi);
         DrawMiniButton(g, nextBtn, "next", _hoverSub == "music-next", false, p, dpi);
     }
 
@@ -479,6 +498,7 @@ internal sealed class IrFluentMenu : Form
         {
             _hoverRow = nextRow;
             _hoverSub = nextSub;
+            UpdateMusicTip(nextSub);
             Invalidate();
         }
     }
@@ -489,6 +509,7 @@ internal sealed class IrFluentMenu : Form
         {
             _hoverRow = -1;
             _hoverSub = null;
+            UpdateMusicTip(null);
             Invalidate();
         }
     }
@@ -501,6 +522,10 @@ internal sealed class IrFluentMenu : Form
             if (s.Bounds.Contains(e.Location))
             {
                 s.Action();
+                if(s.Key=="music-play"){
+                    _playing=!(_playing??false);
+                    UpdateMusicTip(s.Key);
+                }
                 // Keep menu open on music prev/play/next so user can tap multiple times seamlessly
                 if (s.Key.StartsWith("music-", StringComparison.Ordinal) && s.Key != "music-stage") Invalidate();
                 return;
@@ -553,6 +578,7 @@ internal sealed class IrFluentMenu : Form
         if (disposing)
         {
             _outsideWatcher.Stop();
+            _musicTip?.Dispose();
             _outsideWatcher.Dispose();
         }
         base.Dispose(disposing);

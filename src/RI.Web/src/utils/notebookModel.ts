@@ -691,13 +691,16 @@ export function createNotebookStore(deps: NotebookStoreDeps = {}): NotebookStore
   const syncHostAlarmsFn = (notes: HostAlarmScheduleItem[]) => {
     const extra=delayed.map(a=>({alarmKey:a.alertKey,noteId:'delay:'+a.noteId,categoryId:a.categoryId,
       title:a.noteTitle,detail:a.detailText,triggerAt:a.triggerAt}))
+    refreshTicker(notes.length + journalSchedule.length + extra.length > 0)
     deps.syncHostAlarms?.([...notes,...journalSchedule,...extra].sort((a,b)=>a.triggerAt-b.triggerAt))
   }
   const alarmEngine = deps.alarmEngine ?? NOOP_ALARM_PLAYER
 
   let snapshot: NotebookStoreSnapshot
   const listeners = new Set<() => void>()
+  let tickerEnabled = false
   let tickerId: ReturnType<typeof setInterval> | null = null
+  let midnight: ReturnType<typeof setTimeout> | undefined
   const seenAlertKeys = new Set<string>()
 
   const initialState = normalizePersistedNotebookState(deps.initialRaw ?? null, nowFn())
@@ -1320,16 +1323,40 @@ export function createNotebookStore(deps: NotebookStoreDeps = {}): NotebookStore
     })
   }
 
-  const startTicker = () => {
-    if (tickerId !== null) return
-    tickerId = setInterval(() => { checkDueAlarms() }, 1000)
-  }
-
-  const stopTicker = () => {
-    if (tickerId !== null) {
-      clearInterval(tickerId)
-      tickerId = null
+  // Alarms are independent of window visibility. Keep the original one-second
+  // cadence whenever any note, todo, journal or snooze is pending. An empty
+  // journal still needs a local-day rollover, not a per-second scan of all notes.
+  function refreshTicker(hasAlarms: boolean) {
+    if (tickerEnabled && hasAlarms) {
+      if (midnight !== undefined) { clearTimeout(midnight); midnight = undefined }
+      if (tickerId === null) tickerId = setInterval(() => { checkDueAlarms() }, 1000)
+      return
     }
+    if (tickerId !== null) { clearInterval(tickerId); tickerId = null }
+    if (tickerEnabled && journalTick && midnight === undefined) {
+      const now = nowFn()
+      const next = new Date(now)
+      next.setHours(24, 0, 0, 0)
+      midnight = setTimeout(onCalendarWake, Math.max(1, next.getTime() - now))
+    }
+  }
+  function onCalendarWake() {
+    if (!tickerEnabled || !journalTick || tickerId !== null) return
+    if (midnight !== undefined) { clearTimeout(midnight); midnight = undefined }
+    journalTick(nowFn())
+    if (tickerId === null) refreshTicker(false)
+  }
+  const startTicker = () => {
+    if (tickerEnabled) return
+    tickerEnabled = true
+    if (typeof window !== 'undefined') window.addEventListener('focus', onCalendarWake)
+    refreshTicker(collectScheduledHostAlarms(snapshot.state).length + journalSchedule.length + delayed.length > 0)
+  }
+  const stopTicker = () => {
+    tickerEnabled = false
+    if (typeof window !== 'undefined') window.removeEventListener('focus', onCalendarWake)
+    refreshTicker(false)
+    if (midnight !== undefined) { clearTimeout(midnight); midnight = undefined }
   }
 
   const notifySoundStopped = () => {

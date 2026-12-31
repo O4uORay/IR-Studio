@@ -1,88 +1,219 @@
 using System.IO;
+using System.Security.Cryptography;
 using System.Text.Json;
 using RI.Infrastructure.Data;
 using static RI.Infrastructure.Data.SimilarityIndex;
 
 namespace RI.DesktopHost;
 
-internal sealed class DedupeSession
+internal sealed partial class DedupeSession
 {
-    private readonly SemaphoreSlim gate = new(1);
+    private readonly object sync=new();
+    private readonly SemaphoreSlim gate=new(1);
     private CancellationTokenSource? active;
-    private int done, total;
-    private Match[] results = [];
-    private int revision;
-    private Stats stats = new(0,0,0,0);
+    private int done,total,revision,ignored;
+    private bool readOnly;
+    private Stats stats=new(0,0,0,0);
+    private Group[] groups=[];
+    private Ticket? review;
+    private sealed record Member(Asset Photo,int Score);
+    private sealed record Group(string Id,string Kind,Member[] Members)
+    {
+        public Asset Keep=>Members[0].Photo;
+        public static Group Create(string kind,Member[] members)
+        {
+            // A negative decision belongs to one exact version of a complete
+            // set, independent of order or a later change to the recommended file.
+            var signature=JsonSerializer.SerializeToUtf8Bytes(new {
+                version=SimilarityIndex.Version,kind,
+                members=members.OrderBy(m=>m.Photo.Id).Select(m=>new {
+                    m.Photo.Id,m.Photo.Path,m.Photo.Modified,m.Photo.Bytes,m.Photo.Digest
+                })
+            });
+            return new(Convert.ToHexString(SHA256.HashData(signature)),kind,members);
+        }
+    }
+    private sealed record Ticket(string Id,int Revision,long[] Ids,long Expires);
 
-    public object Progress() => new { done = Volatile.Read(ref done), total = Volatile.Read(ref total) };
+    private static InvalidOperationException Stale()=>new("DEDUPE_STALE");
+    private void Require(JsonElement args,bool writable=false)
+    {
+        if(active!=null || args.GetProperty("revision").GetInt32()!=revision)throw Stale();
+        if(writable && readOnly)throw new InvalidOperationException("DEDUPE_SEED_READONLY");
+    }
+    public object Progress()=>new { done=Volatile.Read(ref done),total=Volatile.Read(ref total) };
     public void Cancel()
     {
-        active?.Cancel();
-        results = [];
-        revision++;
+        lock(sync)
+        {
+            active?.Cancel();
+            groups=[];
+            review=null;
+            revision++;
+        }
     }
+
+    private static HashSet<long> Ids(JsonElement args,string field)=>
+        args.GetProperty(field).EnumerateArray().Select(x=>x.GetInt64()).ToHashSet();
 
     public async Task<object> Run(JsonElement args)
     {
-        var excluded = args.GetProperty("excluded").EnumerateArray().Select(x=>x.GetInt64()).ToHashSet();
-        long seed = args.GetProperty("seed").GetInt64();
-        int threshold = Math.Clamp(args.GetProperty("threshold").GetInt32(), seed==0 ? 85 : 55, 100);
-        Cancel();
-        var source = active = new CancellationTokenSource();
-        var token = source.Token;
-        bool entered = false;
+        var excluded=Ids(args,"excluded");
+        long seed=args.GetProperty("seed").GetInt64();
+        var mode=args.TryGetProperty("mode",out var value)?value.GetString():null;
+        int threshold=mode switch
+        {
+            "strict"=>seed>0?94:97,
+            "loose"=>seed>0?78:88,
+            "standard"=>seed>0?88:94,
+            _=>args.TryGetProperty("threshold",out var old)?old.GetInt32():seed>0?88:94
+        };
+        using var source=new CancellationTokenSource();
+        lock(sync)
+        {
+            Cancel();
+            active=source;
+            done=total=0;
+        }
+        var token=source.Token;
+        bool entered=false;
         try
         {
             await gate.WaitAsync(token);
-            entered = true;
-            done = total = 0;
-            var output = await Task.Run(() =>
+            entered=true;
+            var result=await Task.Run(()=>
             {
-                stats = Scan((n,count)=>{Volatile.Write(ref total,count); Volatile.Write(ref done,n);},token,excluded:excluded);
-                token.ThrowIfCancellationRequested();
-                var matches = Find(Load(excluded),seed,threshold,token);
-                // Recheck filesystem presence only for displayed candidates, outside the UI thread.
-                var exists = new Dictionary<long,bool>();
-                bool Present(Asset a)
+                using var db=DatabaseFactory.Open();
+                excluded.UnionWith(DesktopBridge.DedupePrivacy(db,null));
+                var work=Scan((n,count)=>{
+                    Volatile.Write(ref total,count);Volatile.Write(ref done,n);
+                },token,excluded:excluded);
+                var pairs=ValidateCandidates(Find(Load(excluded,token),seed,threshold,token),token);
+                using var cmd=db.CreateCommand();
+                cmd.CommandText="SELECT signature FROM dedupe_ignored_groups";
+                using var reader=cmd.ExecuteReader();
+                HashSet<string> hidden=[];
+                while(reader.Read())hidden.Add(reader.GetString(0));
+                List<Group> found=[];
+                foreach(var cluster in pairs.GroupBy(p=>(p.Exact,p.Keep.Id)))
                 {
                     token.ThrowIfCancellationRequested();
-                    if (!exists.TryGetValue(a.Id, out bool ok)) exists[a.Id] = ok = File.Exists(a.Path);
-                    return ok;
+                    var group=Group.Create(cluster.Key.Exact?"exact":"visual",
+                        [new(cluster.First().Keep,100),..cluster.Select(x=>new Member(x.Copy,x.Score))]);
+                    if(seed>0 || !hidden.Contains(group.Id))found.Add(group);
                 }
-                return matches.Where(m=>Present(m.Keep) && Present(m.Copy)).ToArray();
+                return (work,hidden.Count,groups:found.ToArray());
             },token);
-            token.ThrowIfCancellationRequested();
-            results = output;
-            return Summary();
+            lock(sync)
+            {
+                token.ThrowIfCancellationRequested();
+                stats=result.work;ignored=result.Count;groups=result.groups;
+                readOnly=seed>0;
+                active=null;
+                return Summary();
+            }
         }
         finally
         {
-            if (entered) gate.Release();
-            if (ReferenceEquals(active, source)) active = null;
-            source.Dispose();
+            if(entered)gate.Release();
+            lock(sync)if(ReferenceEquals(active,source))active=null;
         }
     }
 
-    private object Summary() => new { revision, count=results.Length, groups=results.Select(x=>x.Keep.Id).Distinct().Count(), stats };
-
-    // Invalidate pairs by stable IDs only after the caller has refreshed the real library.
-    // The session has no file mutation or DB deletion authority.
-    public object Prune(JsonElement args)
+    private sealed record Result(int revision,int count,int groups,int exact,int visual,int ignored,Stats stats,int cacheFailures=0);
+    private Result Summary()
     {
-        if (args.GetProperty("revision").GetInt32() != revision || active != null)
-            throw new InvalidOperationException(global::IRSnap.InterfaceLanguage.Text("请重新扫描", "Scan again"));
-        var ids = args.GetProperty("ids").EnumerateArray().Select(a => a.GetInt64()).ToHashSet();
-        var retained = results.Where(m => !ids.Contains(m.Keep.Id) && !ids.Contains(m.Copy.Id)).ToArray();
-        if (retained.Length != results.Length) { results = retained; revision++; }
-        return Summary();
+        var exact=groups.Count(g=>g.Kind=="exact");
+        return new(revision,groups.Sum(g=>g.Members.Length-1),groups.Length,exact,groups.Length-exact,ignored,stats);
     }
 
-    public object Page(JsonElement args, Func<string,int?,long?,string> url)
+    // Keep the previous pair endpoint for existing callers. Both views use the
+    // same immutable group snapshot; no UI interaction can change a reference.
+    private static object Photo(Asset a,Func<string,int?,long?,string> url,int score=100)=>new {
+        id=a.Id,path=a.Path,width=a.Width,height=a.Height,ai=a.Ai,bytes=a.Bytes,score,
+        name=Path.GetFileName(a.Path),thumb=url(a.Path,640,null),preview=url(a.Path,null,null)
+    };
+    private static IEnumerable<T> Slice<T>(IEnumerable<T> items,JsonElement args)
     {
-        if (args.GetProperty("revision").GetInt32()!=revision) throw new InvalidOperationException(global::IRSnap.InterfaceLanguage.Text("请重新扫描", "Scan again"));
-        object Map(Asset a) => new { a.Id, a.Path, a.Width, a.Height, a.Ai, a.Bytes,
-            name=Path.GetFileName(a.Path), thumb=url(a.Path,640,null), preview=url(a.Path,null,null) };
-        var offset = Math.Clamp(args.GetProperty("offset").GetInt32(),0,results.Length);
-        return results.Skip(offset).Take(12).Select(m=>new {keep=Map(m.Keep),copy=Map(m.Copy),m.Score}).ToArray();
+        int skip=args.TryGetProperty("offset",out var offset)?Math.Max(0,offset.GetInt32()):0;
+        int take=args.TryGetProperty("limit",out var count)?Math.Clamp(count.GetInt32(),1,100):12;
+        return items.Skip(skip).Take(take);
+    }
+    private Group FindGroup(JsonElement args)
+    {
+        var id=args.GetProperty("groupId").GetString();
+        return groups.FirstOrDefault(g=>g.Id==id)??throw Stale();
+    }
+    private IEnumerable<Group> ByKind(JsonElement args)
+    {
+        var kind=args.GetProperty("kind").GetString();
+        if(kind is not ("exact" or "visual"))throw Stale();
+        return groups.Where(g=>g.Kind==kind);
+    }
+    public object Groups(JsonElement args,Func<string,int?,long?,string> url)
+    {
+        lock(sync)
+        {
+            Require(args);
+            return Slice(ByKind(args),args).Select(g=>new {
+                id=g.Id,kind=g.Kind,count=g.Members.Length,bytes=g.Members.Sum(m=>m.Photo.Bytes),
+                maxPixels=g.Members.Max(m=>(long)m.Photo.Width*m.Photo.Height),
+                score=g.Members.Min(m=>m.Score),keep=Photo(g.Keep,url)
+            }).ToArray();
+        }
+    }
+    public object Members(JsonElement args,Func<string,int?,long?,string> url)
+    {
+        lock(sync)
+        {
+            Require(args);
+            return Slice(FindGroup(args).Members,args).Select(m=>Photo(m.Photo,url,m.Score)).ToArray();
+        }
+    }
+    public object Page(JsonElement args,Func<string,int?,long?,string> url)
+    {
+        lock(sync)
+        {
+            Require(args);
+            return Slice(groups.SelectMany(g=>g.Members.Skip(1).Select(m=>(g.Keep,m))),args)
+                .Select(x=>new {keep=Photo(x.Keep,url),copy=Photo(x.m.Photo,url),score=x.m.Score}).ToArray();
+        }
+    }
+    public long[] Select(JsonElement args)
+    {
+        lock(sync)
+        {
+            Require(args,true);
+            var list=ByKind(args);
+            if(args.TryGetProperty("groupId",out var id)&&id.ValueKind==JsonValueKind.String)
+            {
+                var group=FindGroup(args);
+                if(group.Kind!=args.GetProperty("kind").GetString())throw Stale();
+                list=[group];
+            }
+            return list.SelectMany(g=>g.Members.Skip(1)).Select(m=>m.Photo.Id).ToArray();
+        }
+    }
+    private static Group[] Without(Group[] source,HashSet<long> ids)
+    {
+        List<Group> result=[];
+        foreach(var group in source)
+        {
+            if(!group.Members.Any(m=>ids.Contains(m.Photo.Id))){result.Add(group);continue;}
+            if(group.Kind=="visual"&&ids.Contains(group.Keep.Id))continue;
+            var left=group.Members.Where(m=>!ids.Contains(m.Photo.Id)).ToArray();
+            if(left.Length>=2)result.Add(Group.Create(group.Kind,left));
+        }
+        return result.ToArray();
+    }
+    public object Prune(JsonElement args)
+    {
+        lock(sync)
+        {
+            Require(args);
+            var updated=Without(groups,Ids(args,"ids"));
+            if(!updated.SequenceEqual(groups)){groups=updated;revision++;review=null;}
+            return Summary();
+        }
     }
 }

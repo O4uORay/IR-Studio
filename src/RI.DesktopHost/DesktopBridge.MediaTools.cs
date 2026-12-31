@@ -6,6 +6,8 @@ public sealed partial class DesktopBridge
     private async Task<object?> ManageMediaTools(JsonElement args)
     {
         var operation=RequiredString(args,"action");
+        if(operation=="progress")return IR.Components.MediaTools.Progress;
+        if(operation=="cancel")return IR.Components.MediaTools.Pause();
         if(operation=="select"){
             var picker=new Microsoft.Win32.OpenFolderDialog{Title=global::IRSnap.InterfaceLanguage.Text("选择包含 ffmpeg.exe 和 ffprobe.exe 的可信目录","Choose a trusted FFmpeg and FFprobe folder")};
             if(picker.ShowDialog(_window)!=true)return null;
@@ -14,9 +16,15 @@ public sealed partial class DesktopBridge
         }else if(operation=="scan")await Task.Run(()=>IR.Components.MediaTools.Find(AppContext.BaseDirectory,true));
         else if(operation=="reset")IR.Components.MediaTools.Select(null);
         else if(operation=="remove")await Task.Run(IR.Components.MediaTools.Remove);
-        else if(operation=="install"){
-            using var limit=new CancellationTokenSource(TimeSpan.FromMinutes(20));
-            await Task.Run(()=>IR.Components.MediaTools.Install(limit.Token,_=>{}));
+        else if(operation is "install" or "archive"){
+            string? archive=null;
+            if(operation=="archive"){
+                var picker=new Microsoft.Win32.OpenFileDialog { Title=IR.Components.MediaTools.ArchiveName,
+                    CheckFileExists=true, Multiselect=false, Filter="FFmpeg ZIP|*.zip" };
+                if(picker.ShowDialog(_window)!=true)return null;
+                archive=picker.FileName;
+            }
+            await Task.Run(()=>IR.Components.MediaTools.Install(CancellationToken.None,_=>{},archive));
         }else if(!App.TestRunUsesIsolatedData){
             if(operation=="register"||operation=="transfer"){
                 var prior=operation=="transfer"?RequiredString(args,"previous"):null;

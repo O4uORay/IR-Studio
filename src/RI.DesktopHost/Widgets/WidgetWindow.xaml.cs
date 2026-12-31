@@ -21,7 +21,7 @@ internal partial class WidgetWindow : Window
     private nint handle;
     private bool released,english;
     private WidgetSkin? skin;
-    private string T(string zh,string en)=>english?en:zh;
+    private string T(string zh,string en)=>IRSnap.InterfaceLanguage.Text(zh,en);
     internal bool Countdown=>spec.Kind=="countdown";
     internal bool HasDraft=>Panel.HasDraft;
     internal bool IsClock=>spec.Kind is "anniversary" or "countdown";
@@ -120,6 +120,7 @@ internal partial class WidgetWindow : Window
         Panel.Configure(spec,english,skin);
         if(Panel.Render(data))UpdateChrome();
     }
+    internal void RefreshLanguage(){ Panel.RefreshLanguage(); UpdateChrome(); }
     private void UpdateChrome(){
         Heading.Text=spec.Title.Length>0?spec.Title:Panel.LinkedTitle()??(spec.Kind switch{
             "month"=>T("月历","Calendar"),"agenda"=>T("今日日程","Today"),"todo"=>T("待办清单","Tasks"),

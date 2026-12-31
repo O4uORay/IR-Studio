@@ -4,7 +4,7 @@ import { getAudioMetadataBatch, invoke, onLibraryIndexChanged, onPrismPayload, p
 import type { Asset, Snapshot } from '../../types'
 import { buildPicker, filteredAssets, musicGroups, togglePick, type PickerNode, type PickerConfig, type PickerOrder, type PickerScope } from '../../utils/cutLibrary'
 import { formatDuration, toRawMediaUrl } from '../../utils/colorAndMedia'
-import { useInterfaceLanguage } from '../../utils/uiLanguage'
+import { tr as localLabel, useInterfaceLanguage } from '../../utils/uiLanguage'
 import { AdaptiveCardImage } from './AdaptiveCardImage'
 import './cut-assets.css'
 
@@ -32,7 +32,7 @@ function Preview({item,failed}:{item:Asset;failed:string}){
  * Selection is local to this visit. Only ordered IDs leave on confirmation. */
 export default function CutLibraryPicker(){
   const english=useInterfaceLanguage()==='en'
-  const t=(zh:string,en:string)=>english?en:zh
+  const t=(zh:string,en:string)=>english?en:localLabel(zh)
   const [source,setSource]=useState<SourceData>()
   const [scope,change]=useState<PickerScope>('all')
   const [type,setType]=useState<'all'|'image'|'video'|'audio'>('all')

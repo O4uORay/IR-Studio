@@ -1,3 +1,4 @@
+import {uiDateLocale,tr as localLabel} from '../../utils/uiLanguage.ts'
 import {agendaCard,calendarCard,clockTarget,widgetRows,type Card} from '../data.ts'
 import {myDay} from '../../journal/myDay.ts'
 import {isDay,localDate,type Entry} from '../../journal/calendar.ts'
@@ -9,16 +10,16 @@ export function islandPanel(page:{kind:string;step:number;day?:string},all:Card[
   if(kind==='month'&&page.day&&isDay(page.day)){
     const focus=page.day
     const delta=(Date.parse(focus)-Date.parse(today))/86400000
-    const labels=en?['Yesterday','Today','Tomorrow']:['昨天','今天','明天']
+    const labels=en?['Yesterday','Today','Tomorrow']:[localLabel('昨天'),localLabel('今天'),localLabel('明天')]
     const relative=Math.abs(delta)<2?labels[delta+1]:en?(delta>0?'In '+delta+' days':-delta+' days ago'):
       (delta>0?'还有 '+delta+' 天':'已过 '+(-delta)+' 天')
-    const date=localDate(focus).toLocaleDateString(en?'en-US':'zh-CN',{month:'long',day:'numeric',weekday:'short'})
+    const date=localDate(focus).toLocaleDateString(en?'en-US':uiDateLocale(),{month:'long',day:'numeric',weekday:'short'})
     const byId=new Map(entries.map(e=>[e.id,e]))
     const rows=myDay(entries,notes,focus,en).filter(r=>r.event||r.start).map(r=>{
       const event=r.event?byId.get(r.event):null
       const lead=event?.lead??0
-      const reminder=lead<0?(event?.quietStart||event?.allDay?(en?'No alert':'不提醒'):(en?'Silent':'静默')):
-        lead===0?(en?'At start':'准时提醒'):(en?lead+' min before':'提前 '+lead+' 分钟')
+      const reminder=lead<0?(event?.quietStart||event?.allDay?(en?'No alert':localLabel('不提醒')):(en?'Silent':localLabel('静默'))):
+        lead===0?(en?'At start':localLabel('准时提醒')):(en?lead+' min before':localLabel('提前 {} 分钟',lead))
       return {...r,detail:[r.detail,reminder].filter(Boolean).join('   ·   ')}
     })
     return {kind,en,focus,relative,date,rows}

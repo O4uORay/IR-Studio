@@ -1,5 +1,6 @@
 import { BookOpen, Check, ChevronDown, ChevronRight, FileText, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { uiLanguages } from '../../utils/i18n/languages'
 import { useInterfaceLanguage } from '../../utils/uiLanguage'
 import type { Book, ContentsEntry } from '../../utils/notebookBookshelfModel'
 import type { Place } from '../../utils/bookshelfStore'
@@ -14,7 +15,7 @@ type Props = {
   edit: boolean
   full?: boolean
   hidden?: boolean
-  language?: "en"|"zh"
+  language?: import('../../utils/uiLanguage').UiLanguage
   title: string
   save: (book: Book)=>void
   jump: (p: Place)=>void
@@ -24,8 +25,8 @@ type Props = {
 
 export function BookContents({book,index,page,active,edit,full,hidden,language,title,save,jump,toggle,target}:Props) {
   const locale=useInterfaceLanguage()
-  const english = (language??locale)==='en'
-  const t = (zh:string,en:string)=>english?en:zh
+  const lang = language ?? locale
+  const t = (zh:string,en:string) => lang==='en' ? en : uiLanguages[lang].catalog()?.[zh] ?? zh
   const rows = useRef<HTMLDivElement>(null)
   const [folded,fold]=useState<ReadonlySet<string>>(new Set())
   const [draft,change]=useState<(ContentsEntry & {manual?:number})>()

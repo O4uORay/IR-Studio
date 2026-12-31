@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-function inlineSingleFileHtml(): Plugin {
+function inlineSingleFileHtml(mode:string): Plugin {
   return {
     name: 'ir-inline-singlefile-html',
     enforce: 'post',
@@ -78,6 +78,17 @@ function inlineSingleFileHtml(): Plugin {
         })
         .join('\n')
 
+      // Keep the expensive roots out of all unrelated windows, including
+      // accidental imports through re-export modules. The plain web build
+      // continues to support in-page editing with no native host.
+      if (desktopEntries[mode]) {
+        const modules = jsChunks.flatMap(chunk => chunk.type === 'chunk' ? Object.keys(chunk.modules) : [])
+        for (const [owner,file] of [['prism','ImageEditor'],['cut','VideoStudio']]) {
+          const included = modules.some(path => path.replaceAll('\\','/').endsWith('/canvas/'+file+'.tsx'))
+          if (included !== (owner === mode || (mode === "workbench" && owner === "prism"))) this.error(mode+' editor boundary: '+file)
+        }
+      }
+
       const inlinedJs = jsChunks
         .map(item => {
           if (item.type !== 'chunk') return ''
@@ -113,35 +124,47 @@ function inlineSingleFileHtml(): Plugin {
   }
 }
 
-function selectViewerEntry():Plugin {
+const desktopEntries: Readonly<Record<string,string>> = {
+  workbench: '/src/desktop.tsx',
+  viewer: '/src/viewer/entry.tsx',
+  prism: '/src/editorEntries/prism.tsx',
+  cut: '/src/editorEntries/cut.tsx',
+}
+
+function selectDesktopEntry(source:string):Plugin {
   return {
-    name: 'ir-viewer-entry',
+    name: 'ir-desktop-entry',
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
         const entry = '/src/main.tsx'
         if(!html.includes(entry))throw Error('IR viewer entry unavailable')
-        return html.replace(entry, '/src/viewer/entry.tsx')
+        return html.replace(entry, source)
       }
     }
   }
 }
 
 export default defineConfig(({mode})=>({
-  plugins: [react(), ...(mode==='viewer'?[selectViewerEntry()]:[]), inlineSingleFileHtml()],
-  base: './',
+  plugins: [react(), ...(desktopEntries[mode]?[selectDesktopEntry(desktopEntries[mode])]:[]), inlineSingleFileHtml(mode)],
+  // Dynamic dependencies are inlined by Rolldown. Its generated preload
+  // helper never resolves a remote module in these classic-script documents.
+  define: { 'import.meta.resolve': 'undefined', 'import.meta.url': 'document.baseURI' },
+  // The bundled desktop uses its private origin. No module preload URLs.
+  base: desktopEntries[mode] ? '/' : './',
   build: {
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: false,
     target: 'chrome120',
     cssCodeSplit: false,
+    modulePreload: false,
     cssMinify: 'lightningcss',
     cssTarget: 'chrome120',
     assetsInlineLimit: 100_000_000,
     rollupOptions: {
       output: {
-        format: 'iife'
+        format: 'iife', codeSplitting: false
       }
     }
   }

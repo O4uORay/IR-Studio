@@ -1,35 +1,11 @@
-using System.Net;
-using System.Net.Http;
-using System.Reflection;
 using System.Text.Json;
 
 namespace RI.DesktopHost;
 
+// Pure legacy release-note parser. It never grants installation permission.
 internal static class ReleaseChecks
 {
-    private static readonly HttpClient Http = new(new HttpClientHandler {
-        AllowAutoRedirect=false, UseCookies=false, UseDefaultCredentials=false
-    }) { Timeout=TimeSpan.FromSeconds(10), MaxResponseContentBufferSize=512*1024 };
-
     internal sealed record Result(string State,string? Version=null,string? Notes=null,DateTimeOffset? Published=null);
-    internal static async Task<Result> Check()
-    {
-        try
-        {
-            using var request=new HttpRequestMessage(HttpMethod.Get,"https://api.github.com/repos/O4uORay/IR-Studio/releases/latest");
-            request.Headers.UserAgent.ParseAdd("IR-Studio/1.0");
-            request.Headers.Accept.ParseAdd("application/vnd.github+json");
-            using var response=await Http.SendAsync(request).ConfigureAwait(false);
-            if(response.StatusCode==HttpStatusCode.NotFound)return new("unavailable");
-            if(response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)return new("limited");
-            if(!response.IsSuccessStatusCode)return new("offline");
-            var current=typeof(ReleaseChecks).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-            return Read(await response.Content.ReadAsStringAsync().ConfigureAwait(false),current??"1.0.0");
-        }
-        catch(Exception e) when(e is HttpRequestException or OperationCanceledException or InvalidOperationException)
-        {return new("offline");}
-    }
-
     internal static Result Read(string json,string current)
     {
         try

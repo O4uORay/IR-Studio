@@ -32,6 +32,13 @@ internal sealed partial class IrAssistantHost(Action<object> post, Func<long,Can
         System.Text.Encoding.UTF8.GetBytes(token),null,DataProtectionScope.CurrentUser));
     private static string Open(string secret)=>System.Text.Encoding.UTF8.GetString(
         ProtectedData.Unprotect(Convert.FromBase64String(secret),null,DataProtectionScope.CurrentUser));
+    // A fresh profile has no MCP listener to restore. Do not construct account clients,
+    // the HTTP chat service or read its separate profile just to report that fact.
+    internal static object? InitialBootstrap() =>
+        File.Exists(FileName) ? null : Bootstrap(false, new Access());
+
+    private static object Bootstrap(bool enabled, Access access) => new { enabled, scope = access.Scope };
+
     internal bool CanApproveImage=>!_closed&&_settings.AllowDrafts;
     internal bool IsRunning=>_connection!=null&&!_closed;
     private void ReportAccountProgress(string text)=>post(new {@event="irAccountProgress",text});
@@ -59,6 +66,7 @@ internal sealed partial class IrAssistantHost(Action<object> post, Func<long,Can
     }
     private async Task ChangeAsync(Access next,bool persist)
     {
+        if(_closed)throw new OperationCanceledException();
         if(next.Port is <1024 or >65535||next.Scope is not ("selection" or "visible"))throw new IrToolException(global::IRSnap.InterfaceLanguage.Text("请检查端口和授权范围", "Check port and permissions."));
         if(next.Enabled&&next.Secret==null)
             next=next with {Secret=Seal(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)))};
@@ -127,11 +135,13 @@ internal sealed partial class IrAssistantHost(Action<object> post, Func<long,Can
         try{
             if(_closed)throw new OperationCanceledException();
             if(!_loaded) await LoadAsync();
+            if(_closed)throw new OperationCanceledException();
             // Register the local MCP listener, if explicitly enabled, without
             // launching external clients when the gallery first mounts.
-            if(method=="irAssistantBootstrap") return new { enabled=IsRunning, scope=_settings.Scope };
+            if(method=="irAssistantBootstrap") return Bootstrap(IsRunning, _settings);
             if(!_providersRestored){
                 await RestoreProviderAsync();
+                if(_closed)throw new OperationCanceledException();
                 _providersRestored=true;
             }
             switch(method){
@@ -255,17 +265,48 @@ internal sealed partial class IrAssistantHost(Action<object> post, Func<long,Can
         return new IrPreview(bytes);
     }
 
-    public void Dispose(){
+    // A feature switch never grants MCP access. Leave credentials, provider
+    // preferences and saved transcripts intact, including unknown profile fields.
+    internal static void PrepareManualEnable()
+    {
+        if (!File.Exists(FileName)) return;
+        var info = new FileInfo(FileName);
+        if (info.Length > 8192 || (info.Attributes & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("ASSISTANT_CONFIG");
+        var data = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(FileName))?.AsObject()
+            ?? throw new InvalidDataException("ASSISTANT_CONFIG");
+        var keys = data.Select(pair=>pair.Key).Where(key=>key.Equals("enabled", StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (!keys.Any(key=>data[key]?.GetValue<bool>()==true)) return;
+        foreach (var key in keys) data[key]=false;
+        var temp = FileName+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try { File.WriteAllText(temp,data.ToJsonString()); File.Move(temp,FileName,true); }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+
+    private Task? _shutdown;
+    internal Task ShutdownAsync() => _shutdown ??= StopAsync();
+    public void Dispose() => _ = ShutdownAsync();
+
+    private async Task StopAsync()
+    {
         _closed=true;
         _connection=null;
         _generation.Cancel();
-        _generation.Dispose();
         Invalidate();
         _signIn?.Cancel();
-        foreach(var client in _clients.Values)client.Dispose();
-        _chat.Dispose();
         var server=_server;
         _server=null;
-        if(server!=null)_=server.DisposeAsync().AsTask();
+        var stopped=server?.DisposeAsync().AsTask() ?? Task.CompletedTask;
+        _chat.Dispose();
+        // An in-flight account setup can still own clients. Let it observe
+        // cancellation before disposing the final set of account handles.
+        await _configure.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            foreach (var client in _clients.Values) client.Dispose();
+            _generation.Dispose();
+        }
+        finally { _configure.Release(); }
+        await stopped.ConfigureAwait(false);
     }
 }

@@ -27,7 +27,7 @@ internal sealed class NotebookAlarmService : IDisposable
     public NotebookAlarmService(Action<NotebookAlarmItem> onTriggered)
     {
         _onTriggered = onTriggered;
-        _timer = new System.Threading.Timer(OnTick, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+        _timer = new System.Threading.Timer(OnTick, null, Timeout.Infinite, Timeout.Infinite);
     }
 
     public void UpdateSchedule(IEnumerable<NotebookAlarmItem> items)
@@ -35,6 +35,7 @@ internal sealed class NotebookAlarmService : IDisposable
         lock (_gate)
         {
             if (_disposed) return;
+            var wasEmpty = _scheduled.Count == 0;
             _scheduled.Clear();
             var activeKeys = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in items)
@@ -44,6 +45,9 @@ internal sealed class NotebookAlarmService : IDisposable
                 _scheduled.Add(item);
                 activeKeys.Add(item.AlarmKey);
             }
+            // Never reset an armed clock during ordinary edits: that could postpone a reminder.
+            if (wasEmpty && _scheduled.Count > 0) _timer.Change(1000, 1000);
+            else if (!wasEmpty && _scheduled.Count == 0) _timer.Change(Timeout.Infinite, Timeout.Infinite);
             // Keep fired keys bounded to currently relevant entries to avoid unbounded growth
             if (_firedKeys.Count > 512)
             {

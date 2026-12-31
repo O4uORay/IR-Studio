@@ -19,7 +19,7 @@ const hooks=registerHooks({
   load(name,ctx,next){
     if(name===url.href)return {format:'module',source:code,shortCircuit:true}
     if(name.startsWith('test-ui:'))return {format:'module',shortCircuit:true,source:
-      'export const useInterfaceLanguage=()=>globalThis.fixture.lang; export const useAssistant=()=>({signingIn:false}); export const account=()=>{throw Error("unexpected")}; export const invoke=(...args)=>globalThis.fixture.send(...args)'}
+      'export const tr=s=>s; export const useInterfaceLanguage=()=>globalThis.fixture.lang; export const useAssistant=()=>({signingIn:false}); export const account=()=>{throw Error("unexpected")}; export const invoke=(...args)=>globalThis.fixture.send(...args)'}
     return next(name,ctx)
   }
 })

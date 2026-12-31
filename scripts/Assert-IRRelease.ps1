@@ -34,7 +34,7 @@ function Assert-IRFolder([IO.DirectoryInfo]$Folder,[string]$Prefix) {
         if ($AllowTestMarker -and $relative -eq '.ir-studio-publish-test-target' -and $item.Length -lt 4096) { continue }
         $isModel = $Prefix -eq 'Models/Cutout/' -and $item.Name -in $cutout
         $isNotice = $Prefix -eq 'Licenses/' -and $notices.ContainsKey($item.Name)
-        $isHelp = $Prefix -eq 'Help/' -and $item.Name -in @('USER-GUIDE.zh-CN.md','USER-GUIDE.en.md')
+        $isHelp = $Prefix -eq 'Help/' -and $item.Name -in @('USER-GUIDE.zh-CN.md','USER-GUIDE.en.md','USER-GUIDE.zh-Hant.md','USER-GUIDE.ja.md')
         if (!$isModel -and !$isNotice -and !$isHelp) { throw "Unexpected release file: $relative" }
         if ($hashes.ContainsKey($item.Name)) {
             if ((Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash -ne $hashes[$item.Name]) {
@@ -51,7 +51,7 @@ function Assert-IRFolder([IO.DirectoryInfo]$Folder,[string]$Prefix) {
 }
 $release = [IO.DirectoryInfo]::new([IO.Path]::GetFullPath($Directory))
 Assert-IRFolder $release ''
-foreach($lang in 'zh-CN','en'){
+foreach($lang in 'zh-CN','en','zh-Hant','ja'){
     $guideName="USER-GUIDE.$lang.md"
     if((Get-FileHash -LiteralPath "$($release.FullName)/Help/$guideName").Hash -ne
         (Get-FileHash -LiteralPath "$PSScriptRoot/../docs/$guideName").Hash){
@@ -87,10 +87,10 @@ $embeddedHashes = @{
 $embeddedHashes['IR.WindowsComponents'] = (Get-FileHash -Algorithm SHA256 -LiteralPath "$PSScriptRoot/../docs/WINDOWS-COMPONENTS.txt").Hash
 $embeddedHashes['IR.Media.OutputProcessor.js'] = (Get-FileHash -Algorithm SHA256 -LiteralPath "$PSScriptRoot/../src/RI.DesktopHost/Media/OutputProcessor.js").Hash
 $resourceLists = @{
-    'IR.dll' = @('IR.WindowsComponents','IR.g.resources','IR.Media.OutputProcessor.js','IR.Media.json','IR.Fonts.OFL.txt','IR.DesktopHost.Web.index.html','IR.DesktopHost.Web.viewer.html',
+    'IR.dll' = @('IR.WindowsComponents','IR.g.resources','IR.Media.OutputProcessor.js','IR.Media.json','IR.Fonts.OFL.txt','IR.DesktopHost.Web.index.html','IR.DesktopHost.Web.viewer.html','IR.DesktopHost.Web.prism.html','IR.DesktopHost.Web.cut.html',
                   'IR.DesktopHost.IR-Sync.apk','IR.DesktopHost.Models.u2netp.onnx')
     'RI.Snap.dll' = @('Ray.ico')
-    'RI.OptionalTypography.dll' = @('IR.Fonts.SourceHanSansSC-VF.ttf','IR.Fonts.SourceHanSerif-VF.otf')
+    'RI.OptionalTypography.dll' = @('IR.Fonts.SourceHanSerif-VF.otf')
     'RI.Infrastructure.dll' = @('ThirdParty.SkiaSharp.LICENSE.txt','ThirdParty.SkiaSharp.NativeAssets.NOTICES.txt')
     'RI.Core.dll' = @()
 }
@@ -104,7 +104,9 @@ foreach ($entry in $guide.GetEnumerator()) {
     $resourceLists['IR.dll'] += $resourceName
     $embeddedHashes[$resourceName] = $entry.Value
 }
-$wpfResources = @('assets/ray.ico','assets/fonts/sourcehansans-vf.ttf','mainwindow.baml','widgets/widgetwindow.baml','widgets/widgetpanel.baml','widgets/island/islandwindow.baml',
+$script:previewIcon = $false
+$agreementCard = 'distribution/startupagreementwindow.baml'
+$wpfResources = @($agreementCard,'assets/ray.ico','assets/fonts/sourcehansans-vf.ttf','mainwindow.baml','widgets/widgetwindow.baml','widgets/widgetpanel.baml','widgets/island/islandwindow.baml',
     'mediaviewerwindow.baml','prismeditorwindow.baml','splashwindow.baml')
 
 function Test-IRAssemblyResources([IO.BinaryReader]$Bundle, $Entry) {
@@ -127,7 +129,7 @@ function Test-IRAssemblyResources([IO.BinaryReader]$Bundle, $Entry) {
             $md = [Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
             $actual = $md.GetString($md.GetAssemblyDefinition().Name) + '.dll'
             if ($actual -ne $Entry.Name) { throw "Unexpected assembly identity: $actual" }
-            if ($RequireOfficial -and $actual -eq 'IR.dll') {
+            if ($actual -eq 'IR.dll') {
                 $channel = @{}
                 foreach ($handle in $md.MethodDefinitions) {
                     $method = $md.GetMethodDefinition($handle)
@@ -139,12 +141,14 @@ function Test-IRAssemblyResources([IO.BinaryReader]$Bundle, $Entry) {
                     $channel[$name] = [Convert]::ToHexString($body.GetILBytes())
                 }
                 # Release IL must return false for preview and true for mandatory binding.
-                if ($channel['get_IsPreviewChannelBuild'] -ne '162A' -or $channel['get_RequiresBinding'] -ne '172A') {
+                $script:previewIcon = $channel['get_IsPreviewChannelBuild'] -eq '172A'
+                if ($RequireOfficial -and ($channel['get_IsPreviewChannelBuild'] -ne '162A' -or $channel['get_RequiresBinding'] -ne '172A')) {
                     throw 'Official package requires the production channel and mandatory storage binding.'
                 }
             }
             $webFound = $false
             $viewerFound = $false
+            $editorDocs = @{}
             $verified = @{}
             foreach ($handle in $md.ManifestResources) {
                 $entryResource = $md.GetManifestResource($handle)
@@ -154,6 +158,7 @@ function Test-IRAssemblyResources([IO.BinaryReader]$Bundle, $Entry) {
                 }
                 if ($resource -eq 'IR.DesktopHost.Web.index.html') { $webFound = $true }
                 if ($resource -eq 'IR.DesktopHost.Web.viewer.html') { $viewerFound = $true }
+                if ($resource -in 'IR.DesktopHost.Web.prism.html','IR.DesktopHost.Web.cut.html') { $editorDocs[$resource]=$true }
                 if ($embeddedHashes.ContainsKey($resource)) {
                     if ($verified.ContainsKey($resource)) { throw "Duplicate embedded input: $resource" }
                     $rva = $pe.PEHeaders.CorHeader.ResourcesDirectory.RelativeVirtualAddress
@@ -181,15 +186,19 @@ function Test-IRAssemblyResources([IO.BinaryReader]$Bundle, $Entry) {
                 try {
                     $resources = [Resources.ResourceReader]::new($wpf)
                     try {
+                        $cardFound = $false
                         $keys = $resources.GetEnumerator()
                         while ($keys.MoveNext()) {
+                            if ($keys.Key -ceq $agreementCard) { $cardFound = $true }
+                            if ($script:previewIcon -and $keys.Key -ceq 'assets/preview.ico') { continue }
                             if ($keys.Key -notin $wpfResources) { throw "Unexpected WPF resource: $($keys.Key)" }
                         }
+                        if (!$cardFound) { throw 'Missing startup agreement card' }
                     } finally { $resources.Dispose() }
                 } finally { $wpf.Dispose() }
             }
             if ($actual -eq 'IR.dll') {
-                if (!$webFound -or !$viewerFound) { throw 'IR web resource missing.' }
+                if (!$webFound -or !$viewerFound -or $editorDocs.Count -ne 2) { throw 'IR web resource missing.' }
                 foreach ($name in $embeddedHashes.Keys) {
                     if (!$verified.ContainsKey($name)) { throw "Missing embedded input: $name" }
                 }
@@ -266,4 +275,4 @@ try {
     } finally { $reader.Dispose() }
 } finally { $fs.Dispose() }
 
-& "$PSScriptRoot/Assert-RayIcon.ps1" -Executable (Join-Path $Directory "IR.exe")
+& "$PSScriptRoot/Assert-RayIcon.ps1" -Executable (Join-Path $Directory "IR.exe") -PreviewIcon:$script:previewIcon

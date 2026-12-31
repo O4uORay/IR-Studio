@@ -1,7 +1,7 @@
 import {useLayoutEffect,type RefObject} from 'react'
 
 // Resize the wrapper, never the underlying file or its zoom transform.
-export function useImageFit(ref:RefObject<HTMLImageElement|null>,active:boolean,width?:number,height?:number){
+export function useImageFit(ref:RefObject<HTMLImageElement|null>,active:boolean,width?:number,height?:number,identity?:string){
  useLayoutEffect(()=>{
    const image=ref.current,box=image?.parentElement,frame=box?.parentElement
    if(!active||!image||!box||!frame)return
@@ -18,5 +18,5 @@ export function useImageFit(ref:RefObject<HTMLImageElement|null>,active:boolean,
    image.addEventListener('load',fit)
    fit()
    return ()=>{observer.disconnect();image.removeEventListener('load',fit)}
- },[active,width,height,ref])
+ },[active,width,height,ref,identity])
 }

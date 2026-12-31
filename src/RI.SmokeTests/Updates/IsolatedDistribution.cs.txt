@@ -1,0 +1,46 @@
+using System;
+using System.IO;
+using System.Linq;
+
+namespace IR.Setup
+{
+    // Compiled only into the tiny disposable QA installer. All shell writes
+    // are replaced. Even the two installation roots are fixed at compile time.
+    sealed class IsolatedDistribution : Distribution
+    {
+        readonly string trial;
+        public IsolatedDistribution(string setup)
+        {
+            string full=Path.GetFullPath(setup);
+            Files.Safe(full);
+            trial=new[]{"commit","rollback","window"}.Single(x=>Files.Inside(full,Path.Combine(Build.Root,x,"downloads")));
+        }
+        internal override string Desktop=>null;
+        internal override string Menu=>null;
+        internal override string Registered()=>Path.Combine(Build.Root,trial,"IR Studio");
+        internal override void Register(Receipt receipt)
+        {
+            if(trial=="rollback" && receipt.Version==Build.Version)throw new IOException("induced registration error");
+        }
+    }
+
+    static class RunTest
+    {
+        public static int Main(string[] args)
+        {
+            var code=UpdateMode.Run(args);
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(typeof(RunTest).Assembly.Location),"installer.result"),code.ToString());
+            return code;
+        }
+    }
+}
+// The simulated installer has no access to shortcut, registry or media actions.
+namespace IR.Components
+{
+    static class FileIntegration
+    {
+        public static void SetWidgetStartup(string path,bool value){throw new InvalidOperationException();}
+        public static void Remove(string path){throw new InvalidOperationException();}
+    }
+    static class MediaTools { public static bool Known(string path,string hash)=>false; }
+}

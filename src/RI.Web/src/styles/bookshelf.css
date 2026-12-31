@@ -1,5 +1,5 @@
 /* Bound volumes and the reading desk use the same linen and ink palette. */
-:is(.bk-shelf,.bk-page,.bk-shade){--paper:#252524;--ink:#ede6d7;--muted:#b1a99a;--line:#dbbc8628;--gold:#e5b97b;color:var(--ink);font-size:14px}
+:is(.bk-shelf,.bk-page,.bk-shade){--book-face:"Source Han Serif VF","Songti SC",STSong,SimSun,serif;--paper:#252524;--ink:#ede6d7;--muted:#b1a99a;--line:#dbbc8628;--gold:#e5b97b;color:var(--ink);font-size:14px}
 :root[data-theme=light] :is(.bk-shelf,.bk-page,.bk-shade){--paper:#fcf8ef;--ink:#392e25;--muted:#746653;--line:#7c543023;--gold:#935829}
 :is(.bk-shelf,.bk-page,.bk-shade) button {border:0;background:transparent;color:inherit;font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:7px 10px;border-radius:8px}
 :is(.bk-shelf,.bk-page,.bk-shade) button:hover {background:var(--line)}
@@ -9,7 +9,7 @@
 .bk-shelf,.bk-page {position:absolute;inset:42px 12px 12px;border-radius:18px;overflow:auto;min-width:0;background:var(--paper);box-shadow:0 9px 40px #0002}
 .bk-shelf {padding:28px clamp(26px,5vw,80px) 130px;background:linear-gradient(150deg,#916a3710,transparent),repeating-linear-gradient(90deg,#98764e06 0 1px,transparent 1px 4px),var(--paper)}
 .bk-shelf header {justify-content:space-between;margin-bottom:22px}
-.bk-shelf h1,.bk-page h1,.bk-page h2 {font-family:'Songti SC',STSong,SimSun,serif;letter-spacing:.04em;line-height:1.4}
+.bk-shelf h1,.bk-page h1,.bk-page h2 {font-family:var(--book-face);letter-spacing:.04em;line-height:1.4}
 .bk-shelf h1 {font-size:31px;margin:5px 0 0}
 .bk-shelf small,.bk-page small {color:var(--gold);font-size:11px;letter-spacing:.12em}
 .bk-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:40px 24px;position:relative;isolation:isolate;padding:12px 10px; background:repeating-linear-gradient(transparent 0 252px,#b59873 252px,#91704e 256px,#67492e 263px,#1d130933 264px,transparent 279px,transparent 322px)}
@@ -42,7 +42,7 @@
 :is(.bk-dialog,.bk-page) input:not([hidden]) {border:1px solid var(--line);padding:9px;background:transparent;border-radius:8px;color:inherit}
 .bk-page {display:flex;flex-direction:column;overflow:hidden;transform-origin:0 0}
 .bk-page header {padding:13px 22px;border-bottom:1px solid var(--line);font-size:13px}
-.bk-page .bk-title {max-width:30%;margin-right:auto;white-space:nowrap;overflow:hidden;justify-content:start}
+.bk-page .bk-title {max-width:25%;margin-right:auto;white-space:nowrap;overflow:hidden;justify-content:start}
 .bk-spread {display:grid;grid-template-columns:clamp(155px,19%,230px) 1fr;min-height:0;flex:1}
 .bk-spread nav {overflow:auto;padding:30px 14px;box-shadow:inset -10px 0 20px #180f0809;background:#85623208;border-right:1px solid var(--line)}
 .bk-spread nav small {display:block;margin:0 10px 16px}
@@ -51,7 +51,7 @@
 .bk-scroll article {max-width:810px;margin:auto;padding:40px clamp(25px,5vw,75px) 40vh;overflow-wrap:anywhere}
 :is(.bk-scroll,.bk-sheet) h1 {margin:10px 0 36px;font-size:32px}
 :is(.bk-scroll,.bk-sheet) h2 {margin:42px 0 16px;font-size:23px}
-:is(.bk-scroll,.bk-sheet) p,.bk-scroll textarea {width:100%;white-space:pre-wrap;font:16px/2 'Microsoft YaHei',sans-serif;letter-spacing:.02em;margin:0 0 14px;color:inherit;min-height:32px}
+:is(.bk-scroll,.bk-sheet) p,.bk-scroll textarea {width:100%;white-space:pre-wrap;font:16px/2 var(--book-face);letter-spacing:.02em;margin:0 0 14px;color:inherit;min-height:32px}
 .bk-scroll textarea {display:block;field-sizing:content;resize:vertical;padding:0;background:none;border:none;outline:none;box-shadow:0 1px var(--line)}
 :is(.bk-scroll,.bk-sheet) figure {margin:22px auto}
 :is(.bk-scroll,.bk-sheet) figure[data-size="0"] {width:42%}
@@ -127,7 +127,9 @@
 .bk-fold .bk-sheet{isolation:isolate}
 .bk-leaf:has(>.bk-fold)>.journal-layer{visibility:hidden}
 .bk-verso>.journal-layer{opacity:.095;transform:scaleX(-1)}
-.bk-page>header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;min-height:62px}
+.bk-page>.bk-reader-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;min-height:62px}
+.bk-page .bk-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-reader-tools .bk-saved svg{display:none}
 @media(max-width:1050px){.bk-page>header{min-height:52px}}
 .bk-page header>*:not(.bk-title){flex-shrink:0}
 .bk-page header button{white-space:nowrap}
@@ -139,7 +141,11 @@
 .bk-endpaper::after{inset:29px}
 .bk-verso .bk-cut{opacity:.095;transform:scaleX(-1)}
 .bk-spine{position:absolute;pointer-events:none;inset:0;box-shadow:inset 13px 0 18px -12px #1f100a55,inset -4px 0 14px -10px #22130944}
-.bk-dual .bk-spine{background:linear-gradient(90deg,transparent 44%,#45260a07 47%,#24100225 49.6%,#150a014f 49.96%,#fff2 50%,#27170224 50.5%,transparent 56%)}
+/* Two short gradients keep the gutter shading local and avoid the first-use
+   multi-stop raster pipeline over a full spread, including during the fold. */
+.bk-dual .bk-spine::before,.bk-dual .bk-spine::after{content:"";position:absolute;top:0;bottom:0;width:6%}
+.bk-dual .bk-spine::before{right:50%;background:linear-gradient(90deg,transparent,#45260a07 50%,#24100225 93%,#150a014f)}
+.bk-dual .bk-spine::after{left:50%;background:linear-gradient(90deg,#fff2,#27170224 9%,transparent)}
 .bk-leaf>.bk-sheet{z-index:1}
 .bk-spine{z-index:2}
 .bk-corner{position:absolute;z-index:3;bottom:0;width:52px;height:52px;cursor:grab;touch-action:none}
@@ -150,7 +156,7 @@
 .bk-corner:hover::before{transform:scale(.95)}
 .bk-leaf:has(.bk-fold) .bk-corner{opacity:0}
 .bk-reading .bk-pager{margin-top:20px;border:0}
-@media(max-width:1050px){.bk-reading{padding:14px 12px 0}.bk-page header{padding:8px 10px;gap:2px}.bk-page .bk-title{max-width:23%}}
+@media(max-width:1050px){.bk-reading{padding:14px 12px 0}.bk-page header{padding:8px 10px;gap:2px}}
 @media(prefers-reduced-motion:reduce){.bk-board{display:none}.bk-corner::before{transition:none}}
 
 
@@ -183,15 +189,33 @@
 
 .bk-page header{gap:3px}
 .bk-page header>button{padding:6px}
-.bk-page .bk-title{max-width:20%;min-width:35px}
+.bk-page .bk-title{min-width:35px}
+@media(max-width:1050px){
+  .bk-reader-tools .bk-saved svg{display:block}
+  .bk-reader-tools .bk-saved span,.bk-reader-tools .bk-guide-language svg{display:none}
+  .bk-page .bk-reader-tools>button{padding-inline:5px}
+  .bk-page .bk-sound input[type=range]{width:54px}
+}
 .bk-page .bk-fold,.bk-curve{contain:layout paint}
 
 
 /* The whole reading desk closes on the centre seam and docks in the live shelf. */
 .bk-shelf[inert]{pointer-events:none;overflow-anchor:none}
 .bk-shelf .bk-return-slot{visibility:hidden;transform:none!important;transition:none!important}
-.bk-page[data-transition]{z-index:3;transform-origin:0 0;isolation:isolate;transition:none!important}
-.bk-page[data-transition] .bk-leaf{transform-origin:0 0;z-index:1;transition:none!important;background:var(--paper)}
+.bk-page[data-transition]{box-shadow:none;z-index:3;transform-origin:0 0;isolation:isolate;transition:none!important}
+.bk-page[data-transition] .bk-leaf{box-shadow:none;transform-origin:0 0;z-index:1;transition:none!important;background:var(--paper)}
+/* The contents overlay sits outside the isolated leaf. Keep the paper
+   geometry but never paint live content or scrollbars over a moving jacket. */
+.bk-page[data-transition] .bk-spread > :is(nav,.bk-toc-page),
+.bk-page[data-transition] .bk-leaf > :not(.bk-board,.bk-spine),
+.bk-page[data-transition] .bk-pager {
+  visibility:hidden;
+  pointer-events:none;
+}
+.bk-page[data-transition] .bk-spread > nav,
+.bk-page[data-transition] .bk-leaf,
+.bk-page[data-transition] .bk-scroll {overflow:clip}
+.bk-page .bk-scroll article, .bk-page .bk-sheet article {font-family:var(--book-face)}
 .bk-page[data-transition] .bk-leaf>.bk-board{position:absolute;inset:0 0 0 50%;z-index:9;pointer-events:none;transform-origin:left center;backface-visibility:hidden;overflow:hidden}
 .bk-board .bk-cover{transform-origin:0 0;box-shadow:none}
 .bk-board .bk-cover small{font:10px Georgia;color:#f9e2ba;letter-spacing:2px}
@@ -224,7 +248,8 @@
 }
 
 .bk-page .bk-spread>nav {padding:0 10px 24px;overscroll-behavior:contain;scrollbar-width:thin}
-.bk-page .bk-spread[data-contents]>nav {visibility:hidden}
+.bk-page .bk-spread[data-contents]>nav,
+.bk-page:not([data-transition]) .bk-spread[data-contents]>:is(.bk-reading,.bk-writing) {visibility:hidden}
 .bk-page .bk-toc-bar {display:flex;align-items:center;gap:2px;position:sticky;top:0;z-index:2;background:var(--paper);padding:12px 0 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .bk-toc-bar strong {flex:1;min-width:0;color:var(--gold);font-size:13px;overflow-wrap:anywhere;padding-left:6px}
 .bk-page .bk-toc :is(.bk-toc-bar,.bk-toc-editor) button,.bk-page .bk-toc-row button:not([data-toc-jump]) {width:26px;height:28px;flex:none;display:grid;place-items:center;padding:0}
@@ -259,3 +284,17 @@
   .bk-toc-page .bk-toc-list {columns:2;column-gap:42px;column-rule:1px solid var(--line)}
 }
 .bk-page :is(.bk-toc,.bk-toc-page) button:focus-visible {outline:2px solid var(--gold);outline-offset:-2px}
+
+.bk-page .bk-guide-language {display:inline-flex;align-items:center;gap:4px;color:var(--text-secondary)}
+.bk-page .bk-guide-language select {max-width:9em;padding:4px 6px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--surface-panel);color:var(--text-primary);font:inherit;cursor:pointer}
+.bk-shelf-dim{position:absolute;inset:42px 12px 12px;pointer-events:none;border-radius:18px;background:rgb(21 16 28 / 14%);opacity:0;z-index:2}
+.bk-page .bk-reader-tools .bk-saved{border-inline-start:1px solid var(--line);border-radius:0;margin-inline-start:5px;padding-inline-start:10px;color:var(--muted)}
+.bk-page .bk-width-note{position:absolute;inset:0 0 auto;font:12px/20px var(--font-ui);color:var(--muted);text-align:center;pointer-events:none;z-index:2}
+.bk-reading .bk-leaf:has(.bk-width-note)>.bk-scroll{top:28px}
+.bk-index-scrim{position:absolute;inset:0;z-index:8;background:rgb(24 16 25 / 12%)}
+.bk-page .bk-spread[data-compact]>nav:not([hidden]){
+  position:absolute;inset:8px auto 8px 8px;z-index:9;width:min(320px,calc(100% - 16px));
+  background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #21172a26;
+}
+.bk-page .bk-spread[data-compact] .bk-toc-row [data-toc-jump]{padding-block:9px}
+.bk-page .bk-spread[data-compact] .bk-reading article{padding-inline:clamp(30px,6cqw,55px)}

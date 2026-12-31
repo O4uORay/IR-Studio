@@ -67,7 +67,7 @@ const categoryMenuLabels: Record<CategoryMenuKind, string> = {
 }
 const mediaLabels: Record<MediaType, string> = { get image() { return ui("图像") }, get video() { return ui("视频") }, get audio() { return ui("音频") } }
 
-function CategoryAlbumSubmenu({
+export function CategoryAlbumSubmenu({
   anchorEl, albums, categoryAlbumCounts, memberAlbumIds, kind, onSelectAlbum, onCreateAndAdd
 }: {
   anchorEl: HTMLElement | null
@@ -396,9 +396,9 @@ export function BatchAssetContextMenu(props:AlbumActionProps & ForgeAction & {
     <div className="cs-menu-section-caption">{ui("已选中")} {selectedCount} {ui("项素材")}</div>
     {(onEditVideo||onForge)&&<>
       <div className="ir-quick-strip" onMouseEnter={()=>setKind(null)}>
-        {onEditVideo&&<button type="button" role="menuitem" className="cs-menu-item" data-quick="cut" title={en?'Import into Cut':'导入 IR Cut 项目素材'} onClick={onEditVideo}><Clapperboard size={17}/>Cut</button>}
-        {onForge&&<button type="button" role="menuitem" className="cs-menu-item" data-quick="forge" onClick={()=>onForge(false)}><SlidersHorizontal size={17}/>{en?'Forge':'工坊'}</button>}
-        {onForge&&imageActions&&<button type="button" role="menuitem" className="cs-menu-item" data-quick="compress" onClick={()=>onForge(true)}><ImageIcon size={17}/>{en?'Compress':'批量压图'}</button>}
+        {onEditVideo&&<button type="button" role="menuitem" className="cs-menu-item" data-quick="cut" title={en?'Import into Cut':ui('导入 IR Cut 项目素材')} onClick={onEditVideo}><Clapperboard size={17}/>Cut</button>}
+        {onForge&&<button type="button" role="menuitem" className="cs-menu-item" data-quick="forge" onClick={()=>onForge(false)}><SlidersHorizontal size={17}/>{en?'Forge':ui('工坊')}</button>}
+        {onForge&&imageActions&&<button type="button" role="menuitem" className="cs-menu-item" data-quick="compress" onClick={()=>onForge(true)}><ImageIcon size={17}/>{en?'Compress':ui('批量压图')}</button>}
       </div>
       <span className="cs-menu-divider"/>
     </>}
@@ -426,7 +426,7 @@ type SingleActions = AlbumActionProps & ForgeAction & {
 export function AssetContextMenu(props:SingleActions) {
   const {asset,x,y,onOpen,onEditImage,onEditVideo,onCutout,onForge,onSnap,onSimilar,onQueue,onCopyImage,onLocate}=props
   const en=useUiLocale()==='en'
-  const t=(zh:string,english:string)=>en?english:zh
+  const t=(zh:string,english:string)=>en?english:ui(zh)
   const {ref,pos}=useSafeMenuPosition(x,y)
   const [panel,setPanel]=useState<Panel>()
   const [kind,setKind]=useState<AlbumMenuKind|null>(null)

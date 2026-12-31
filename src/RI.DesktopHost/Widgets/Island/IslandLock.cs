@@ -15,9 +15,14 @@ internal partial class IslandWindow
     private readonly DispatcherTimer pointer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(65)};
     private bool inside,passing;
     private bool Locked=>spec.Mode!="free";
-    private void SetupLock(){
+    private void RefreshLockLabels(){
+        Chevron.ToolTip=expanded?T("收起","Collapse"):T("展开","Expand");
+        Padlock.ToolTip=Locked?T("解锁","Unlock"):T("锁定位置，空白处穿透","Lock and pass clicks through the background");
         HideIsland.ToolTip=T("关闭灵动岛","Hide island");
         System.Windows.Automation.AutomationProperties.SetName(HideIsland, (string)HideIsland.ToolTip);
+    }
+    private void SetupLock(){
+        RefreshLockLabels();
         HideIsland.Click+=(_,_)=>host.Control("hide",spec.Id);
         pointer.Tick+=(_,_)=>FollowPointer();
         Padlock.Click+=(_,_)=>host.Control("lock",spec.Id);
@@ -35,7 +40,7 @@ internal partial class IslandWindow
     }
     private void ApplyLock(){
         Padlock.Content=Locked?"\uE72E":"\uE785";
-        Padlock.ToolTip=Locked?T("解锁","Unlock"):T("锁定位置，空白处穿透","Lock and pass clicks through the background");
+        RefreshLockLabels();
         Head.Cursor=Locked?System.Windows.Input.Cursors.Arrow:System.Windows.Input.Cursors.Hand;
         pointer.IsEnabled=Locked&&IsVisible&&!closed;
         if(hwnd==0)return;

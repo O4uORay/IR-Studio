@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,useId,type KeyboardEvent as KeyEvent} from 'react'
 import {createPortal} from 'react-dom'
 import {ChevronDown,Check,RefreshCw,Star,Search,TriangleAlert} from 'lucide-react'
-import {useInterfaceLanguage} from '../../utils/uiLanguage'
+import { tr as localLabel, useInterfaceLanguage} from '../../utils/uiLanguage'
 import {fontStack,weightOf,primaryFamily,ensureFont,type FontStyle} from '../../utils/fontRender'
 import {availableWeights,chooseWeight,findFamily,previewSample,visibleFamilies,weightLabel,weightPatch,type FontPatch,type FontTab} from '../../utils/fontCatalog'
 import {useFontLibrary,refreshFamilies,syncChoices} from '../../utils/fontLibrary'
@@ -19,7 +19,7 @@ type Mode='family'|'weight'
 export default function FontPicker(props:Props){
  const {style,sample,disabled,context}=props
  const en=useInterfaceLanguage()==='en'
- const msg=(zh:string,english:string)=>en?english:zh
+ const msg=(zh:string,english:string)=>en?english:localLabel(zh)
  const {families,loaded,busy,prefs,error}=useFontLibrary()
  const input=useRef<HTMLInputElement>(null),panel=useRef<HTMLDivElement>(null),list=useRef<HTMLDivElement>(null)
  const host=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),weightTrigger=useRef<HTMLButtonElement>(null)
@@ -194,7 +194,7 @@ export default function FontPicker(props:Props){
          <button type="button" title={msg('重新读取 Windows 字体','Refresh Windows fonts')} data-font-refresh disabled={busy} onClick={()=>{warn(false);reset();void refreshFamilies()}}><RefreshCw size={15}/></button>
        </div>
        <div className="fp-tabs">{tabs.map(([key,zh,english])=><button type="button" key={key}
-         aria-pressed={tab===key} data-font-tab={key} onClick={()=>{filter(key);reset();input.current?.focus()}}>{en?english:zh}</button>)}
+         aria-pressed={tab===key} data-font-tab={key} onClick={()=>{filter(key);reset();input.current?.focus()}}>{en?english:localLabel(zh)}</button>)}
          <i/>{busy?'…':rows.length}
        </div>
        <div className="fp-options" role="listbox" id={id} ref={list} onScroll={e=>scrollTo(e.currentTarget.scrollTop)}

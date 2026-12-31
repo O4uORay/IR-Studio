@@ -779,7 +779,7 @@ internal sealed partial class Overlay
                 Cursor = Cursors.Default;
                 Native.ResetDefaultCursor();
                 Close();
-                SnapToast.ShowBrief((global::IRSnap.InterfaceLanguage.English ? $"Copied {text}" : $"已复制色值 {text}"), "palette", pt);
+                SnapToast.ShowBrief((global::IRSnap.NativeStrings.Format("已复制色值 {0}", text)), "palette", pt);
                 return;
             default:
                 Finish(id);

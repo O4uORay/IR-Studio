@@ -38,7 +38,7 @@ export default function CurvePanel(api:CutProps){
   const [manual,write]=useState<string>()
   const svg=useRef<SVGSVGElement>(null)
   const begin=useCurveDrag()
-  const en=useInterfaceLanguage()==='en'
+  useInterfaceLanguage()
   // Only navigation may use the playhead as a fallback. Loading a new
   // selection never replaces an adjusted curve or changes the sequence.
   const base=clip?segments(clip,points,preferred??'',time-clip.start)[0]:undefined
@@ -89,20 +89,20 @@ export default function CurvePanel(api:CutProps){
   }
   function persist(next:Preset[]){
     try{localStorage.setItem(savedKey,JSON.stringify(next));setSaved(next)}
-    catch{notice(en?'Could not save preset':'未能保存预设')}
+    catch{notice(ui('未能保存预设'))}
   }
-  const title=locked?(en?'Track locked':'轨道已锁定'):
-    invalid?(en?'Enter four values from 0 to 1':'请输入 4 个 0–1 的数'):
-    selection.status==='unsupported'?(en?'Unsupported property':'此属性不支持缓动'):
-    selection.status==='incomplete'?(en?'Select adjacent keys':'请选择同属性相邻关键帧'):
+  const title=locked?(ui('轨道已锁定')):
+    invalid?(ui('请输入 4 个 0–1 的数')):
+    selection.status==='unsupported'?(ui('此属性不支持缓动')):
+    selection.status==='incomplete'?(ui('请选择同属性相邻关键帧')):
     selection.status==='ready'&&base&&clip?(selection.count>1?
-      (en?selection.count+' selected segments':ui("已选 ")+selection.count+ui(" 个区间")):pathTitle(clip,base.path)):
-    en?'Select two keyframes':'选择两个关键帧'
-  const action=applied&&editable?(en?'Applied':'已应用'):(en?'Apply to keyframes':'应用至关键帧')
+      (ui('已选 {} 个区间',selection.count)):pathTitle(clip,base.path)):
+    ui('选择两个关键帧')
+  const action=applied&&editable?(ui('已应用')):(ui('应用至关键帧'))
   const params=curve.map(v=>+v.toFixed(3)).join(', ')
-  return <aside className="cut-curves" aria-label={en?'Animation curves':'动画曲线'}>
-    <div className="icc-title"><Spline size={14}/>{en?'Curves':'动画曲线'}<i/>
-      <button title={en?'Hide':'收起曲线'} onClick={()=>api.toggleCurve?.()}><X size={13}/></button></div>
+  return <aside className="cut-curves" aria-label={ui('动画曲线')}>
+    <div className="icc-title"><Spline size={14}/>{ui('动画曲线')}<i/>
+      <button title={ui('收起曲线')} onClick={()=>api.toggleCurve?.()}><X size={13}/></button></div>
     <div className="icc-scroll">
       <div className="icc-target">
         <button disabled={!base?.index} title={ui("上一区间")} onClick={()=>selectSegment(-1)}><ChevronLeft size={13}/></button>

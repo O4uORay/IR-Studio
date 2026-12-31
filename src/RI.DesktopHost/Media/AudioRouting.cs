@@ -57,6 +57,10 @@ public partial class MainWindow
     }
     private object LibraryWidgets(JsonElement args){
         var op=args.GetProperty("op").GetString();
+        // A notebook alarm still rings without the optional island. Never create
+        // a window host just to answer the alarm's read-only sound check.
+        if(op=="audible" && _widgets==null)return true;
+        if(!WidgetsEnabled)throw new InvalidOperationException("WIDGETS_DISABLED");
         if(op=="islandMusic"){
             lastLibraryMusic=args.Clone();
             if(musicOwner!=null)return true;
@@ -67,7 +71,9 @@ public partial class MainWindow
         }
         return WidgetRequest(args);
     }
-    private object LibraryLyrics(JsonElement args){
+    private async Task<object> LibraryLyrics(JsonElement args){
+        if(args.GetProperty("action").GetString()=="setCloseMode")
+            return await WidgetMusic.SetCloseModeAsync(args.GetProperty("closeMode").GetString());
         if(args.GetProperty("action").GetString()=="sync"){
             var update=args;
             if(!args.TryGetProperty("track",out _)&&lastLibraryTrack is {} prior&&prior.TryGetProperty("track",out var song))
@@ -75,7 +81,7 @@ public partial class MainWindow
             lastLibraryTrack=update;
             if(musicOwner!=null)return true;
         }
-        return WidgetMusic.Request(args);
+        return WidgetMusic.Request(args, workbench: true);
     }
     internal object StageRequest(MediaViewerWindow from,string method,JsonElement args){
         if(from!=audioViewer)throw new InvalidOperationException();

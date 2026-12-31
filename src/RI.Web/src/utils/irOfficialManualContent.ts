@@ -16,15 +16,17 @@ Ctrl+Shift+N 切换笔记本　·　Ctrl+Shift+M 展开或收起音乐台
 // Each paragraph is authored as a pair so heading, body and illustration switch together.
 type Pair = readonly [zh:string, en:string]
 type Section = readonly [key:string, heading:Pair, paragraphs:readonly Pair[], image?:number, caption?:Pair]
+const closeNote: Pair = ["在「偏好设置 → 常规 → 关闭主窗口时」选择完全退出、最小化到系统托盘，或仅播放音乐时驻留托盘。「音乐与托盘」中也有「前往常规设置」入口。若只想这一次退出，右键单击 Windows 通知区域的 IR 图标，选择「完全退出」。","In Preferences → General → When closing IR, choose whether to quit, minimize to the system tray or stay in the tray only while music is playing. You can also reach this setting from Music & tray → Go to General. To quit just this once, right-click the IR icon in the Windows notification area and select Quit IR."]
+const widgetNote: Pair = ["启用「关闭主窗口后保留组件，IR 留在托盘」后，只要有可见组件，即使没有播放音乐，IR 也会留在托盘。若希望关闭时一并退出组件，请在「偏好设置 → 常规」选择「完全退出 IR Studio」。从旧版升级后若该项已经选中，可再选一次确认。这不会清除组件布局或修改组件的保留偏好。","If you keep desktop widgets open when closing the main window, IR stays in the tray while any widget is visible, even without music playing. To close the widgets with IR, select Quit IR Studio completely in Preferences → General. If it was already selected before upgrading, select it again to confirm. IR keeps your widget layout and preferences."]
 export const guideSections: readonly Section[] = [
   ['start',["开始使用 IR Studio","First steps in IR Studio"],[
     ["第一次使用，建议先拿几张照片和一段带声音的短视频试试。把它们的副本放在同一个文件夹里，稍后可以用来练习整理、调色和剪辑。","For a first try, make a folder with copies of a few photos and a short video with sound. You can use these copies to practice organizing, adjusting color and editing a sequence."],
     ["在软件中展开左侧「笔记本」并打开「书架」，即可找到本说明书。点击目录中的章节名跳转。界面较窄时先打开目录。点击插图放大，按 Esc 关闭大图。左上角「书架」返回书架。","In the app, expand Notebook in the sidebar and open Bookshelf to find this guide. Select a chapter in Contents. On a narrow window, open Contents first. Click an illustration to enlarge it and press Esc to close it. Use Bookshelf at the top left to return."],
-    ["按 Ctrl+F 搜索当前文字，Enter 跳到下一处，Shift+Enter 回到上一处。可搜索「波纹删除」「草稿」或「没有声音」。阅读时点击顶栏的语言按钮即可切换中英文。","Press Ctrl+F to find text. Enter moves to the next match and Shift+Enter to the previous one. Try “ripple delete”, “drafts” or “no sound”. Use the language button at the top of the reader to switch between English and Chinese."]
+    ["按 Ctrl+F 搜索当前文字，Enter 跳到下一处，Shift+Enter 回到上一处。可搜索「波纹删除」「草稿」或「没有声音」。阅读时点击顶栏的语言按钮即可切换说明书语言。", "Press Ctrl+F to find text. Enter moves to the next match and Shift+Enter to the previous one. Try “ripple delete”, “drafts” or “no sound”. Use the language button at the top of the reader to choose a reading language."],
   ]],
   ['setup',["## 安装、解压和首次启动","## Install, unpack and launch"],[
     ["安装版适合长期使用。启动安装程序，确认安装位置和快捷方式。需要时在高级选项中检查资料和缓存的位置。若提示缺少运行组件，核对名称、来源并按提示安装。下载未完成时先检查网络，不要手动替换系统文件。","Use the installer for a regular installation. Review the destination and shortcuts. Check data and cache locations in the advanced options if needed. If a runtime is missing, review its name and source and follow the installer prompts. Check your connection if a download fails. Avoid replacing system files manually."],
-    ["便携版请把整个压缩包解到有写入权限的文件夹，再运行 IR.exe。保留同级 Models、Licenses、独立资料目录和隐藏标记。单独移动程序会丢失必要资源。从其他版本启动时，空白素材库可能只是打开了另一份资料。","For a portable copy, extract the entire archive to a folder you can write to and run IR.exe there. Keep Models, Licenses, the separate data folder and the hidden marker together. Moving only the executable can leave required resources behind. A blank library after switching copies may mean you opened a different data folder."],
+    ["便携版请把整个压缩包解到有写入权限的文件夹，再运行 IR.exe。保留同级的 IR.Portable.ini、Models 和 Licenses。接受组件条款后，首次启动会在同级 Data 文件夹中创建资料库。单独移动程序会丢失必要资源。从其他版本启动时，空白素材库可能只是打开了另一份资料。", "For a portable copy, extract the entire archive to a folder you can write to and run IR.exe there. Keep IR.Portable.ini, Models and Licenses together. On first launch, the app creates its Data folder here after you accept the component terms. Moving only the executable can leave required resources behind. A blank library after switching copies may mean you opened a different data folder."],
     ["首次启动后按 Ctrl+, 打开「偏好设置」。在「状态与关于」查看版本和媒体组件，先准备好 FFmpeg 和 FFprobe，再试视频剪辑。若已经有可用组件，先点「重新检测」或「指定可信目录」。","Press Ctrl+, to open Preferences after launch. In About, check the version and media tools. Prepare FFmpeg and FFprobe before trying video editing. If you have them already, use Scan or Choose trusted folder first."]
   ]],
   ['integration',["## 让 Windows 使用这份 IR","## Open files with this copy of IR"],[
@@ -166,7 +168,7 @@ export const guideSections: readonly Section[] = [
     ["从音频卡片开始播放，或用右键菜单选择「下一首播放」和「加入播放队列」。在音乐台选择播放模式，查看当前曲目和队列。Ctrl+Shift+M 在图库中展开或收起音乐台。","Play from an audio card or use Play next and Add to queue on its context menu. Select a playback mode and inspect the current track and queue in the music player. Ctrl+Shift+M toggles the music player in the gallery."],
     ["要整理唱片，先将曲目归入音乐，进入「歌手与专辑」检查歌手名、专辑名和封面。播放整个专辑前，留意当前队列可能会被替换。","To organize albums, add tracks to Music. Open Artists and albums to check artist names, album titles and covers. Playing a full album can replace your queue."],
     ["本地歌词、内嵌歌词和已有缓存可以离线使用。没有匹配时先核实歌名和歌手，再决定是否联网查询。联网会向服务商发送查询信息。若时间错位，检查是否选中了现场版、翻唱版或不同长度的音源。","Local, embedded and cached lyrics can work offline. If a match is missing, check the title and artist before choosing an online lookup. It sends your query to a provider. For timing issues, check for a live version, a cover or a different recording length."],
-    ["在「偏好设置 → 音乐与托盘」检查关闭主窗口后的行为。需要完全退出时，查看 Windows 通知区域中的 IR 菜单。","Check Preferences → Music & tray for what happens when the main window closes. To exit fully, check the IR menu in the Windows notification area."]
+    closeNote
   ]],
   ['snap',["截图、标注与桌面贴图","Capture, annotate and pin"],[
     ["在「偏好设置 → 截图与贴图」点「立即截图」。选取窗口或拖出矩形区域。要保留标注，先在截图工具中加入箭头、文字或编号，再选择保存、复制或贴图。按 Esc 可退出当前截图操作。","Choose Preferences → Capture & pin → Capture now. Select a window or drag out a rectangle. Add arrows, text or numbers before saving, copying or pinning the result. Esc leaves the current capture action."],
@@ -191,7 +193,8 @@ export const guideSections: readonly Section[] = [
   ['island',["## 灵动岛和桌面组件","## Island and desktop widgets"],[
     ["打开桌面组件，按需添加灵动岛、日历、日程、待办、笔记、纪念日或倒计时。先拖到合适的位置，再锁定。若锁定后无法拖动，从组件管理或托盘菜单解锁。","Open Desktop widgets to add the Island, calendar, events, tasks, notes, anniversaries or a countdown. Move a widget before locking it. Unlock it in the manager or tray menu if dragging is disabled."],
     ["指针移到灵动岛上可展开内容。点右侧 × 可单独关闭灵动岛，锁定时也能操作。若正在编辑，先处理未保存内容。要重新显示，在桌面组件中打开它。","Hover over the Island to expand it. The × at the right hides the Island alone, even when locked. Finish any pending edit first. Reopen it from Desktop widgets."],
-    ["日程、笔记和歌曲信息可能出现在桌面。演示或共享屏幕前，先隐藏不需要的组件。","Events, notes and track information may appear on the desktop. Hide unnecessary widgets before presenting or sharing your screen."]
+    ["日程、笔记和歌曲信息可能出现在桌面。演示或共享屏幕前，先隐藏不需要的组件。","Events, notes and track information may appear on the desktop. Hide unnecessary widgets before presenting or sharing your screen."],
+    widgetNote
   ]],
   ['draw',["画册、画笔与图层","Sketchbooks, brushes and layers"],[
     ["进入「画册」，新建画本并选择尺寸。先画几笔，检查笔压、大小、颜色和不透明度。画笔对压感没有反应时，检查 Windows Ink、数位板驱动以及「画笔与手写」里的试笔效果。","Open Sketchbooks, create a sketchbook and choose the page size. Try a few strokes and check pressure, size, color and opacity. If pressure does not respond, check Windows Ink, the tablet driver and the test area under Pen & ink."],
@@ -247,3 +250,21 @@ export const manualParts = guideSections.flatMap(([key,title,lines,diagram,capti
   if(diagram!==undefined && caption)parts.push({id:key+'-picture',zh:caption[0],en:caption[1],diagram})
   return parts.map(item=>({...item,id:'ir-guide-'+item.id}))
 })
+
+// Only these two paragraphs changed in the close-settings update. Keep the
+// original bilingual chapter text available for readers of saved copies.
+const previousCloseNote: Pair = ["在「偏好设置 → 音乐与托盘」检查关闭主窗口后的行为。需要完全退出时，查看 Windows 通知区域中的 IR 菜单。","Check Preferences → Music & tray for what happens when the main window closes. To exit fully, check the IR menu in the Windows notification area."]
+const previousStartText: Pair = ["按 Ctrl+F 搜索当前文字，Enter 跳到下一处，Shift+Enter 回到上一处。可搜索「波纹删除」「草稿」或「没有声音」。阅读时点击顶栏的语言按钮即可切换中英文。","Press Ctrl+F to find text. Enter moves to the next match and Shift+Enter to the previous one. Try “ripple delete”, “drafts” or “no sound”. Use the language button at the top of the reader to switch between English and Chinese."]
+const previousSetupText: Pair = ["便携版请把整个压缩包解到有写入权限的文件夹，再运行 IR.exe。保留同级 Models、Licenses、独立资料目录和隐藏标记。单独移动程序会丢失必要资源。从其他版本启动时，空白素材库可能只是打开了另一份资料。","For a portable copy, extract the entire archive to a folder you can write to and run IR.exe there. Keep Models, Licenses, the separate data folder and the hidden marker together. Moving only the executable can leave required resources behind. A blank library after switching copies may mean you opened a different data folder."]
+export const previousCloseChapters = new Map<string, {zh:string; en:string}>()
+for (const [id, , lines] of guideSections) {
+  if (!['audio','island','start','setup'].includes(id)) continue
+  const previous = lines.filter(line => line !== widgetNote).map(line => line === closeNote ? previousCloseNote : line)
+  // Match untouched guide copies saved by 1.0.0 without changing user edits.
+  if (id==='start') previous[previous.length-1]=previousStartText
+  if (id==='setup') previous[1]=previousSetupText
+  previousCloseChapters.set('ir-guide-' + id + '-body', {
+    zh: previous.map(line => line[0]).join('\n'),
+    en: previous.map(line => line[1]).join('\n'),
+  })
+}

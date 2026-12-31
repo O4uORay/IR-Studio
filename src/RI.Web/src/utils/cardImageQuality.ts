@@ -1,9 +1,14 @@
+import { DEFAULT_CONFIG } from './photoWall/config.ts'
+import { computeLayoutMetrics, projectSlot } from './photoWall/projection.ts'
+
 type SourceImage = { width?: number; height?: number; sizeBytes?: number }
 type Fit = 'cover' | 'contain'
 export function projectedWallScale(dx: number, dy: number, viewportWidth: number, viewportHeight: number) {
-  const distance = Math.hypot(dx / (Math.max(480, viewportWidth) * 0.46), dy / (Math.max(360, viewportHeight) * 0.46))
-  const focus = Math.exp(-(distance * distance) * 1.55)
-  return (0.48 + focus * 0.98) * 1100 / (1100 - (-280 + focus * 360)) * 1.12
+  const metrics = computeLayoutMetrics(viewportWidth, viewportHeight)
+  const { scale, z, raster } = projectSlot({ col: dx / metrics.spacingX, row: dy / metrics.spacingY,
+    camX: 0, camY: 0, aspectRatio: 1, metrics, config: DEFAULT_CONFIG })
+  // This helper takes a nominal card size, before the native raster layout.
+  return raster * scale * DEFAULT_CONFIG.perspective / (DEFAULT_CONFIG.perspective - z)
 }
 
 const HD_TIERS = [1024, 1440, 2048, 3072, 3840]

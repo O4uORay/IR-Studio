@@ -1,20 +1,21 @@
+import { resolveBundledFamily } from '../utils/fontRender.ts'
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../utils/uiLanguage.ts'
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { Music2 } from 'lucide-react'
 import { invoke } from '../bridge'
-import { flushHostUiSettings } from '../utils/safeStorage'
 import { parseBilingualLyrics } from '../utils/lyricsParser'
 import './music.css'
 
 import {useIslandEnabled,useIslandMusic} from '../widgets/island/islandMusic'
+type CloseMode = 'exit' | 'tray' | 'playing'
 interface Options {
-  visible: boolean; locked: boolean; closeMode: string; lines: string; font: string; followAppFont:boolean
+  visible: boolean; locked: boolean; closeMode: CloseMode; closeModeExplicit?: boolean; lines: string; font: string; followAppFont:boolean
   size: number; start: string; end: string; outline: number; shadow: number
   pendingTop: string; pendingBottom: string; stroke: string; pendingStroke: string
   weight: number; subScale: number
   opacity: number; gap: number; align: string
 }
-type Notice = { options: Options; background: boolean; action?: string }
+type Notice = { options: Options; background: boolean; action?: string; exitId?: number; wantsWidgetResidence?: boolean }
 let options: Options | undefined
 const listeners = new Set<() => void>()
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
@@ -26,18 +27,39 @@ const useOptions = () => useSyncExternalStore(subscribe, () => options)
 const request = (action: string, data = {}) => invoke<Notice>('musicDesktop', { action, ...data })
 let pending: Partial<Options> = {}
 let timer: number | undefined
+let writingLyrics: Promise<Notice> | undefined
+let writingMode: Promise<Notice> | undefined
 function commit() {
   window.clearTimeout(timer)
   timer = undefined
   if (!options || !Object.keys(pending).length) return
   const update = {...options,...pending}
   pending = {}
-  void request('set',{options:update}).catch(()=>{})
+  const write = writingLyrics = request('set',{options:update})
+  void write.catch(()=>{}).finally(()=>{ if (writingLyrics === write) writingLyrics = undefined })
 }
 const toggle = () => { commit(); void request('toggle').catch(() => {}) }
 
+export async function flushMusicDesktopSettings() {
+  commit()
+  await Promise.all([writingMode, writingLyrics])
+}
+
+async function finishExit(exitId: number, prepare: () => Promise<boolean>) {
+  try {
+    if (await prepare()) {
+      await request('confirmExit', {exitId})
+      return
+    }
+  } catch { /* A failed save or confirmation must leave the workspace available. */ }
+  await request('cancelExit', {exitId}).catch(()=>{})
+}
+
 export function useMusicDesktop(audio: RefObject<HTMLAudioElement | null>, id: number | undefined,
-  title: string, artist: string, lyrics: string, showStage: () => void, showSettings: () => void, remote?: {song:{lyrics?:string};playing:boolean;seconds:number;stamp:number}) {
+  title: string, artist: string, lyrics: string, showStage: () => void, showSettings: () => void, remote?: {song:{lyrics?:string};playing:boolean;seconds:number;stamp:number},
+  prepareExit?: () => Promise<boolean>) {
+  const exit = useRef(prepareExit)
+  exit.current = prepareExit
   const stage = useRef(showStage)
   stage.current = showStage
   const settings = useRef(showSettings)
@@ -71,9 +93,8 @@ export function useMusicDesktop(audio: RefObject<HTMLAudioElement | null>, id: n
         settings.current()
         window.dispatchEvent(new Event('ir-lyrics-settings'))
       }
-      if (data.action === 'exit') {
-        commit()
-        void flushHostUiSettings().catch(()=>{}).then(()=>invoke('windowClose')).catch(()=>{})
+      if ((data.action === 'exit' || data.action === 'close') && exit.current && typeof data.exitId === 'number') {
+        void finishExit(data.exitId, exit.current)
       }
     }
     const handle = (event: Event) => receive((event as CustomEvent<Notice>).detail)
@@ -139,7 +160,95 @@ const reference = {start:'#1685ff',end:'#ffabb7',pendingTop:'#ececec',pendingBot
   stroke:'#16151c',pendingStroke:'#16151c',weight:400,size:38,subScale:78,gap:7,outline:0,shadow:0,opacity:100}
 const fontNames:Record<string,string> = {get 'Microsoft YaHei UI'() { return ui("微软雅黑 UI") },get SimSun() { return ui("宋体") },get KaiTi() { return ui("楷体") },get SimHei() { return ui("黑体") }}
 let fontRequest: Promise<string[]> | undefined
-export function MusicSettings() {
+// This request changes only the close policy. Lyrics writes must not be
+// allowed to overwrite the decision or silently mark an old profile explicit.
+async function saveCloseMode(closeMode: CloseMode) {
+  const write = writingMode = request('setCloseMode', {closeMode})
+  try {
+    const saved = await write
+    if (saved.options.closeMode !== closeMode || !saved.options.closeModeExplicit) throw new Error('closeMode')
+    options = {...(options ?? saved.options), closeMode, closeModeExplicit: true}
+    listeners.forEach(fn => fn())
+    return saved
+  } finally {
+    if (writingMode === write) writingMode = undefined
+  }
+}
+
+type CloseFieldsProps = {
+  mode: CloseMode
+  explicit: boolean
+  widgets: boolean
+  busy?: boolean
+  onSelect: (mode: CloseMode) => void
+}
+function CloseModeFields({mode, explicit, widgets, busy, onSelect}: CloseFieldsProps) {
+  const choices = [
+    ['exit', ui('完全退出 IR Studio'), ui('停止后台运行，同时关闭桌面组件。')],
+    ['tray', ui('最小化到系统托盘'), ui('隐藏主窗口，点击托盘图标可重新打开。')],
+    ['playing', ui('仅播放音乐时驻留托盘'), ui('关闭窗口时若没有音乐在播放，IR 将退出。')],
+  ] as const
+  return (
+    <fieldset className="ir-close-options" disabled={busy}>
+      <legend>{ui('关闭主窗口时')}</legend>
+      {choices.map(([value, title, description]) => (
+        <label key={value}>
+          <input type="radio" name="ir-close-mode" value={value} checked={mode === value}
+            data-tray-playing={value === 'playing' ? '' : undefined}
+            onClick={mode === value && !explicit ? () => onSelect(value) : undefined}
+            onChange={() => onSelect(value)} />
+          <span><strong>{title}</strong><small>{description}</small></span>
+        </label>
+      ))}
+      {widgets && <p role="status" className="ir-widget-residence">
+        {mode === 'exit'
+          ? explicit
+            ? ui('已选择完全退出。桌面组件的保留偏好仍会保存，但不会让 IR 留在托盘。')
+            : ui('为保留桌面组件，旧设置仍会让 IR 留在托盘。再次选择「完全退出 IR Studio」即可改为退出。')
+          : ui('已启用保留桌面组件。有可见组件时，即使没有播放音乐，IR 也会留在托盘。')}
+      </p>}
+    </fieldset>
+  )
+}
+
+export function GeneralCloseSettings() {
+  useUiLocale()
+  const p = useOptions()
+  const [widgets, setWidgets] = useState(false)
+  const [saving, setSaving] = useState<CloseMode>()
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let alive = true
+    // Widget visibility can change without a music event. Only refresh its hint.
+    void request('get').then(data => {
+      if (!alive || !data?.options) return
+      setWidgets(!!data.wantsWidgetResidence)
+      if (!options) {
+        options = data.options
+        listeners.forEach(fn => fn())
+      }
+    }).catch(()=>{})
+    return () => { alive = false }
+  }, [])
+  const select = async (mode: CloseMode) => {
+    if (writingMode || saving) return
+    setFailed(false)
+    setSaving(mode)
+    try {
+      const saved = await saveCloseMode(mode)
+      setWidgets(!!saved.wantsWidgetResidence)
+    } catch { setFailed(true) }
+    finally { setSaving(undefined) }
+  }
+  if (!p) return <p role="status">{ui('暂时无法读取关闭设置。')}</p>
+  return <>
+    <CloseModeFields mode={saving ?? p.closeMode} explicit={!!p.closeModeExplicit}
+      widgets={widgets && !saving} busy={!!saving} onSelect={select} />
+    {failed && <p role="alert">{ui('保存失败，已保留原设置')}</p>}
+  </>
+}
+
+export function MusicSettings({onOpenGeneral}: {onOpenGeneral: () => void}) {
   useUiLocale()
 
   const [fonts,setFonts] = useState<string[]>([])
@@ -157,7 +266,7 @@ export function MusicSettings() {
     options = { ...options!, ...delta }
     listeners.forEach(fn=>fn())
     pending = { ...pending, ...delta }
-    if (delta.closeMode || delta.locked != null || delta.font || delta.align || delta.lines) commit()
+    if (delta.locked != null || delta.font || delta.align || delta.lines) commit()
     else if (timer == null) timer = window.setTimeout(commit,100)
   }
   const select = (name: 'lines'|'align'|'font', label: string, choices: string[][]) =>
@@ -179,12 +288,13 @@ export function MusicSettings() {
   const fade = (played:boolean) => 'linear-gradient(to bottom,'+(played?p.start:p.pendingTop)+','+(played?p.end:p.pendingBottom)+')'
   const ink = (played:boolean) => ({backgroundImage:fade(played),
     WebkitTextStroke:p.outline+'px '+(played?p.stroke:p.pendingStroke)})
-  const families = [...new Set([p.font,interfaceFont(),...Object.keys(fontNames),'Segoe UI',...fonts])]
+  const displayFont = resolveBundledFamily(p.font)
+  const families = [...new Set([displayFont,interfaceFont(),...Object.keys(fontNames),'Segoe UI',...fonts.map(resolveBundledFamily)])]
   const choices=families.filter(f=>(f+' '+(fontNames[f]||'')).toLowerCase().includes(filter.toLowerCase().trim()))
   const follow=()=>set({font:interfaceFont(),followAppFont:true})
   return <div className="ir-music-options">
     <div className="ir-sticky-preview"><div className="ir-verse-sample" style={{textAlign:p.align as 'center'}}>
-      <div style={{fontFamily:p.followAppFont?"var(--font-ui)":p.font,fontWeight:p.weight,fontSize:"min("+p.size*.7+"px,8.7cqw,5.5vh)",opacity:p.opacity/100,
+      <div style={{fontFamily:p.followAppFont?"var(--font-ui)":displayFont,fontWeight:p.weight,fontSize:"min("+p.size*.7+"px,8.7cqw,5.5vh)",opacity:p.opacity/100,
         filter:p.shadow?'drop-shadow(0 2px '+p.shadow+'px #000)':'none'}}>
         <span style={ink(true)}>{ui("月落在")}</span><span style={ink(false)}>{ui("远山的肩上")}</span>
         {p.lines!=='one' && <small style={{marginTop:p.gap*.7,fontSize:p.subScale+'%'}}>
@@ -193,15 +303,10 @@ export function MusicSettings() {
     </div>
     </div>
     <div className="ir-verse-scroll">
-    <fieldset className="ir-close-options">
-      <legend>{ui("关闭主窗口时")}</legend>
-      <label><input name="ir-close-mode" type="radio" value="tray" checked={p.closeMode!=='exit'}
-        onChange={()=>set({closeMode:'tray'})}/>{ui("最小化到系统托盘")}</label>
-      <label><input name="ir-close-mode" type="radio" value="exit" checked={p.closeMode==='exit'}
-        onChange={()=>set({closeMode:'exit'})}/>{ui("完全退出 IR Studio")}</label>
-      {p.closeMode!=='exit' && <label className="ir-close-detail"><input type="checkbox" data-tray-playing checked={p.closeMode==='playing'}
-        onChange={e=>set({closeMode:e.target.checked?'playing':'tray'})}/>{ui("仅播放音乐时驻留托盘")}</label>}
-    </fieldset>
+    <div className="cs-setting-row">
+      <strong>{ui("关闭主窗口时")}</strong>
+      <button type="button" className="cs-ghost-btn" data-open-general onClick={onOpenGeneral}>{ui("前往常规设置")}</button>
+    </div>
     <div className="cs-setting-row"><strong><Music2 size={14}/> {ui("桌面歌词")}</strong><div>
       <button className="cs-ghost-btn" onClick={toggle}>{p.visible?ui("隐藏"):ui("显示")}</button>
       <button className="cs-ghost-btn" onClick={()=>set({locked:!p.locked})}>{p.locked?ui("解锁"):ui("锁定穿透")}</button></div></div>
@@ -210,13 +315,13 @@ export function MusicSettings() {
     <div className="ir-verse-types">
       <div className="ir-verse-font">{ui("字体")}
         <button type="button" data-verse-family aria-expanded={choosing} onClick={()=>{find('');choose(!choosing)}}>
-          <span>{fontNames[p.font]||p.font}</span><span aria-hidden>⌄</span></button></div>
+          <span>{fontNames[displayFont]||displayFont}</span><span aria-hidden>⌄</span></button></div>
       <label className="ir-verse-choice">{ui("字重")}<select value={p.weight} onChange={e=>set({weight:Number(e.target.value)})}>
         {[ui("细体"),ui("标准"),ui("中等"),ui("半粗"),ui("粗体"),ui("特粗")].map((name,i)=><option key={name} value={300+i*100}>{name}</option>)}
       </select></label>
       {choosing&&<div className="ir-font-menu" onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();choose(false)}}}>
         <input type="search" autoFocus placeholder={ui("搜索字体")} aria-label={ui("搜索字体")} value={filter} onChange={e=>find(e.target.value)}/>
-        <div>{choices.map(f=><button key={f} type="button" aria-pressed={f===p.font}
+        <div>{choices.map(f=><button key={f} type="button" aria-pressed={f===displayFont}
           onClick={()=>{set({font:f,followAppFont:false});choose(false)}}>{fontNames[f]||f}</button>)}
         {!choices.length&&<span>{ui("未找到字体")}</span>}</div>
       </div>}

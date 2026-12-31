@@ -27,7 +27,9 @@ namespace IR.Distribution
         internal readonly Button Decline = new Button();
         internal readonly Button LanguageButton = new Button();
         internal readonly TextBox Conditions = new TextBox();
-        internal bool English { get; private set; }
+        internal bool English => LanguageCode=="en";
+        internal string LanguageCode {get;private set;}
+        internal event Action<string>? LanguageChanged;
         readonly TextBlock heading = new TextBlock();
         readonly TextBlock caption = new TextBlock();
         readonly TextBlock agreeLabel = new TextBlock();
@@ -37,11 +39,13 @@ namespace IR.Distribution
         readonly bool install;
         readonly bool web;
         readonly bool cpp;
-        string T(string zh,string en)=>English?en:zh;
+        string T(string key)=>ComponentAgreementText.Text(key,LanguageCode);
         public ComponentAgreement(bool english,bool setup,bool needsWeb,bool needsCpp,Action accept,Action decline)
+            :this(english?"en":"zh",setup,needsWeb,needsCpp,accept,decline){}
+        public ComponentAgreement(string code,bool setup,bool needsWeb,bool needsCpp,Action accept,Action decline)
         {
-            English=english; install=setup; web=needsWeb; cpp=needsCpp;
-            FontSettings();
+            LanguageCode=ComponentAgreementText.Tags[ComponentAgreementText.Index(code)];
+            install=setup; web=needsWeb; cpp=needsCpp;
             for(int i=0;i<5;i++)RowDefinitions.Add(new RowDefinition {
                 Height=i==2?new GridLength(1,GridUnitType.Star):GridLength.Auto });
             void Add(UIElement el,int row){SetRow(el,row);Children.Add(el);}
@@ -49,8 +53,8 @@ namespace IR.Distribution
             heading.VerticalAlignment=VerticalAlignment.Center;
             Add(heading,0);
             LanguageButton.HorizontalAlignment=HorizontalAlignment.Right;
-            LanguageButton.Click+=(s,e)=>{English=!English;Refresh();};
-            Configure(LanguageButton,96,false);Add(LanguageButton,0);
+            BindLanguageMenu(LanguageButton,()=>LanguageCode,SelectLanguage);
+            Configure(LanguageButton,108,false);Add(LanguageButton,0);
             caption.Foreground=Secondary;caption.FontSize=13;caption.TextWrapping=TextWrapping.Wrap;
             caption.Margin=new Thickness(0,4,0,10);Add(caption,1);
 
@@ -81,14 +85,14 @@ namespace IR.Distribution
             var commands=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
             Configure(Decline,126,false);Configure(Continue,168,true);
             if (!setup) {
-                // Match the system button's disabled and hover surfaces in the standalone window.
-                void UpdateButton() {
-                    Continue.Foreground=!Continue.IsEnabled ? System.Windows.SystemColors.GrayTextBrush :
-                        Continue.IsMouseOver || Continue.IsPressed ? System.Windows.SystemColors.ControlTextBrush : Brushes.White;
-                }
-                Continue.IsEnabledChanged+=(s,e)=>UpdateButton();
-                Continue.MouseEnter+=(s,e)=>UpdateButton();
-                Continue.MouseLeave+=(s,e)=>UpdateButton();
+                heading.FontSize=24;
+                caption.Margin=new Thickness(0,5,0,16);
+                agreeLabel.FontSize=14;
+                Agreement.Margin=new Thickness(2,16,0,18);
+                Conditions.Padding=new Thickness(16,12,8,12);
+                Continue.Width=164;
+                Decline.Width=136;
+                original.Width=164;
             }
             Continue.Margin=new Thickness(10,0,0,0);
             Decline.Click+=(s,e)=>decline();
@@ -104,7 +108,8 @@ namespace IR.Distribution
         void FontSettings()
         {
             TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
-            TextBlock.SetFontFamily(this,new FontFamily("Segoe UI, Microsoft YaHei UI"));
+            Language=System.Windows.Markup.XmlLanguage.GetLanguage(LanguageCode=="zh"?"zh-CN":LanguageCode);
+            TextBlock.SetFontFamily(this,new FontFamily(Family(LanguageCode)));
         }
         static void Configure(Button b,int width,bool primary)
         {
@@ -115,48 +120,61 @@ namespace IR.Distribution
             b.BorderThickness=new Thickness(0);b.Cursor=Cursors.Hand;
             b.IsDefault=false;
         }
+        internal static string Family(string code)=>code switch {
+            "ja"=>"Segoe UI, Yu Gothic UI, Meiryo UI, Microsoft YaHei UI",
+            "zh-Hant"=>"Segoe UI, Microsoft JhengHei UI, Microsoft YaHei UI",
+            _=>"Segoe UI, Microsoft YaHei UI"
+        };
+
+        internal static string LanguageLabel(string code) =>
+            ComponentAgreementText.Names[ComponentAgreementText.Index(code)]+"  ▾";
+
+        internal static void BindLanguageMenu(Button button,Func<string> current,Action<string> select)
+        {
+            var menu=new System.Windows.Controls.ContextMenu {
+                PlacementTarget=button,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,
+                FontSize=14,MinWidth=142
+            };
+            foreach(var tag in ComponentAgreementText.Tags){
+                var name=ComponentAgreementText.Names[ComponentAgreementText.Index(tag)];
+                var item=new System.Windows.Controls.MenuItem { Header=name, Tag=tag, FontFamily=new FontFamily(Family(tag)) };
+                item.Click+=(_,_)=>select(tag);
+                menu.Items.Add(item);
+            }
+            menu.Opened+=(_,_)=>{
+                foreach(System.Windows.Controls.MenuItem item in menu.Items)item.IsChecked=(string)item.Tag==current();
+            };
+            button.ContextMenu=menu;
+            button.Click+=(_,_)=>menu.IsOpen=true;
+        }
+        internal void SelectLanguage(string code)
+        {
+            LanguageButton.ContextMenu.IsOpen=false;
+            var next=ComponentAgreementText.Tags[ComponentAgreementText.Index(code)];
+            if(LanguageCode==next)return;
+            LanguageCode=next;
+            Refresh();
+            LanguageChanged?.Invoke(next);
+        }
         void Refresh()
         {
+            FontSettings();
             Agreement.IsChecked=false;Continue.IsEnabled=false;
-            heading.Text=T("Windows 组件使用条件","Windows component terms");
-            caption.Text=T("仅适用于随 IR Studio 提供的两个微软组件。请阅读后自行决定是否同意。",
-                "These terms apply only to the two Microsoft components included with IR Studio.");
-            LanguageButton.Content=T("English","简体中文");
+            heading.Text=T("title");
+            caption.Text=T("scope");
+            LanguageButton.Content=LanguageLabel(LanguageCode);
+            LanguageButton.FontFamily=new FontFamily(Family(LanguageCode));
             string required=web&&cpp?"WebView2 + Visual C++":web?"WebView2":cpp?"Visual C++":"";
-            string details=required.Length==0?"":T(
-                "本机缺少或需要更新 "+required+"。继续后将从微软获取或使用所选离线文件，校验通过后启动安装。WebView2 会在后台安装。请先查看微软运行环境许可。如需自行安装，请返回后选择官网获取并重新检测。\nhttps://developer.microsoft.com/microsoft-edge/webview2/\nhttps://learn.microsoft.com/cpp/windows/latest-supported-vc-redist\n\n",
-                "Missing or outdated on this PC: "+required+". After approval, setup will download from Microsoft or use your chosen offline file, verify it and start installation. WebView2 installs in the background. Review the runtime terms first. To install manually, return to the system check and choose the official download, then recheck.\nhttps://developer.microsoft.com/microsoft-edge/webview2/\nhttps://learn.microsoft.com/cpp/windows/latest-supported-vc-redist\n\n");
-            Conditions.Text=details+WindowsComponentTerms.Display(English);
+            string details=required.Length==0?"":string.Format(T("runtime"),required)+
+                "\nhttps://developer.microsoft.com/microsoft-edge/webview2/\nhttps://learn.microsoft.com/cpp/windows/latest-supported-vc-redist\n\n";
+            Conditions.Text=details+ComponentAgreementText.Body(LanguageCode);
             Conditions.ScrollToHome();
             AutomationProperties.SetName(Conditions,heading.Text);
-            agreeLabel.Text=T("我同意以上 Windows 组件使用条件","I agree to the Windows component terms above")+
-                (required.Length==0?"":T("，并允许安装缺少的运行环境。"," and allow setup to install missing runtimes."));
+            agreeLabel.Text=T(required.Length==0?"choice":"installRuntime");
             AutomationProperties.SetName(Agreement,agreeLabel.Text);
-            Decline.Content=T("不同意，退出","Decline and exit");
-            Continue.Content=install?T("同意并安装","Agree and install"):T("同意并继续","Agree and continue");
-            original.Content=T("微软 SDK 许可原文 ↗","Microsoft SDK license ↗");
-        }
-
-        internal static bool AskAtStartup(bool english)
-        {
-            var window=new Window {
-                Title="IR Studio · Windows", WindowStartupLocation=WindowStartupLocation.CenterScreen,
-                Width=720,Height=552, MinWidth=585,MinHeight=420,
-                Background=new SolidColorBrush(Color.FromRgb(241,244,251)),
-                ResizeMode=ResizeMode.CanResize,ShowInTaskbar=true
-            };
-            double ratio=1;
-            if (SystemParameters.WorkArea.Width < window.Width || SystemParameters.WorkArea.Height < window.Height) {
-                ratio=Math.Min(1,Math.Min(SystemParameters.WorkArea.Width/720,SystemParameters.WorkArea.Height/552));
-                window.MinWidth=585*ratio;window.MinHeight=420*ratio;
-                window.Width=720*ratio;window.Height=552*ratio;
-            }
-            var panel=new ComponentAgreement(english,false,false,false,()=>window.DialogResult=true,()=>window.DialogResult=false);
-            if(ratio<1)panel.LayoutTransform=new ScaleTransform(ratio,ratio);
-            panel.Margin=new Thickness(26,16,26,20);
-            window.Content=panel;
-            window.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape){e.Handled=true;window.DialogResult=false;}};
-            return window.ShowDialog()==true;
+            Decline.Content=T("decline");
+            Continue.Content=T(install?"install":"continue");
+            original.Content=T("license");
         }
     }
 }

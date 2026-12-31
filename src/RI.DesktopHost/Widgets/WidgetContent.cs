@@ -23,8 +23,7 @@ internal partial class WidgetPanel : System.Windows.Controls.UserControl
     private string SelectedDay=>card.ValueKind==JsonValueKind.Object?Read(card,"focus"):"";
     private string? last;
     private JsonElement card;
-    private bool english;
-    private string T(string zh,string en)=>english?en:zh;
+    private string T(string zh,string en)=>IRSnap.InterfaceLanguage.Text(zh,en);
     private bool IsClock=>spec.Kind is "anniversary" or "countdown";
     internal bool HasDraft=>Editor.Visibility==Visibility.Visible && (!Submit.IsEnabled ||
         Text.Text!=(editing.HasValue?Read(editing.Value,"editable"):""));
@@ -49,10 +48,17 @@ internal partial class WidgetPanel : System.Windows.Controls.UserControl
     }
     internal void Configure(WidgetSpec item,bool en,WidgetSkin? skin){
         if(item.Kind!=spec.Kind||item.Id!=spec.Id){last=null;Scroller.ScrollToTop();}
-        spec=item;english=en;
+        spec=item;
         Body.LayoutTransform=skin!=null&&skin.Scale!=100?new ScaleTransform(Math.Clamp(skin.Scale,90,115)/100d,Math.Clamp(skin.Scale,90,115)/100d):Transform.Identity;
         UpdateChrome();
     }
+    internal void RefreshLanguage(){
+        UpdateChrome();
+        if (card.ValueKind==JsonValueKind.Object) { last=null;Render(card); }
+        if (Editor.Visibility==Visibility.Visible) UpdateEditorTip();
+    }
+    private void UpdateEditorTip() =>
+        Text.ToolTip=Text.AcceptsReturn?T("正文 · Ctrl+Enter 保存","Body · Ctrl+Enter to save"):T("待办 · Enter 保存","Task · Enter to save");
     private void UpdateChrome(){
         Quick.Content=spec.Kind switch {
             "notes"=>T("＋ 写随手记","＋ New note"),"todo"=>T("＋ 添加待办","＋ Add task"),
@@ -190,7 +196,7 @@ internal partial class WidgetPanel : System.Windows.Controls.UserControl
         today.HorizontalContentAlignment=HorizontalAlignment.Left;today.FontWeight=FontWeights.SemiBold;
         bar.Children.Add(today);Body.Children.Add(bar);
         month=new UniformGrid{Columns=7,Rows=7};
-        foreach(string day in (english?"Mo Tu We Th Fr Sa Su":"一 二 三 四 五 六 日").Split(' ')){
+        foreach(string day in IRSnap.NativeStrings.Get("一 二 三 四 五 六 日").Split(' ')){
             var name=Label(day,11,"Soft");name.TextAlignment=TextAlignment.Center;month.Children.Add(name);
         }
         foreach(var row in card.GetProperty("days").EnumerateArray()){
@@ -262,7 +268,7 @@ internal partial class WidgetPanel : System.Windows.Controls.UserControl
         editKind=spec.Kind;
         Text.AcceptsReturn=editKind=="notes";
         Text.Text=row.HasValue?Read(row.Value,"editable"):"";
-        Text.ToolTip=Text.AcceptsReturn?T("正文 · Ctrl+Enter 保存","Body · Ctrl+Enter to save"):T("待办 · Enter 保存","Task · Enter to save");
+        UpdateEditorTip();
         Quick.Visibility=Link.Visibility=Visibility.Collapsed;
         Editor.Visibility=Visibility.Visible;
         Text.Focus();Text.CaretIndex=Text.Text.Length;

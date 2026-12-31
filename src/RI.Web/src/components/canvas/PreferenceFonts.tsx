@@ -2,7 +2,9 @@ import { useMemo } from 'react'
 import type { FONT_PRESETS, TypographyConfig } from './CanvasModals'
 import { tr as ui } from '../../utils/uiLanguage'
 
-const bundled = ['Source Han Sans VF', 'Source Han Sans SC VF', 'Source Han Serif VF']
+import { builtins, resolveBundledFamily } from '../../utils/fontRender.ts'
+
+const bundled: string[] = builtins.map(face => face.family)
 const bundledNames = new Set(bundled.map(font => font.toLowerCase()))
 
 type Props = {
@@ -14,9 +16,9 @@ type Props = {
 
 export function PreferenceFonts({ typography, presets, installed, onChange }: Props) {
   const presetKeys = Object.keys(presets) as (keyof typeof presets)[]
-  const localFonts = useMemo(() => [...new Set(installed)].filter(name => !bundledNames.has(name.toLowerCase())), [installed])
+  const localFonts = useMemo(() => [...new Set(installed.map(resolveBundledFamily))].filter(name => !bundledNames.has(name.toLowerCase())), [installed])
   const localChoices = useMemo(() => localFonts.map(font => <option key={font} value={'font:' + font}>{font}</option>), [localFonts])
-  const family = typography.preset === 'system' ? typography.systemFont : undefined
+  const family = typography.preset === 'system' && typography.systemFont ? resolveBundledFamily(typography.systemFont) : undefined
   const current = bundled.find(name => name.toLowerCase() === family?.toLowerCase()) ?? family
   const missing = current && !bundled.includes(current) && !localFonts.includes(current)
   return (

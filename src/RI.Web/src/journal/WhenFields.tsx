@@ -1,5 +1,5 @@
 import {Bell,CalendarDays,Repeat2} from 'lucide-react'
-import {tr as ui,useInterfaceLanguage} from '../utils/uiLanguage'
+import {uiDateLocale,tr as ui,useInterfaceLanguage} from '../utils/uiLanguage'
 import {addDays,dateKey,isDay,leads,localDate,nextAlert,nextDate,pad,rules,type Entry} from './calendar'
 import {clock,minutes,spanMinutes,startAt} from './timing'
 import {leadText,repeatText} from './entryTools'
@@ -12,7 +12,7 @@ type Props={draft:Entry;one:boolean;patch:(v:Partial<Entry>)=>void}
 export function WhenFields({draft:e,one,patch}:Props){
   const lang=useInterfaceLanguage()
   const today=dateKey(), event=e.kind==='event', active=isDay(e.day)
-  const locale=lang==='en'?'en-US':'zh-CN'
+  const locale=uiDateLocale()
   const format=(d:string)=>localDate(d).toLocaleDateString(locale,{month:'short',day:'numeric',weekday:'short'})
   const span=spanMinutes(e)
   const alert=active && e.lead>=0 && e.start && (!e.until||isDay(e.until))

@@ -1,3 +1,4 @@
+import { useSurfaceAwake } from '../hooks/useSurfaceAwake.ts'
 import {
   memo,
   useCallback,
@@ -38,6 +39,7 @@ export const ThemeEmptyScene = memo(function ThemeEmptyScene({
   decor,
   paused = false
 }: ThemeEmptySceneProps) {
+  const awake = useSurfaceAwake()
   const [hovered, setHovered] = useState(false)
   const [burstId, setBurstId] = useState(0)
   const lastBurstRef = useRef(0)
@@ -56,7 +58,7 @@ export const ThemeEmptyScene = memo(function ThemeEmptyScene({
   }, [])
 
   const scheduleTilt = useCallback(() => {
-    if (rafRef.current) return
+    if (!awake || rafRef.current) return
     const step = () => {
       rafRef.current = 0
       const el = tiltElRef.current
@@ -83,7 +85,7 @@ export const ThemeEmptyScene = memo(function ThemeEmptyScene({
       }
     }
     rafRef.current = window.requestAnimationFrame(step)
-  }, [])
+  }, [awake])
 
   useEffect(() => {
     return () => {
@@ -92,7 +94,7 @@ export const ThemeEmptyScene = memo(function ThemeEmptyScene({
         rafRef.current = 0
       }
     }
-  }, [])
+  }, [awake])
 
   const handleEnter = useCallback(() => {
     setHovered(true)

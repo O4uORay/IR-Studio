@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {CalendarDays,WandSparkles,X} from 'lucide-react'
 import {invoke} from '../bridge'
-import {tr as ui,useInterfaceLanguage,inEnglish,acceptHostLanguage} from '../utils/uiLanguage'
+import {tr as ui,useInterfaceLanguage,applyLanguage,type UiLanguage} from '../utils/uiLanguage'
 import type {NotebookNote} from '../utils/notebookModel'
 import {dateKey,type Entry} from '../journal/calendar'
 import {createEntry} from '../journal/entryTools'
@@ -14,7 +14,7 @@ import {fontStack} from '../utils/fontRender'
 import {mistFill,type widgetPalette} from './mellow'
 import './sheet.css'
 
-type Snapshot={customColor?:boolean;editing?:Entry;language:'en'|'zh';skin:ReturnType<typeof widgetPalette>;kind:Kind|'event';day:string;clock?:Card;entries:Entry[];notes:NotebookNote[]}
+type Snapshot={customColor?:boolean;editing?:Entry;language:UiLanguage;skin:ReturnType<typeof widgetPalette>;kind:Kind|'event';day:string;clock?:Card;entries:Entry[];notes:NotebookNote[]}
 const close=()=>void invoke('sheetClose')
 const noop=()=>{}
 function ClockForm({info}:{info:Snapshot}){
@@ -77,7 +77,7 @@ export function WidgetSheet(){
     let live=true
     void invoke<Snapshot>('sheetOpen').then(data=>{
       if(!live)return
-      if((data.language==='en')!==inEnglish())acceptHostLanguage(data.language)
+      applyLanguage(data.language)
       const p=data.skin
       root.dataset.theme=p.night?'dark':'light'
       root.dataset.sheetTone=p.night?'dark':'light'

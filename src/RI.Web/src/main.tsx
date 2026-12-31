@@ -1,4 +1,5 @@
 import App from './App'
+import ImageEditor from './components/canvas/ImageEditor'
 import {WidgetSheet} from './widgets/WidgetSheet'
 import { StandaloneViewerApp } from './components/StandaloneViewerApp'
 import CutLibraryPicker from './components/canvas/CutLibraryPicker'
@@ -17,4 +18,4 @@ const isStandalonePrism = windowMode === 'prism'
 if(!sheet&&!isStandaloneViewer&&windowMode!=='cut-library')installEditorShortcuts()
 
 mount(sheet?<WidgetSheet/>:windowMode === 'cut-library' ? <CutLibraryPicker/> : windowMode === 'cut' ?
-  <VideoStudio standalone /> : isStandalonePrism ? <StandalonePrismApp /> : isStandaloneViewer ? <StandaloneViewerApp /> : <App />)
+  <VideoStudio standalone /> : isStandalonePrism ? <StandalonePrismApp /> : isStandaloneViewer ? <StandaloneViewerApp /> : <App ImageEditor={ImageEditor} VideoStudio={VideoStudio} />)

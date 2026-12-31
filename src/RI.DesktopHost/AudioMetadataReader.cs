@@ -10,7 +10,12 @@ internal sealed record AudioTrackMetadata(
     string? Title,
     string? Artist,
     string? Album,
-    double? DurationSec, bool HasArtwork = false);
+    double? DurationSec, bool HasArtwork = false)
+{
+    internal AudioCoverRegion? Artwork { get; init; }
+}
+
+internal sealed record AudioCoverRegion(long Offset, int Length, bool Front, bool Unsync=false, int Skip=0, int Take=0);
 
 /// <summary>
 /// Lightweight, zero-dependency binary audio header tag reader (ID3v2, FLAC Vorbis, MP4/M4A ilst, WAV)
@@ -20,6 +25,7 @@ internal static partial class AudioMetadataReader
 {
     private const int MaxTagBytes = 8 * 1024 * 1024;
     private const int MaxCacheEntries = 4096;
+    private static readonly object[] ReadGates = Enumerable.Range(0,32).Select(_=>new object()).ToArray();
     private static readonly ConcurrentDictionary<string, AudioTrackMetadata> Cache = new(StringComparer.OrdinalIgnoreCase);
 
     internal static AudioTrackMetadata? TryGetCached(string path, long sizeBytes, long modifiedTicks)
@@ -37,20 +43,23 @@ internal static partial class AudioMetadataReader
             var key = BuildCacheKey(info.FullName, info.Length, info.LastWriteTimeUtc.Ticks);
             if (Cache.TryGetValue(key, out var hit)) return hit;
 
-            var ext = info.Extension.ToLowerInvariant();
-            using var stream = new FileStream(info.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var parsed = ext switch
+            // The stats request and its visible cover can arrive in either order.
+            lock (ReadGates[StringComparer.OrdinalIgnoreCase.GetHashCode(key) & (ReadGates.Length-1)])
             {
-                ".mp3" => ReadMp3(stream),
-                ".flac" => ReadFlac(stream),
-                ".m4a" => ReadMp4(stream),
-                ".wav" => ReadWav(stream),
-                _ => new AudioTrackMetadata(null, null, null, null)
-            };
-
-            if (Cache.Count >= MaxCacheEntries) Cache.Clear();
-            Cache[key] = parsed;
-            return parsed;
+                if (Cache.TryGetValue(key, out hit)) return hit;
+                using var stream = new FileStream(info.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                var parsed = info.Extension.ToLowerInvariant() switch
+                {
+                    ".mp3" => ReadMp3(stream),
+                    ".flac" => ReadFlac(stream),
+                    ".m4a" => ReadMp4(stream),
+                    ".wav" => ReadWav(stream),
+                    _ => new AudioTrackMetadata(null, null, null, null)
+                };
+                if (Cache.Count >= MaxCacheEntries) Cache.Clear();
+                Cache[key] = parsed;
+                return parsed;
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
@@ -77,7 +86,7 @@ internal static partial class AudioMetadataReader
             metadata?.Title ?? CleanTag(fallbackTitle),
             metadata?.Artist ?? CleanTag(fallbackArtist),
             metadata?.Album,
-            metadata?.DurationSec, metadata?.HasArtwork ?? false);
+            metadata?.DurationSec, metadata?.HasArtwork ?? false) { Artwork=metadata?.Artwork };
     }
 
     [GeneratedRegex(@"^\d{1,3}\s*[.)、]\s*", RegexOptions.CultureInvariant)]
@@ -216,6 +225,84 @@ internal static partial class AudioMetadataReader
         return samples > 0 ? Math.Round(samples / (double)first.Rate, 2) : null;
     }
 
+    // The metadata cache stores byte ranges, never full-size covers. Read the
+    // bounded artwork payload only when a visible candidate requests a preview.
+    internal static MemoryStream? OpenArtwork(string path, AudioTrackMetadata metadata, CancellationToken token)
+    {
+        if (metadata.Artwork is not { Length: > 0 and <= MaxTagBytes } art) return null;
+        token.ThrowIfCancellationRequested();
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        if (art.Offset < 0 || art.Offset > stream.Length - art.Length) return null;
+        stream.Position = art.Offset;
+        var bytes = new byte[art.Length];
+        stream.ReadExactly(bytes);
+        token.ThrowIfCancellationRequested();
+        if (art.Unsync) bytes = UndoUnsync(bytes);
+        var length = art.Take > 0 ? art.Take : bytes.Length - art.Skip;
+        if (length <= 0 || art.Skip < 0 || art.Skip > bytes.Length - length) return null;
+        return new MemoryStream(bytes, art.Skip, length, writable:false);
+    }
+
+    private static AudioCoverRegion? PictureFrame(ReadOnlySpan<byte> payload, long tagOffset,
+        int tagLength, int cursor, int version, byte tagFlags, byte frameFlags)
+    {
+        if (version == 3 && (frameFlags & 0xc0) != 0 || version == 4 && (frameFlags & 0x0c) != 0) return null;
+        var rawLength = payload.Length;
+        var frameUnsync = version == 4 && ((frameFlags & 2) != 0 || (tagFlags & 0x80) != 0);
+        if (frameUnsync) payload = UndoUnsync(payload);
+        var offset = version switch
+        {
+            3 => (frameFlags & 0x20) != 0 ? 1 : 0,
+            4 => ((frameFlags & 0x40) != 0 ? 1 : 0) + ((frameFlags & 1) != 0 ? 4 : 0),
+            _ => 0
+        };
+        if (payload.Length < offset + 5) return null;
+        var encoding = payload[offset++];
+        if (encoding > 3) return null;
+        int mimeLength = version == 2 ? 3 : payload[offset..].IndexOf((byte)0);
+        if (mimeLength < 0 || payload.Slice(offset,mimeLength).SequenceEqual("-->"u8)) return null;
+        offset += mimeLength + (version == 2 ? 0 : 1);
+        if (offset >= payload.Length) return null;
+        bool front = payload[offset++] == 3;
+        var step = encoding is 1 or 2 ? 2 : 1;
+        while (offset <= payload.Length - step)
+        {
+            bool end = payload[offset] == 0 && (step == 1 || payload[offset+1] == 0);
+            offset += step;
+            if (!end) continue;
+            int size = payload.Length - offset;
+            if (size < 4) return null;
+            if (frameUnsync) return new(tagOffset+cursor,rawLength,front,true,offset,size);
+            if (version < 4 && (tagFlags & 0x80) != 0)
+                return new(tagOffset,tagLength,front,true,cursor+offset,size);
+            return new(tagOffset+cursor+offset,size,front);
+        }
+        return null;
+    }
+
+    private static AudioCoverRegion? FlacPicture(Stream stream, long end)
+    {
+        Span<byte> field=stackalloc byte[4];
+        if (end - stream.Position < 32) return null;
+        stream.ReadExactly(field);
+        bool front=BinaryPrimitives.ReadUInt32BigEndian(field)==3;
+        // Skip MIME and UTF-8 description. The image decoder determines the real format.
+        for (int i=0; i<2; i++)
+        {
+            if (end-stream.Position<4) return null;
+            stream.ReadExactly(field);
+            var bytes=BinaryPrimitives.ReadUInt32BigEndian(field);
+            if(bytes>end-stream.Position) return null;
+            stream.Position+=bytes;
+        }
+        if(end-stream.Position<20)return null;
+        stream.Position+=16;
+        stream.ReadExactly(field);
+        var length=BinaryPrimitives.ReadUInt32BigEndian(field);
+        return length is >0 and <=MaxTagBytes && length<=end-stream.Position
+            ? new AudioCoverRegion(stream.Position,(int)length,front) : null;
+    }
+
     private static AudioTrackMetadata ReadId3(Stream stream, ReadOnlySpan<byte> header)
     {
         var version = header[3];
@@ -225,6 +312,7 @@ internal static partial class AudioMetadataReader
         if (tagSize <= 0 || tagSize > MaxTagBytes || tagSize > stream.Length - stream.Position)
             return new AudioTrackMetadata(null, null, null, null);
 
+        var tagOffset = stream.Position;
         var bytes = new byte[tagSize];
         stream.ReadExactly(bytes);
         if (version < 4 && (flags & 0x80) != 0) bytes = UndoUnsync(bytes);
@@ -241,7 +329,7 @@ internal static partial class AudioMetadataReader
             cursor = (int)extSize;
         }
 
-        var artwork = false;
+        AudioCoverRegion? artwork = null;
         string? title = null, artist = null, albumArtist = null, album = null;
         double? durationSec = null;
         var headerSize = version == 2 ? 6 : 10;
@@ -262,7 +350,12 @@ internal static partial class AudioMetadataReader
             cursor += headerSize;
             if (frameSize <= 0 || frameSize > bytes.Length - cursor) break;
 
-            if (frameId is "APIC" or "PIC") artwork = true;
+            if ((frameId is "APIC" or "PIC") && artwork?.Front!=true)
+            {
+                var region=PictureFrame(bytes.AsSpan(cursor,(int)frameSize),tagOffset,tagSize,cursor,
+                    version,flags,version==2?(byte)0:frame[9]);
+                if(region!=null && (region.Front || artwork==null))artwork=region;
+            }
             if (frameId is "TIT2" or "TT2" or "TPE1" or "TP1" or "TPE2" or "TP2" or "TALB" or "TAL" or "TLEN" or "TLE")
             {
                 var value = CleanTag(ReadId3TextFrame(bytes.AsSpan(cursor, (int)frameSize), version, flags, version == 2 ? (byte)0 : frame[9]));
@@ -284,7 +377,7 @@ internal static partial class AudioMetadataReader
             cursor += (int)frameSize;
         }
 
-        return new AudioTrackMetadata(title, artist ?? albumArtist, album, durationSec, artwork);
+        return new AudioTrackMetadata(title, artist ?? albumArtist, album, durationSec, artwork!=null) { Artwork=artwork };
     }
 
     private static string? ReadId3TextFrame(ReadOnlySpan<byte> data, int version, byte tagFlags, byte frameFlags)
@@ -345,7 +438,7 @@ internal static partial class AudioMetadataReader
         stream.ReadExactly(header);
         if (!header.SequenceEqual("fLaC"u8)) return new AudioTrackMetadata(null, null, null, null);
 
-        var artwork = false;
+        AudioCoverRegion? artwork = null;
         string? title = null, artist = null, albumArtist = null, album = null;
         double? durationSec = null;
 
@@ -357,11 +450,18 @@ internal static partial class AudioMetadataReader
             var length = ReadUInt24(header[1..]);
             if (length > stream.Length - stream.Position) break;
 
-            if (blockType == 6 && length > 0) artwork = true;
-            if (blockType == 0 && length >= 18) // STREAMINFO
+            if (blockType == 6 && length > 0 && artwork?.Front!=true)
             {
-                var info = new byte[length];
+                var end=stream.Position+length;
+                var region=FlacPicture(stream,end);
+                if(region!=null && (region.Front || artwork==null))artwork=region;
+                stream.Position=end;
+            }
+            else if (blockType == 0 && length >= 18) // STREAMINFO
+            {
+                var info = new byte[18];
                 stream.ReadExactly(info);
+                stream.Position+=length-info.Length;
                 var sampleRate = (info[10] << 12) | (info[11] << 4) | (info[12] >> 4);
                 ulong totalSamples = ((ulong)(info[13] & 0x0F) << 32)
                                      | ((ulong)info[14] << 24)
@@ -384,7 +484,7 @@ internal static partial class AudioMetadataReader
             if ((descriptor & 0x80) != 0) break;
         }
 
-        return new AudioTrackMetadata(title, artist ?? albumArtist, album, durationSec, artwork);
+        return new AudioTrackMetadata(title, artist ?? albumArtist, album, durationSec, artwork!=null) { Artwork=artwork };
     }
 
     private static void ParseVorbisComments(
@@ -413,11 +513,11 @@ internal static partial class AudioMetadataReader
 
     private static AudioTrackMetadata ReadMp4(Stream stream)
     {
-        var artwork = false;
+        AudioCoverRegion? artwork = null;
         string? title = null, artist = null, albumArtist = null, album = null;
         double? durationSec = null;
         ScanMp4(stream, stream.Length, 0, ref title, ref artist, ref albumArtist, ref album, ref durationSec, ref artwork);
-        return new AudioTrackMetadata(title, artist ?? albumArtist, album, durationSec, artwork);
+        return new AudioTrackMetadata(title, artist ?? albumArtist, album, durationSec, artwork!=null) { Artwork=artwork };
     }
 
     private static void ScanMp4(
@@ -428,7 +528,7 @@ internal static partial class AudioMetadataReader
         ref string? artist,
         ref string? albumArtist,
         ref string? album,
-        ref double? durationSec, ref bool artwork)
+        ref double? durationSec, ref AudioCoverRegion? artwork)
     {
         if (depth >= 8) return;
         Span<byte> header = stackalloc byte[8];
@@ -472,8 +572,7 @@ internal static partial class AudioMetadataReader
                     if (timescale > 0 && dur > 0) durationSec ??= Math.Round((double)dur / timescale, 2);
                 }
             }
-            else if (type == 0x636F7672) artwork = true; // covr
-            else if (type is 0xA96E616D or 0xA9415254 or 0x61415254 or 0xA9616C62) // ©nam, ©ART, aART, ©alb
+            else if (type is 0x636F7672 or 0xA96E616D or 0xA9415254 or 0x61415254 or 0xA9616C62) // covr, ©nam, ©ART, aART, ©alb
             {
                 while (stream.Position <= atomEnd - 16)
                 {
@@ -485,6 +584,12 @@ internal static partial class AudioMetadataReader
                     if (childType == 0x64617461 && childSize >= 16 && childSize - 16 <= MaxTagBytes)
                     {
                         stream.ReadExactly(tagHeader);
+                        if (type==0x636F7672)
+                        {
+                            if(childSize>16) artwork ??= new AudioCoverRegion(stream.Position,(int)childSize-16,true);
+                            stream.Position=childStart+childSize;
+                            continue;
+                        }
                         var value = new byte[(int)childSize - 16];
                         stream.ReadExactly(value);
                         var encoding = BinaryPrimitives.ReadUInt32BigEndian(tagHeader) == 2
@@ -524,11 +629,14 @@ internal static partial class AudioMetadataReader
         uint dataBytes = 0;
         Span<byte> chunk = stackalloc byte[8];
         Span<byte> fmt = stackalloc byte[16];
-        while (stream.Position <= stream.Length - 8)
+        Span<byte> tagHeader = stackalloc byte[10];
+        AudioTrackMetadata? tags=null;
+        for (int chunks=0; chunks<4096 && stream.Position <= stream.Length - 8; chunks++)
         {
             stream.ReadExactly(chunk);
             var id = chunk[..4];
             var size = BinaryPrimitives.ReadUInt32LittleEndian(chunk[4..8]);
+            if (size > stream.Length - stream.Position) break;
             var next = stream.Position + size + (size & 1);
             if (id.SequenceEqual("fmt "u8) && size >= 16 && stream.Position + 16 <= stream.Length)
             {
@@ -539,13 +647,24 @@ internal static partial class AudioMetadataReader
             {
                 dataBytes = size;
             }
-            if (byteRate > 0 && dataBytes > 0) break;
-            if (next <= stream.Position || next > stream.Length) break;
-            stream.Position = next;
+            else if (tags==null && (id.SequenceEqual("ID3 "u8) || id.SequenceEqual("id3 "u8)) && size>=10)
+            {
+                // ID3 may follow a very large PCM payload. Seek across data rather than loading it.
+                stream.ReadExactly(tagHeader);
+                var tagSize=SyncSafe(tagHeader[6..]);
+                if(tagHeader.StartsWith("ID3"u8) && tagSize is >0 and <=MaxTagBytes && tagSize<=size-10)
+                    tags=ReadId3(stream,tagHeader);
+            }
+            if (byteRate > 0 && dataBytes > 0 && tags!=null) break;
+            // Standard PCM has a 16-byte fmt payload. Reading it lands exactly on the
+            // next chunk header. The 8-byte header already advanced even for an empty chunk.
+            if (next < stream.Position || next > stream.Length) break;
+            if (next != stream.Position) stream.Position = next;
         }
 
         double? durationSec = byteRate > 0 && dataBytes > 0 ? Math.Round((double)dataBytes / byteRate, 2) : null;
-        return new AudioTrackMetadata(null, null, null, durationSec);
+        return tags is null ? new AudioTrackMetadata(null, null, null, durationSec)
+            : tags with { DurationSec=durationSec??tags.DurationSec };
     }
 
     private static byte[] UndoUnsync(ReadOnlySpan<byte> source)

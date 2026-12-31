@@ -221,13 +221,27 @@ public partial class PrismEditorWindow : Window
         if (!waiting) _webReady = false;
         PrismWebView.Visibility = Visibility.Hidden;
         CutRecovery.Visibility = Visibility.Visible;
-        CutRecoveryTitle.Text = waiting ? "IR Cut 暂时没有响应" : "IR Cut 显示进程已退出";
+        UpdateRecoveryText(waiting);
+    }
+
+    internal void ApplyNativeLanguage()
+    {
+        if (_picker) Title = IRSnap.NativeStrings.Get("IR 素材库");
+        _library?.ApplyNativeLanguage();
+        if (CutRecovery.Visibility == Visibility.Visible)
+            UpdateRecoveryText(CutWait.Visibility == Visibility.Visible);
+    }
+
+    private void UpdateRecoveryText(bool waiting)
+    {
+        CutWait.Content = IRSnap.NativeStrings.Get("继续等待");
+        CutRecoveryTitle.Text = waiting ? IRSnap.NativeStrings.Get("IR Cut 暂时没有响应") : IRSnap.NativeStrings.Get("IR Cut 显示进程已退出");
         CutRecoveryHint.Text = _browserGone
-            ? "请关闭此窗口并重新启动 IR。再次进入 Cut 时，如有恢复副本，请选“恢复工程”。最后未保存的操作可能丢失。"
-            : "重新载入后可从最近的自动保存继续，尚未写入的改动可能丢失。" +
-              (waiting ? "如果正在处理较大的工程，建议先继续等待。" : "");
+            ? IRSnap.NativeStrings.Get("请关闭此窗口并重新启动 IR。再次进入 Cut 时，如有恢复副本，请选“恢复工程”。最后未保存的操作可能丢失。")
+            : IRSnap.NativeStrings.Get("重新载入后可从最近的自动保存继续，尚未写入的改动可能丢失。") +
+              (waiting ? IRSnap.NativeStrings.Get("如果正在处理较大的工程，建议先继续等待。") : "");
         CutWait.Visibility = waiting ? Visibility.Visible : Visibility.Collapsed;
-        CutReload.Content = _browserGone ? "关闭剪辑窗口" : "重新载入剪辑窗口";
+        CutReload.Content = _browserGone ? IRSnap.NativeStrings.Get("关闭剪辑窗口") : IRSnap.NativeStrings.Get("重新载入剪辑窗口");
     }
 
     private void WaitForCut(object sender, RoutedEventArgs e)

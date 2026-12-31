@@ -2,12 +2,12 @@ import {useEffect,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {Archive,Trash2,X} from 'lucide-react'
 import {formatBytes} from '../utils/formatBytes'
-import {useInterfaceLanguage} from '../utils/uiLanguage'
+import { tr as localLabel, useInterfaceLanguage} from '../utils/uiLanguage'
 import {listDrafts,readDraft,removeDraft,setLimit,type Kind,type Stored} from './store'
 import './drafts.css'
 
 export function DraftShelf({kind,restore,active,close}:{kind:Kind;active?:string;close:()=>void;restore:(draft:Stored)=>Promise<void>}){
- const en=useInterfaceLanguage()==='en',t=(z:string,e:string)=>en?e:z
+ const en=useInterfaceLanguage()==='en',t=(z:string,e:string)=>en?e:localLabel(z)
  const [list,update]=useState<Awaited<ReturnType<typeof listDrafts>>>()
  const [confirm,ask]=useState(''),[failure,fail]=useState(false),[busy,wait]=useState(false)
  async function reload(){update(await listDrafts())}
@@ -49,7 +49,7 @@ export function DraftShelf({kind,restore,active,close}:{kind:Kind;active?:string
    </section></div>,document.body)
 }
 export function DraftError({stay,discard,save,saving=false}:{stay:()=>void;discard:()=>void;save:()=>void;saving?:boolean}){
- const en=useInterfaceLanguage()==='en',t=(z:string,e:string)=>en?e:z
+ const en=useInterfaceLanguage()==='en',t=(z:string,e:string)=>en?e:localLabel(z)
  return <div className="ir-drafts" data-draft-prompt><section role="alertdialog" aria-modal="true">
   <strong>{t('本次修改尚未安全保存','Changes are not backed up')}</strong>
   <p>{t('请检查草稿空间或其他窗口中的修改。也可以另存后再离开。','Check draft space or edits in another window, or save a copy before leaving.')}</p>

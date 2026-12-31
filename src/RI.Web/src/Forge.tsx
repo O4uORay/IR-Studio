@@ -1,4 +1,5 @@
 import { tr as ui, useInterfaceLanguage as useUiLocale } from './utils/uiLanguage.ts'
+import { visibleInterval } from './utils/surfaceActivity.ts'
 import {Component,type ReactNode,useLayoutEffect,useRef,useState} from 'react'
 import {FolderOpen,ArrowRight,ArrowLeft,X,Images,Music2,Film,Clapperboard,UploadCloud,History} from 'lucide-react'
 import {invoke} from './bridge'
@@ -119,8 +120,8 @@ function Workspace({assets,compress,close,current,snapToken}:Request&{current:{c
   useLayoutEffect(()=>{
     if(!busy||image)return
     let alive=true
-    const timer=setInterval(()=>void invoke<string>('forgeStatus').then(s=>{if(alive)D(s)}).catch(()=>{}),1000)
-    return ()=>{alive=false;clearInterval(timer)}
+    const stop=visibleInterval(()=>void invoke<string>('forgeStatus').then(s=>{if(alive)D(s)}).catch(()=>{}),1000)
+    return ()=>{alive=false;stop()}
   },[busy,image])
   function select(g:string){
     P(undefined);M('');showHistory(false);highlight(false)

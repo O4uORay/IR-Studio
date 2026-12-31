@@ -48,7 +48,7 @@ const modes=[['横屏 · 1080p',1920,1080],['竖屏 · 1080p',1080,1920],['方�
 function storedHeight(){try{return Number(localStorage.getItem('ir.cut.height'))||Math.max(285,Math.round(window.innerHeight*.37))}catch{return 300}}
 
 export default function VideoStudio({standalone=false,initialAsset,onClose}:Props){
-  const en=useInterfaceLanguage()==='en'
+  useInterfaceLanguage()
   const [drafts,list]=useState(false)
   const archive=useRef<DraftSlot|undefined>(undefined)
   const [archivedNotice,offer]=useState(false)
@@ -71,7 +71,7 @@ export default function VideoStudio({standalone=false,initialAsset,onClose}:Prop
   const [title,setTitle]=useState('')
   const [settings,configure]=useState({width:seq.width,height:seq.height,name:seq.name,fps:seq.fps})
   const [height,resize]=useState(storedHeight)
-  const {layout,change,drag,columns}=useCutLayout(standalone)
+  const {layout,change,drag,dividerDrag,columns}=useCutLayout(standalone)
   const {bin,panel,curve}=layout
   const [leftTab,left]=useState<'assets'|'effects'>('assets')
   const [draftSeq,previewDraft]=useState<Sequence|null>(null)
@@ -590,12 +590,11 @@ export default function VideoStudio({standalone=false,initialAsset,onClose}:Prop
   }
   function resizeStart(e:React.PointerEvent<HTMLDivElement>){
     const y=e.clientY
-    const move=(ev:PointerEvent)=>resize(clamp(openedHeight+y-ev.clientY,155,Math.max(155,viewSize-320)))
-    function end(ev:PointerEvent){
-      window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end)
-      rememberHeight(openedHeight+y-ev.clientY)
-    }
-    window.addEventListener('pointermove',move);window.addEventListener('pointerup',end)
+    const next=(ev:PointerEvent)=>openedHeight+y-ev.clientY
+    dividerDrag.start(e.pointerId,
+      ev=>resize(clamp(next(ev),155,Math.max(155,viewSize-320))),
+      ev=>rememberHeight(next(ev)),
+      ()=>resize(height))
   }
 
   return <main className="ir-cut" data-theme={document.documentElement.dataset.theme} onDragOver={e=>e.preventDefault()} onDrop={e=>{
@@ -669,7 +668,7 @@ export default function VideoStudio({standalone=false,initialAsset,onClose}:Prop
         <footer><button onClick={()=>ask(undefined)}>{ui("取消")}</button><button className="cut-cta" onClick={()=>applySettings()}>{ui("应用")}</button></footer>
       </>}
       {dialog==='closing'&&<>
-        <h2>{ui('本次修改尚未安全保存')}</h2><p>{en?'Check draft storage or save the project before leaving.':'请检查草稿空间，或先保存剪辑工程。'}</p>
+        <h2>{ui('本次修改尚未安全保存')}</h2><p>{ui('请检查草稿空间，或先保存剪辑工程。')}</p>
         <footer><button onClick={()=>void resolvePrompt('stay')}>{ui("继续编辑")}</button><button onClick={()=>void resolvePrompt('discard')}>{ui("不保存")}</button>
           <button className="cut-cta" disabled={saving} onClick={()=>void resolvePrompt('save')}>{ui("保存工程")}</button></footer>
       </>}
@@ -684,3 +683,6 @@ export default function VideoStudio({standalone=false,initialAsset,onClose}:Prop
     {message&&<output className="cut-notice" role="status" onClick={()=>show('')}>{message}</output>}
   </main>
 }
+
+// Recorded once, on module evaluation (including the sketchbook return path).
+if (typeof window !== 'undefined') window.performance?.mark?.('ir:cut-module')

@@ -35,6 +35,27 @@ internal static class LocalMediaRequests
     private sealed record HdCacheItem(string Key, byte[] Bytes, string ContentType);
     private sealed record ThumbHotItem(string CachePath, long WriteTicks, long Length, string ETag, byte[] Bytes);
 
+    // Drop only regenerable managed previews. Existing responses keep their own
+    // buffers. Never remove on-disk items, live streams or visible gallery content.
+    internal static void TrimHiddenCaches()
+    {
+        lock (HdCacheLock)
+        {
+            HdCacheMap.Clear();
+            HdCacheLru.Clear();
+            _hdCacheTotalBytes = 0;
+        }
+        lock (ThumbHotLock)
+        {
+            while (_thumbHotTotalBytes > 4L * 1024 * 1024 && ThumbHotLru.Last is { } node)
+            {
+                ThumbHotLru.RemoveLast();
+                ThumbHotMap.Remove(node.Value.CachePath);
+                _thumbHotTotalBytes -= node.Value.Bytes.Length;
+            }
+        }
+    }
+
     internal static Action Attach(CoreWebView2 webView, DesktopBridge bridge)
         => new Subscription(webView, bridge).Dispose;
 
@@ -58,7 +79,45 @@ internal static class LocalMediaRequests
 
         private void OnRequest(object? sender, CoreWebView2WebResourceRequestedEventArgs request)
         {
-            if (_requests is { } active) Respond(_web.Environment, _bridge, request, active.Token);
+            if (_requests is not { } active) return;
+            if (!request.Request.Uri.StartsWith(DesktopBridge.PickerMediaPrefix, StringComparison.Ordinal))
+            {
+                Respond(_web.Environment, _bridge, request, active.Token);
+                return;
+            }
+            if (request.Request.Method != "GET" || request.ResourceContext != CoreWebView2WebResourceContext.Image ||
+                !_bridge.PickerOwnsView(_web))
+            {
+                request.Response = NotFound(_web.Environment);
+                return;
+            }
+            RespondPickerImage(request, active.Token);
+        }
+
+        private async void RespondPickerImage(CoreWebView2WebResourceRequestedEventArgs request, CancellationToken lifetime)
+        {
+            var deferral = request.GetDeferral();
+            var environment = _web.Environment;
+            try
+            {
+                var page = _bridge.PickerPageToken(request.Request.Uri);
+                var bytes = page.IsCancellationRequested ? null : await _bridge.PickerImage(request.Request.Uri, lifetime);
+                if (lifetime.IsCancellationRequested) return;
+                request.Response = bytes is null || page.IsCancellationRequested || !_bridge.PickerOwnsView(_web) ||
+                    page != _bridge.PickerPageToken(request.Request.Uri)
+                    ? NotFound(environment)
+                    : environment.CreateWebResourceResponse(new MemoryStream(bytes, false), 200, "OK",
+                        CorsHeaders + "\r\nContent-Type: " + (bytes[0]==0x89 ? "image/png" : "image/jpeg") +
+                        "\r\nX-Content-Type-Options: nosniff\r\nCache-Control: no-store");
+            }
+            catch (Exception) when (lifetime.IsCancellationRequested) { }
+            catch (Exception) { request.Response = NotFound(environment); }
+            finally
+            {
+                try { deferral.Complete(); }
+                catch (COMException) when (lifetime.IsCancellationRequested) { }
+                catch (InvalidOperationException) when (lifetime.IsCancellationRequested) { }
+            }
         }
 
         internal void ReleaseCurrent()
@@ -75,6 +134,38 @@ internal static class LocalMediaRequests
             _web.WebResourceRequested -= OnRequest;
             using (previous) previous.Cancel();
         }
+    }
+
+    internal static byte[]? PickerAudioPreview(string path, AudioTrackMetadata metadata, CancellationToken token)
+    {
+        using var source=AudioMetadataReader.OpenArtwork(path,metadata,token);
+        if(source is null)return null;
+        var type=ImagePreviewDecoder.GetContentType(source);
+        if(type is not ("image/jpeg" or "image/png" or "image/webp"))return null;
+        var bitmap=ImagePreviewDecoder.DecodeThumbnail(source,240,type,16_000_000,token);
+        token.ThrowIfCancellationRequested();
+        BitmapEncoder encoder=type=="image/jpeg"?new JpegBitmapEncoder{QualityLevel=88}:new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var output=new MemoryStream();
+        encoder.Save(output);
+        token.ThrowIfCancellationRequested();
+        return output.Length<=512*1024?output.ToArray():null;
+    }
+
+    // Use the same source byte/pixel budgets and alpha-preserving encoder as the
+    // viewer. Picker requests do not select their resolution or expose a raw stream.
+    internal static async Task<byte[]?> PickerAlphaPreview(Func<string> resolve, CancellationToken token)
+    {
+        await HdDecodeSlots.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            var source = resolve();
+            if (Path.GetExtension(source).ToLowerInvariant() is not (".png" or ".webp")) return null;
+            var response = GetHdImage(source, 240, token);
+            using var stream = response.Body;
+            return response.Buffer;
+        }
+        finally { HdDecodeSlots.Release(); }
     }
 
     internal static async Task ReleaseAssetAsync(CoreWebView2? webView, string fullPath)

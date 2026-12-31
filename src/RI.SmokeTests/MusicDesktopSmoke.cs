@@ -24,6 +24,72 @@ internal static class MusicDesktopSmoke
     private static T Field<T>(object owner,string name) => (T)owner.GetType()
         .GetField(name,BindingFlags.NonPublic|BindingFlags.Instance)!.GetValue(owner)!;
 
+    internal static int CheckClosePolicy()
+    {
+        using var run = TestRunDirectory.Create("close-policy");
+        var file = Path.Combine(run.Root, "music-desktop-v1.json");
+        var fresh = MusicOptions.Read(file);
+        Check(!fresh.Reside(false) && fresh.Reside(false, true) && !fresh.CloseModeExplicit,
+            "default exits except for legacy widget residence");
+        foreach (var mode in new[] { "exit", "playing", "tray" })
+        {
+            File.WriteAllText(file, JsonSerializer.Serialize(new { closeMode = mode, size = 52, font = "SimSun" }));
+            var legacy = MusicOptions.Read(file);
+            Check(legacy.CloseMode == mode && !legacy.CloseModeExplicit && legacy.Reside(false, true)
+                && legacy.Size == 52 && !legacy.FollowAppFont, "legacy close and lyric choices: " + mode);
+            var candidate = new MusicOptionsWriter(file, legacy);
+            candidate.SaveAsync(legacy, mode).GetAwaiter().GetResult();
+            var selected = candidate.Saved;
+            var reloaded = MusicOptions.Read(file);
+            Check(reloaded == selected && reloaded.CloseModeExplicit && reloaded.Size == 52,
+                "explicit choice persisted: " + mode);
+            foreach (var playing in new[] { false, true })
+            foreach (var widgets in new[] { false, true })
+            {
+                var expected = mode == "tray" || (mode == "playing" && (playing || widgets));
+                Check(reloaded.Reside(playing, widgets) == expected, $"mode={mode} playing={playing} widgets={widgets}");
+            }
+        }
+        var malformed = new MusicOptions { CloseMode = "bad", CloseModeExplicit = true }.Clean();
+        Check(!malformed.CloseModeExplicit && malformed.Reside(false, true), "invalid mode cannot force exit");
+        var options = MusicOptions.Read(file);
+        var writer = new MusicOptionsWriter(file, options);
+        var modes = new[] { "tray", "playing", "exit" };
+        var watch = Stopwatch.StartNew();
+        for (var i = 0; i < 60; i++)
+        {
+            writer.SaveAsync(options, modes[i % modes.Length]).GetAwaiter().GetResult();
+            options = writer.Saved;
+            if (MusicOptions.Read(file) != options) throw new InvalidDataException("Stale close setting");
+        }
+        Console.WriteLine($"CLOSE_POLICY_WRITE_READ_60_MS={watch.Elapsed.TotalMilliseconds:F2}");
+        using (File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            try
+            {
+                writer.SaveAsync(options, "tray").GetAwaiter().GetResult();
+                throw new InvalidOperationException("Locked configuration reported success");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        Check(MusicOptions.Read(file) == options && !Directory.EnumerateFiles(run.Root, "*.tmp").Any(),
+            "failed replacement preserves previous close setting and clears staging file");
+        Check(writer.Saved == options, "failed write keeps previous effective mode");
+        var writes = new List<Task> { writer.SaveAsync(options, "playing") };
+        for (var i = 0; i < 120; i++)
+            writes.Add(writer.SaveAsync(options with { Size = 20 + i % 40 }));
+        writes.Add(writer.SaveAsync(options, "tray"));
+        writes.Add(writer.SaveAsync(options with { Size = 43, Locked = true }));
+        writer.Completion.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+        Task.WhenAll(writes).GetAwaiter().GetResult();
+        Check(MusicOptions.Read(file) == writer.Saved &&
+            writer.Saved is { CloseMode: "tray", CloseModeExplicit: true, Size: 43, Locked: true },
+            "mode and rapid lyrics edits share the ordered writer without stale replacement");
+        Console.WriteLine($"CLOSE_POLICY_BATCHES={writes.Distinct().Count()}/{writes.Count}");
+        Console.WriteLine("CLOSE_POLICY=PASS");
+        return 0;
+    }
+
     internal static int Run()=>Run(false);
     internal static int Run(bool forge)
     {
@@ -31,6 +97,19 @@ internal static class MusicDesktopSmoke
         run.UseAsDatabaseDirectory();
         Environment.SetEnvironmentVariable("IR_WEBVIEW_USER_DATA",Path.Combine(run.Root,"profile"));
         DatabaseFactory.Initialize();
+        var name = new System.Text.StringBuilder(128);
+        Check(GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()), 2, name, 256, out _) &&
+            name.ToString().StartsWith("IRMusic", StringComparison.Ordinal), "private desktop required");
+        // Both native suites open a real IR window on the private desktop.
+        {
+            File.WriteAllText(Path.Combine(run.Root, ".ir-studio-isolated-test"), forge ? "forge" : "music-desktop");
+            Environment.SetEnvironmentVariable("IR_CARD_ISOLATED", "1");
+            Environment.SetEnvironmentVariable("IR_SUPPRESS_SYSTEM_MEDIA", "1");
+            Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+                "--disable-features=HardwareMediaKeyHandling --mute-audio");
+            App.ConfigureCardTest();
+            Check(App.TestRunUsesIsolatedData, "marked profile, global shortcuts and system media disabled");
+        }
         var library = new LibraryRepository();
         var folder = library.AddFolder(Directory.CreateDirectory(Path.Combine(run.Root,"songs")).FullName);
         for(int i=1;!forge&&i<=2;i++)
@@ -49,9 +128,6 @@ internal static class MusicDesktopSmoke
             library.UpsertImage(new ImageItem { FolderId=folder.Id,Path=file.FullName,FileName=file.Name,
                 Extension=".wav",SizeBytes=file.Length,ModifiedAt=file.LastWriteTimeUtc.Ticks,IndexedAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
         }
-        var name = new System.Text.StringBuilder(128);
-        Check(GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()),2,name,256,out _) &&
-            name.ToString().StartsWith("IRMusic",StringComparison.Ordinal),"private desktop required");
         Exception? failure=null;
         var thread=new Thread(()=>{
             try
@@ -112,12 +188,31 @@ internal static class MusicDesktopSmoke
         await Wait(()=>Js("!!document.querySelector('.cs-settings-nav')"),"settings opened");
         await core.ExecuteScriptAsync("[...document.querySelectorAll('.cs-settings-nav button')].find(b=>b.textContent.includes('音乐与托盘')).click()");
         await Wait(()=>Js("document.querySelectorAll('.ir-verse-colors button').length===6"),"six palettes");
-        await core.ExecuteScriptAsync("""
-            (()=>{document.querySelector('.ir-close-options input[value=tray]').click();document.querySelectorAll('.ir-verse-colors button')[2].click()})()
-            """);
-        await Wait(()=>Js("!!document.querySelector('[data-tray-playing]')"),"tray policy selected");
+        await core.ExecuteScriptAsync("document.querySelectorAll('.ir-verse-colors button')[2].click()");
+        await core.ExecuteScriptAsync("document.querySelector('[data-open-general]').click()");
+        await Wait(()=>Js("!!document.querySelector('.ir-close-options input[value=exit]:enabled')"),"general close choices");
+        await core.ExecuteScriptAsync("document.querySelector('.ir-close-options input[value=exit]').click()");
+        await Wait(()=>Task.FromResult(music!.Options.CloseModeExplicit && music.Options.CloseMode=="exit"),"confirm old default exit");
+        await Wait(()=>Js("!!document.querySelector('.ir-close-options input[value=tray]:enabled')"),"exit write acknowledged");
+        await core.ExecuteScriptAsync("document.querySelector('.ir-close-options input[value=tray]').click()");
+        await Wait(()=>Js("!!document.querySelector('.ir-close-options input[value=tray]:checked:enabled')"),"tray policy selected");
         await core.ExecuteScriptAsync("document.querySelector('[data-tray-playing]').click()");
         await Wait(()=>Task.FromResult(music!.Options.CloseMode=="playing" && music.Options.Start=="#f0dfff"),"web settings delivered");
+        Check(MusicOptions.Read(Path.Combine(DatabaseFactory.DataDirectory,"music-desktop-v1.json"))
+            is { CloseMode:"playing",CloseModeExplicit:true }, "close choice saved before settings dismiss");
+        foreach (var action in new[] { "confirmExit", "cancelExit", "setCloseMode" })
+        {
+            try
+            {
+                music!.Request(JsonSerializer.SerializeToElement(new { action, exitId = 1, closeMode = "tray" }));
+                throw new InvalidOperationException("Auxiliary viewer accepted " + action);
+            }
+            catch (UnauthorizedAccessException) { }
+        }
+        music!.Request(JsonSerializer.SerializeToElement(new {
+            action="set",options=music.Options with {CloseMode="exit",CloseModeExplicit=false}
+        },MusicDesktop.Json));
+        Check(music.Options.CloseMode=="playing" && music.Options.CloseModeExplicit, "stale remote lyric write preserves close mode");
         await core.ExecuteScriptAsync("document.querySelector('.cs-modal-head button').click()");
         await Wait(()=>Js("!document.querySelector('.cs-settings-nav')"),"settings closed");
         void Click(string label)
@@ -212,6 +307,33 @@ internal static class MusicDesktopSmoke
         Check(!music.Options.Locked && overlay.IsHitTestVisible && !chip.IsVisible,"single click unlocks desktop lyrics");
         await core.ExecuteScriptAsync("testAudio.currentTime=8");
         await Wait(()=>Task.FromResult(timeline.Position>=8 && timeline.Position<10),"seek");
+        // Alt+F4 travels through the native system command, without injecting a physical key.
+        var mainHandle = new WindowInteropHelper(host).Handle;
+        var timeout = Field<DispatcherTimer>(music, "exitTimeout");
+        var previousId = Field<long>(music, "exitId");
+        await core.ExecuteScriptAsync("document.body.setAttribute('data-journal-dirty','true')");
+        SendMessageW(mainHandle,0x112,0xf060,0);
+        await Wait(()=>Task.FromResult(Field<long>(music,"exitId") > previousId && !timeout.IsEnabled),
+            "unsaved journal cancels system close");
+        Check(host.IsVisible && !music.InTray && icon.Visible, "cancel keeps main window and tray available");
+        await core.ExecuteScriptAsync("document.body.removeAttribute('data-journal-dirty')");
+        SendMessageW(mainHandle,0x112,0xf060,0);
+        await Wait(()=>Task.FromResult(music.InTray && !host.IsVisible), "system close respects playing mode");
+        await core.ExecuteScriptAsync("document.body.setAttribute('data-journal-dirty','true')");
+        Click("完全退出");
+        await Wait(()=>Task.FromResult(host.IsVisible && !music.InTray && !timeout.IsEnabled), "dirty tray quit restores workspace");
+        Check(music.ShouldHide && icon.Visible, "blocked quit restores close policy");
+        var staleId=Field<long>(music,"exitId");
+        Check(music.Request(JsonSerializer.SerializeToElement(new {action="confirmExit",exitId=staleId}), workbench:true) is false,
+            "late quit confirmation ignored");
+        await core.ExecuteScriptAsync("document.body.removeAttribute('data-journal-dirty')");
+        for(var n=0;n<10;n++)
+        {
+            host.Close();
+            Check(music.InTray && !host.IsVisible && icon.Visible, "repeated hide " + n);
+            music.Restore();
+            Check(host.IsVisible && !music.InTray, "repeated restore " + n);
+        }
         host.Close();
         Check(music.InTray && !host.IsVisible && overlay.IsVisible,"close hides main window");
         await Wait(()=>Js("document.documentElement.hasAttribute('data-ir-background')"),"background signal");
@@ -254,7 +376,10 @@ internal static class MusicDesktopSmoke
         await core.ExecuteScriptAsync("document.querySelector('.cs-vms-controls-left [aria-label=显示桌面歌词]').click()");
         await Wait(()=>Task.FromResult(music.Options.Visible),"stage reopens lyrics");
         var reopened=Field<DesktopLyrics>(music,"overlay");
-        music.Apply(music.Options with {CloseMode="tray",Locked=true});
+        var modeWrite = music.SetCloseModeAsync("tray");
+        music.Apply(music.Options with { Locked=true });
+        await modeWrite;
+        Check(music.Options is { CloseMode:"tray", Locked:true },"in-flight policy change retains lyric edits");
         host.Close();
         Click("完全退出");
         await Wait(()=>Task.FromResult(!icon.Visible && !host.IsVisible),"exit removes tray and window");
@@ -262,6 +387,7 @@ internal static class MusicDesktopSmoke
         var saved=JsonSerializer.Deserialize<MusicOptions>(File.ReadAllText(Path.Combine(DatabaseFactory.DataDirectory,"music-desktop-v1.json")),MusicDesktop.Json)!;
         Check(!reopened.IsVisible && saved.Visible && saved.Locked && saved.Start=="#f0dfff","exit releases locked overlay and preserves preference");
         Check(saved is { PendingTop:"#123456", PendingBottom:"#345678", Stroke:"#ABCDEF", PendingStroke:"#111111", Weight:500, SubScale:82 },"both gradients, outlines, weight and scale persisted");
-        Check(saved.CloseMode=="tray" && saved.Size==42 && saved.Bounds.Width==700,"settings survive exit");
+        Check(saved.CloseMode=="tray" && saved.CloseModeExplicit && saved.Size==42 && saved.Bounds.Width==700,"settings survive exit");
+        Check(!timeout.IsEnabled && !Field<DispatcherTimer>(music,"save").IsEnabled && Field<bool>(music,"disposed"),"quit released callbacks and timers");
     }
 }

@@ -16,7 +16,7 @@ if($items.Count -ne 1 -or $items[0].Name -cne 'IR.exe' -or ($items[0].Attributes
 # single inventory with Assert-IRRelease, including the cutout notices.
 $notices=Import-PowerShellDataFile -LiteralPath "$PSScriptRoot/ReleaseNotices.psd1"
 $files=@{}
-foreach($lang in 'zh-CN','en'){
+foreach($lang in 'zh-CN','en','zh-Hant','ja'){
     $files["Help/USER-GUIDE.$lang.md"]="docs/USER-GUIDE.$lang.md"
 }
 foreach($entry in $notices.GetEnumerator()){

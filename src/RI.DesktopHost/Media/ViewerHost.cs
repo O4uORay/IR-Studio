@@ -25,9 +25,12 @@ public partial class MainWindow
         var menu=new Forms.ContextMenuStrip();
         menu.Items.Add(Text("打开 IR Studio","Open IR Studio"),null,(_,_)=>RestoreStudio());
         menu.Items.Add(Text("退出","Exit"),null,(_,_)=>Close());
-        _quickTray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!),Text="IR Studio",ContextMenuStrip=menu,Visible=true};
+        // Quick-view and main notification icons keep the original tray artwork.
+        using var resource=System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/IR;component/Assets/Ray.ico")).Stream;
+        var glyph=new System.Drawing.Icon(resource,32,32);
+        _quickTray=new Forms.NotifyIcon{Icon=glyph,Text="IR Studio",ContextMenuStrip=menu,Visible=true};
         _quickTray.DoubleClick+=(_,_)=>RestoreStudio();
-        _quickTray.Disposed+=(_,_)=>menu.Dispose();
+        _quickTray.Disposed+=(_,_)=>{menu.Dispose();glyph.Dispose();};
     }
     internal void NotifyViewedImport(){
         if(_closed)return;
@@ -57,6 +60,15 @@ public partial class MainWindow
         catch{viewer.DestroyViewer();throw;}
         return viewer;
     }
+    // No extra renderer for an untouched gallery. Keep opening directly
+    // through EnsureViewer valid even when the idle hint hasn't run yet.
+    private bool PrepareSelectedViewer()
+    {
+        if (_closed || !_startupRevealed || _environment is null || LiveViewers.Count != 0) return false;
+        EnsureViewer(_environment);
+        return true;
+    }
+
     internal MediaViewerWindow EnsureViewer(CoreWebView2Environment environment)=>_viewerWindow??=CreateViewer(environment);
     public async Task OpenMediaViewer(JsonElement payload,bool separate=false,MediaViewerWindow? source=null){
         if(_environment==null||_closed)throw new InvalidOperationException(Text("查看器尚未就绪","Viewer not ready"));

@@ -3,9 +3,14 @@ import type { CreativeLayer } from './creativeLayers.ts'
 export type FontStyle = {fontFamily:string; fontWeight?:number; bold?:boolean; italic?:boolean}
 export const builtins = [
   {family:'Source Han Sans VF', name:'思源黑体 VF',file:'SourceHanSans-VF.ttf'},
-  {family:'Source Han Sans SC VF', name:'思源黑体 简体 VF',file:'SourceHanSansSC-VF.ttf'},
   {family:'Source Han Serif VF', name:'思源宋体 VF',file:'SourceHanSerif-VF.otf'}
 ] as const
+// Old project and preference values stay intact in storage. Resolve the
+// discontinued regional family only at the point a name is actually used.
+export function resolveBundledFamily(name: string): string {
+  return /^(?:Source[ -]?Han[ -]?Sans[ -]?SC[ -]?VF|思源黑[体體] [简簡][体體] VF)$/i.test(name.trim())
+    ? builtins[0].family : name
+}
 export const isWeight=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=1&&n<=1000
 export function weightOf(style:Pick<FontStyle,'fontWeight'|'bold'>){
   return isWeight(style.fontWeight)?style.fontWeight:style.bold?700:400
@@ -16,7 +21,7 @@ const generic = /^(sans-serif|serif|monospace|cursive|fantasy|system-ui|ui-serif
 // including quoted names that contain punctuation.
 export function familyParts(value:string){
   return (value.match(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^,]+/g)??[])
-    .map(v=>v.trim().replace(/^(["'])(.*)\1$/,'$2').replace(/\\(["'\\])/g,'$1')).filter(Boolean)
+    .map(v=>v.trim().replace(/^(["'])(.*)\1$/,'$2').replace(/\\(["'\\])/g,'$1')).filter(Boolean).map(resolveBundledFamily)
 }
 export function primaryFamily(value:string){return familyParts(value)[0]||'Microsoft YaHei UI'}
 export function fontStack(value:string){
@@ -33,8 +38,9 @@ export function canvasFont(style:FontStyle,px:number){
 // Do not hold up playback for a complete Windows catalog query.
 const pending = new Map<string,Promise<void>>()
 export function ensureFont(style:FontStyle):Promise<void>|undefined {
-  if(typeof document==='undefined'||!document.fonts||!style.fontFamily.includes('Source Han'))return
-  const face=builtins.find(b=>familyParts(style.fontFamily).includes(b.family))
+  if(typeof document==='undefined'||!document.fonts||!/Source[ -]?Han|思源/i.test(style.fontFamily))return
+  const families=familyParts(style.fontFamily)
+  const face=builtins.find(b=>families.includes(b.family))
   if(!face)return
   let work=pending.get(face.family)
   if(!work){

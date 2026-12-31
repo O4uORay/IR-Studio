@@ -19,7 +19,7 @@ public sealed partial class DesktopBridge
         if(!LocalProject(path))throw new FileNotFoundException();
         path=Path.GetFullPath(path);
         if(path.EndsWith(".ircut",StringComparison.OrdinalIgnoreCase)){
-            var project=await _cut.ProjectAsync(_window.CutOwner(),"cutOpen",default,path);
+            var project=await _cut.Value.ProjectAsync(_window.CutOwner(),"cutOpen",default,path);
             await _window.OpenCutWindow(JsonSerializer.SerializeToElement(new{project}));
         }else await OpenPrismProject(path);
     }

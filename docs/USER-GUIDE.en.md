@@ -2,9 +2,9 @@
 
 [简体中文](USER-GUIDE.zh-CN.md) · **English** · [繁體中文](USER-GUIDE.zh-Hant.md) · [日本語](USER-GUIDE.ja.md)
 
-> **Stable 1.0.0** · This guide covers version 1.0.0 for Windows x64. The app is available in Simplified Chinese and English. A separate section previews version 1.2.
+> **IR Studio 1.2.0** · Windows x64 · 简体中文 / English / 繁體中文 / 日本語
 
-[IR Studio](../README.en.md) · [Download 1.0.0](https://github.com/O4uORay/IR-Studio/releases/tag/v1.0.0) · [Interactive site](https://o4uoray.github.io/IR-Studio/?lang=en) · [Explore the 1.2 preview](#preview-12)
+[What’s new](#new-12)
 
 <a id="guide-index"></a>
 
@@ -51,7 +51,7 @@
 - [Backups, migration and cache](#storage)
   - [Update or change locations](#updates)
 - [Troubleshooting and feedback](#help)
-- [What’s coming in 1.2](#preview-12)
+- [What’s new in 1.2.0](#new-12)
 
 <a id="start"></a>
 
@@ -61,7 +61,7 @@ For a first try, make a folder with copies of a few photos and a short video wit
 
 In the app, expand Notebook in the sidebar and open Bookshelf to find this guide. Select a chapter in Contents. On a narrow window, open Contents first. Click an illustration to enlarge it and press Esc to close it. Use Bookshelf at the top left to return.
 
-Press Ctrl+F to find text. Enter moves to the next match and Shift+Enter to the previous one. Try “ripple delete”, “drafts” or “no sound”. Use the language button at the top of the reader to switch between English and Chinese.
+Press Ctrl+F to find text. Enter moves to the next match and Shift+Enter to the previous one. Try “ripple delete”, “drafts” or “no sound”. Use the language button at the top of the reader to choose a reading language.
 
 <a id="setup"></a>
 
@@ -365,7 +365,7 @@ To organize albums, add tracks to Music. Open Artists and albums to check artist
 
 Local, embedded and cached lyrics can work offline. If a match is missing, check the title and artist before choosing an online lookup. It sends your query to a provider. For timing issues, check for a live version, a cover or a different recording length.
 
-Check Preferences → Music & tray for what happens when the main window closes. To exit fully, check the IR menu in the Windows notification area.
+In Preferences → General → When closing IR, choose whether to quit, minimize to the system tray or stay in the tray only while music is playing. You can also reach this setting from Music & tray → Go to General. To quit just this once, right-click the IR icon in the Windows notification area and select Quit IR.
 
 <a id="snap"></a>
 
@@ -416,6 +416,8 @@ Open Desktop widgets to add the Island, calendar, events, tasks, notes, annivers
 Hover over the Island to expand it. The × at the right hides the Island alone, even when locked. Finish any pending edit first. Reopen it from Desktop widgets.
 
 Events, notes and track information may appear on the desktop. Hide unnecessary widgets before presenting or sharing your screen.
+
+If you keep desktop widgets open when closing the main window, IR stays in the tray while any widget is visible, even without music playing. To close the widgets with IR, select Quit IR Studio completely in Preferences → General. If it was already selected before upgrading, select it again to confirm. IR keeps your widget layout and preferences.
 
 <a id="draw"></a>
 
@@ -506,10 +508,11 @@ Missing or outdated guide? Use the restore guide command in Preferences → Abou
 If a problem persists, note your version, steps, expected result and what happened. Create a local diagnostic report in About, then inspect it before deciding whether to send it. Contact the author or report an issue. Remove private paths, accounts, QR codes, tokens and personal media before posting publicly.
 
 <a id="preview-12"></a>
+<a id="new-12"></a>
 
-## What’s coming in 1.2
+## What’s new in 1.2.0
 
-> Version 1.2 is a preview. These features are not included in the current 1.0.0 download.
+> New features and upgrade guide
 
 ### Import files and folders together
 
@@ -539,8 +542,8 @@ Enable the AI assistant and MCP or desktop widgets and the Island separately. Ch
 
 ### Upgrade and uninstall
 
-After the 1.2 release, the first upgrade from an installed copy of 1.0.0 will require running the new installer manually. Back up your data and originals, exit IR completely and verify the install location. For a portable copy, extract to a separate folder and keep the old one.
+To upgrade an installed copy of 1.0.0, run the new installer manually. Back up your data and originals, exit IR completely and verify the install location. For a portable copy, extract to a separate folder and keep the old one.
 
-In-app updates are still being tested. No public 1.2 installer is available. The new uninstaller keeps data by default. A full removal permanently deletes everything in the installation folder. Move personal files out first and review any external data or cache folders you select.
+Download updates from GitHub for this release. Uninstall keeps data by default. Full removal permanently deletes the entire installation folder. Move personal files out first. External data and cache folders are removed only if explicitly selected.
 
 [Back to contents](#guide-index) · [IR Studio](../README.en.md)

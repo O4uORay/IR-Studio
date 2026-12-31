@@ -1,6 +1,7 @@
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
 import { Fragment, memo, useLayoutEffect, useRef } from 'react'
 import {manageWidgets} from '../../widgets/WidgetRuntime'
+import {useStudioFeature} from '../../hooks/useStudioFeature.ts'
 import { LayoutGrid, Minus, Moon, Square, Sun, X } from 'lucide-react'
 import { GeminiTitlebarSkinButton } from '../../themes/GeminiSkinSwitcher'
 import { BrandMark06 } from '../../themes/BrandMark06'
@@ -48,6 +49,7 @@ export const CanvasTitleBar = memo(function CanvasTitleBar({
   onSelectSkin
 }: CanvasTitleBarProps) {
   useUiLocale()
+  const widgetsEnabled=useStudioFeature('widgets')
 
   const titlebar = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -151,11 +153,13 @@ export const CanvasTitleBar = memo(function CanvasTitleBar({
             · {itemCount}
           </span>
         )}
+        {widgetsEnabled&&<>
         <span className="cs-titlebar-sep" aria-hidden="true" />
         <button className="cs-icon-btn dw-launch" type="button" data-widget-launch data-no-drag
           title={ui('桌面小组件')} aria-label={ui('桌面小组件')} onClick={manageWidgets}>
           <LayoutGrid size={15} strokeWidth={1.7}/>
         </button>
+        </>}
       </nav>
 
       <div className="cs-titlebar-right cs-titlebar-pill" data-no-drag>

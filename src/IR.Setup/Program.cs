@@ -10,8 +10,6 @@ using System.Net;
 [assembly:AssemblyCompany("Ray")]
 [assembly:AssemblyCopyright("Copyright © 2026 Ray")]
 [assembly:AssemblyProduct("IR Studio")]
-[assembly:AssemblyVersion("1.0.0.0")]
-[assembly:AssemblyFileVersion("1.0.0.0")]
 
 namespace IR.Setup {
     static class Program {
@@ -20,8 +18,11 @@ namespace IR.Setup {
 #if QA
             return Test.Run(args);
 #else
-            bool en=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName!="zh";
+            string language=SetupText.Resolve(System.Globalization.CultureInfo.CurrentUICulture.Name);
             try {
+#if !MANAGER
+                if(args.Length>0 && args[0]=="--apply-update")return UpdateMode.Run(args);
+#endif
                 var shell=new Distribution();
                 string target=shell.Registered();
                 bool manager=false;
@@ -42,13 +43,13 @@ namespace IR.Setup {
                 Installer.Items.Add(new PackageEntry{Name=Installer.Remove,Size=0});
 #endif
                 using(var mutex=new Mutex(true,@"Local\IRStudio.A01.PreviewSetup",out bool first)){
-                    if(!first){MessageBox.Show(en?"IR Studio Setup is already open.":"IR 安装程序已经打开。");return 2;}
+                    if(!first){MessageBox.Show(SetupText.Get("alreadyOpen",language));return 2;}
                     var app=new Application();
-                    return app.Run(new SetupWindow(shell,target,en,manager));
+                    return app.Run(new SetupWindow(shell,target,language,manager));
                 }
             }
             catch(Exception e){
-                MessageBox.Show((en?"Setup could not start. Run the original installer again.":"无法启动，请重新运行原安装包。")+"\n"+e.GetType().Name,"IR Studio");
+                MessageBox.Show(SetupText.Get("cannotStart",language)+"\n"+e.GetType().Name,"IR Studio");
                 return 1;
             }
 #endif

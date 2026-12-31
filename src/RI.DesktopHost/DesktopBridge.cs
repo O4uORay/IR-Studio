@@ -138,7 +138,12 @@ public sealed partial class DesktopBridge
     internal DesktopBridge(MainWindow window, LyricsFetchService lyricsFetch)
     {
         _window = window;
-        if (window != null) window.Closed += (_, _) => { _cut.Shutdown(); PersonCutout.Shutdown(); Forge.Cancel(); };
+        if (window != null) window.Closed += (_, _) =>
+        {
+            if (_cut.IsValueCreated) _cut.Value.Shutdown();
+            PersonCutout.Shutdown();
+            Forge.Cancel();
+        };
         _lyricsFetch = lyricsFetch;
         _videoExport = new VideoMediaExportService(
             _library,
@@ -206,68 +211,25 @@ public sealed partial class DesktopBridge
             : _thumbnails.GetOrCreateThumbnail(path, size, verify, cancellation);
     }
 
-    private readonly PhoneImportService _phoneImport = new(Dimensions);
-    private readonly SemaphoreSlim _syncGate = new(1);
-    private readonly SemaphoreSlim _videoMetaGate = new(2, 2);
-    private IrSyncServer? _sync;
-
-    private async Task<bool> ExportIrSyncApk()
-    {
-        var dialog = new Microsoft.Win32.SaveFileDialog
-        {
-            Title = global::IRSnap.InterfaceLanguage.Text("导出 IR Sync 安装包", "Export IR Sync installer"),
-            FileName = IrSyncServer.ApkFileName,
-            DefaultExt = ".apk",
-            Filter = global::IRSnap.InterfaceLanguage.Text("Android 安装包 (*.apk)|*.apk", "Android package (*.apk)|*.apk")
-        };
-        if (dialog.ShowDialog(_window) != true) return false;
-        using var apk = IrSyncServer.OpenApk();
-        await using var output = new FileStream(dialog.FileName, FileMode.Create, FileAccess.Write, FileShare.None);
-        await apk.CopyToAsync(output);
-        return true;
-    }
-
-    private async Task<IrSyncConnection> StartIrSync(string sessionId)
-    {
-        await _syncGate.WaitAsync();
-        try
-        {
-            if (_sync is not null) await _sync.DisposeAsync();
-            _sync = null;
-            // Keep isolated UI tests on loopback, never on the user's LAN.
-            var server = await IrSyncServer.Start(_phoneImport, sessionId,
-                App.TestRunUsesIsolatedData ? System.Net.IPAddress.Loopback : null);
-            _sync = server;
-            return server.Connection;
-        }
-        finally { _syncGate.Release(); }
-    }
-
-    internal async Task<IrSyncStatus?> StopIrSync(string? sessionId)
-    {
-        await _syncGate.WaitAsync();
-        try
-        {
-            var server = _sync;
-            if (server is null || sessionId is not null && server.Id != sessionId) return null;
-            _sync = null;
-            await server.DisposeAsync();
-            return server.Status;
-        }
-        finally { _syncGate.Release(); }
-    }
-
-    internal void StopPhoneImport()
-    {
-        _phoneImport.CancelWireless();
-        _phoneImport.Cancel();
-        _ = StopIrSync(null);
-    }
-
     internal readonly ImageForge Forge = new();
-    private readonly DedupeSession _dedupe = new();
-    private readonly VideoStudioService _videoStudio = new();
-    private readonly CutService _cut = new();
+    private readonly Lazy<DedupeSession> _dedupe = new(() => new DedupeSession());
+    internal static HashSet<long> DedupePrivacy(Microsoft.Data.Sqlite.SqliteConnection db,Microsoft.Data.Sqlite.SqliteTransaction? tx)
+        => PrivateMedia(db,tx);
+    private readonly SemaphoreSlim _videoMetaGate = new(2, 2);
+
+    private static InvalidOperationException UnknownOperation(string method) =>
+        new(global::IRSnap.NativeStrings.Format("未知操作：{0}", method));
+
+    internal void StopBackgroundWork()
+    {
+        CancelImport();
+        DisposePicker();
+        StopLibraryWatcher();
+        StopNotebookAlarmDaemon();
+        CancelPendingLyricsRequests();
+        StopPhoneImport();
+        if (_dedupe.IsValueCreated) _dedupe.Value.Cancel();
+    }
 
     public async Task<object?> InvokeAsync(string method, JsonElement args)
     {
@@ -295,31 +257,6 @@ public sealed partial class DesktopBridge
             case "forgeProbe": return await Forge.Init(false);
             case "forgeCancel": return Forge.Cancel();
             case "forgeItem": return await Forge.Run(args);
-            case "cutLayoutLoad":
-            {
-                var raw = _settings.Get("CutPanelLayout");
-                if (string.IsNullOrEmpty(raw)) return null;
-                return JsonSerializer.Deserialize<JsonElement>(raw);
-            }
-            case "cutLayoutSave":
-            {
-                var layout = new { bin = args.GetProperty("bin").GetBoolean(), panel = args.GetProperty("panel").GetBoolean(),
-                    curve = args.GetProperty("curve").GetBoolean(),
-                    left = Math.Clamp(args.GetProperty("left").GetInt32(),206,520),
-                    right = Math.Clamp(args.GetProperty("right").GetInt32(),206,520),
-                    curveWidth = Math.Clamp(args.GetProperty("curveWidth").GetInt32(),155,360) };
-                await Task.Run(() => _settings.Set("CutPanelLayout", JsonSerializer.Serialize(layout)));
-                return true;
-            }
-            case "cutTimelineHeight":
-                return await Task.Run(() => _settings.GetInt("CutTimelineHeight", 0));
-            case "setCutTimelineHeight":
-            {
-                var pixels = args.GetProperty("height").GetInt32();
-                if (pixels is < 155 or > 8192) throw new ArgumentOutOfRangeException("height");
-                await Task.Run(() => _settings.SetInt("CutTimelineHeight", pixels));
-                return true;
-            }
             case "localDiagnostics": return await LocalDiagnostics.RequestAsync(args);
             case "cutoutRun":
                 return await PersonCutout.RunAsync(RequiredString(args, "path"), RequiredString(args, "requestId"));
@@ -353,46 +290,6 @@ public sealed partial class DesktopBridge
             case "editorShortcutsImport":
             case "editorShortcutsExport":
                 return await EditorShortcutFiles.InvokeAsync(_window.ActiveEditorOwner(), method, args);
-            case "cutFrameSave":
-            case "cutFramePrism":
-            {
-                var toPrism = method == "cutFramePrism";
-                var add = !toPrism && OptionalBool(args, "library", false);
-                var output = await _window.Dispatcher.InvokeAsync(() =>
-                {
-                    var name = Path.GetFileNameWithoutExtension(RequiredString(args, "name"));
-                    foreach (var bad in Path.GetInvalidFileNameChars()) name = name.Replace(bad, '_');
-                    name = name.Trim().TrimEnd('.');
-                    if (name.Length == 0 || name.Length > 112) name = "IR Cut";
-                    if (toPrism)
-                    {
-                        var dir = Path.Combine(RI.Infrastructure.Data.DatabaseFactory.DataDirectory, "CreativeFrames");
-                        Directory.CreateDirectory(dir);
-                        return Path.Combine(dir, name + "-" + Guid.NewGuid().ToString("N")[..10] + ".png");
-                    }
-                    var save = new Microsoft.Win32.SaveFileDialog {
-                        Filter = "PNG|*.png", AddExtension = true, DefaultExt = ".png", FileName = name + ".png",
-                        Title = add ? global::IRSnap.InterfaceLanguage.Text("在已加入 IR 的素材文件夹中保存当前帧", "Save frame in a folder already added to IR") : global::IRSnap.InterfaceLanguage.Text("保存当前帧", "Save current frame")
-                    };
-                    if (add)
-                    {
-                        var root = _library.GetFolders().FirstOrDefault(f => f.IsEnabled && Directory.Exists(f.Path));
-                        if (root is null) throw new InvalidOperationException(global::IRSnap.InterfaceLanguage.Text("请先在 IR 中添加素材文件夹", "Add a media folder to IR first."));
-                        save.InitialDirectory = root.Path;
-                    }
-                    return save.ShowDialog(_window.CutOwner()) == true ? save.FileName : null;
-                });
-                if (output is null) return null;
-                var path = await Task.Run(() => ImageEditorStorage.WriteNewPng(output, RequiredString(args, "base64")));
-                if (toPrism)
-                {
-                    var asset = LocalPrismAsset(path);
-                    await _window.Dispatcher.InvokeAsync(()=>_window.OpenPrismWindow(JsonSerializer.SerializeToElement(new {asset}))).Task.Unwrap();
-                    return true;
-                }
-                var indexed = add && (await Task.Run(() => TryIndexExportedImage(path))).HasValue;
-                return new { path, indexed };
-            }
             case "creativePickImages":
             case "creativeStoreImage":
             case "creativeClipboardCurrent":
@@ -401,47 +298,21 @@ public sealed partial class DesktopBridge
             case "creativeReadImage":
             case "creativeSaveClipboardPng":
                 return await CreativeResources.InvokeAsync(_window.ActiveEditorOwner(),method,args);
-            case "cutProxy": return await _cut.ProxyAsync(args, p => MediaUrl(p));
-            case "cutProxyCancel": return _cut.CancelProxy(RequiredString(args,"requestId"));
-            case "cutProxyStatus": return _cut.ProxyStatus();
-            case "cutProxyClear": return _cut.ClearProxies();
-            case "cutPickMedia": return CutService.PickMedia(_window.CutOwner());
-            case "cutProbe": return await _cut.ProbeAsync(RequiredString(args, "path"), path => MediaUrl(path), _videoStudio);
-            case "cutPeaks":
-                return await _cut.PeaksAsync(RequiredString(args, "path"),
-                    args.TryGetProperty("waveChannels", out var waveChannels) ? waveChannels.GetInt32() : 0);
-            case "cutSave":
-            case "cutOpen":
-            case "cutAutosave":
-            case "cutRecover": return await _cut.ProjectAsync(_window.CutOwner(), method, args);
-            case "cutBegin":
-            case "cutFrame":
-            case "cutFinish":
-            case "cutCancel": return await _cut.ExportAsync(method == "cutBegin" ? _window.CutOwner() : _window, method, args);
             case "mediaAvailable": return await Task.Run(()=>VideoStudioService.ResolveTools().Ffprobe!=null);
             case "mediaComponent":
                 return await ManageMediaTools(args);
-            case "videoStudioStatus": return await _videoStudio.GetStatusAsync();
-            case "videoStudioPickMedia": return _videoStudio.PickMedia(_window, p => MediaUrl(p));
-            case "videoStudioProbe":
-            {
-                var path = args.TryGetProperty("assetId", out var aid) && aid.TryGetInt64(out var id)
-                    ? (_library.GetImageById(id)?.Path ?? "")
-                    : args.GetProperty("path").GetString() ?? "";
-                return await _videoStudio.ProbeAsync(path, p => MediaUrl(p));
-            }
-            case "videoStudioPickSrt": return _videoStudio.PickSrt(_window.CutOwner());
-            case "videoStudioSaveSrt": return _videoStudio.SaveSrt(
-                _window.CutOwner(),
-                args.TryGetProperty("name", out var nEl) ? nEl.GetString() ?? "subtitles.srt" : "subtitles.srt",
-                args.TryGetProperty("content", out var cEl) ? cEl.GetString() ?? "" : "");
-            case "videoStudioExport": return await _videoStudio.ExportAsync(_window, args);
-            case "videoStudioCancelExport": _videoStudio.CancelExport(); return true;
-            case "dedupeRun": return await _dedupe.Run(args);
-            case "dedupeProgress": return _dedupe.Progress();
-            case "dedupeCancel": _dedupe.Cancel(); return true;
-            case "dedupePrune": return _dedupe.Prune(args);
-            case "dedupePage": return _dedupe.Page(args, MediaUrl);
+            case "dedupeRun": return await _dedupe.Value.Run(args);
+            case "dedupeProgress": return _dedupe.Value.Progress();
+            case "dedupeCancel": _dedupe.Value.Cancel(); return true;
+            case "dedupePrune": return _dedupe.Value.Prune(args);
+            case "dedupePage": return _dedupe.Value.Page(args, MediaUrl);
+            case "dedupeGroups": return _dedupe.Value.Groups(args, MediaUrl);
+            case "dedupeMembers": return _dedupe.Value.Members(args, MediaUrl);
+            case "dedupeSelect": return await Task.Run(() => _dedupe.Value.Select(args));
+            case "dedupeReview": return await Task.Run(() => _dedupe.Value.Review(args, MediaUrl));
+            case "dedupeIgnore":
+            case "dedupeClearIgnored": return await Task.Run(() => _dedupe.Value.Ignore(args, method=="dedupeClearIgnored"));
+            case "dedupeTrash": return await _dedupe.Value.Trash(args);
             case "getUiSettings": return await (Interlocked.Exchange(ref _startupSettings, null) ?? Task.Run(ReadUiSettings));
             case "saveUiSettings":
             {
@@ -460,86 +331,7 @@ public sealed partial class DesktopBridge
             case "portableExport": case "portableOpen": case "portableCommit": case "portableCancel":
                 return await PortableAsync(method,args);
             case "saveBookImage": return await Task.Run(() => NotebookImages.Save(RequiredString(args,"name"),RequiredString(args,"base64")));
-            case "prismBundle":return await ExportPrismProject(args);
-            case "choosePrismBundle":{
-                var picker=new Microsoft.Win32.OpenFileDialog{Filter="IR Prism|*.irprism",CheckFileExists=true};
-                if(picker.ShowDialog(_window.ActiveEditorOwner())!=true)return false;
-                await LaunchProject(picker.FileName);return true;
-            }
             case "testOpenProject" when App.TestRunUsesIsolatedData:await LaunchProject(RequiredString(args,"path"));return true;
-            case "imageEditorOpen":
-                return await Task.Run(() =>
-                {
-                    var source = ResolveImageEditorSource(args);
-                    var sourceVersion = ImageEditorStorage.ReadSourceVersion(source);
-                    var recipe = ImageEditorStorage.Load(source, sourceVersion, out var projectVersion);
-                    var chainHeight = _settings.GetInt("PrismChainHeight", 0);
-                    return new { url = MediaUrl(source) + "&v=" + sourceVersion, sourceVersion, projectVersion, recipe, chainHeight };
-                });
-            case "setPrismChainHeight":
-            {
-                if (!args.TryGetProperty("height", out var height) || !height.TryGetInt32(out var value)
-                    || (value != 0 && (value < 114 || value > 320)))
-                    throw new ArgumentOutOfRangeException("height");
-                await Task.Run(() => _settings.SetInt("PrismChainHeight", value));
-                return true;
-            }
-            case "imageEditorSave":
-            {
-                var source = ResolveImageEditorSource(args);
-                var assetId = Long(args, "assetId");
-                var savedVersion = await Task.Run(() => ImageEditorStorage.Save(
-                    source,
-                    RequiredString(args, "sourceVersion"), RequiredString(args, "projectVersion"), args.GetProperty("recipe")));
-                NotifyPrismEvent("projectSaved", new { assetId, filePath = source, projectVersion = savedVersion });
-                return savedVersion;
-            }
-            case "imageEditorExport":
-            {
-                var source = ResolveImageEditorSource(args);
-                var assetId = Long(args, "assetId");
-                var sibling = ImageEditorStorage.ResolveSiblingPng(source, RequiredString(args, "fileName"));
-                var owner = _window.ActiveEditorOwner();
-                var destination = OptionalBool(args, "chooseLocation", false)
-                    ? ImageEditorStorage.PickPngDestination(owner, source, sibling)
-                    : sibling;
-                if (destination is null) return null;
-                var quickCopy = OptionalBool(args, "quickCopy", false) && !OptionalBool(args, "chooseLocation", false);
-                var written = await Task.Run(() =>
-                {
-                    var path = quickCopy ? MediaOutputPath.Available(Path.GetDirectoryName(destination)!,
-                        Path.GetFileNameWithoutExtension(destination), ".png") : destination;
-                    return ImageEditorStorage.WriteNewPng(path, RequiredString(args, "base64"));
-                });
-                var indexedId = quickCopy && assetId <= 0 ? null : await Task.Run(() => TryIndexExportedImage(written));
-                NotifyPrismEvent("imageExported", new { assetId, exportedPath = written, exportedAssetId = indexedId });
-                if (OptionalBool(args, "reportIndex", false)) return new { path = written, indexed = indexedId.HasValue };
-                return written;
-            }
-            case "imageEditorPickLocalFile":
-                return PickLocalImageForPrism(_window.ActiveEditorOwner());
-            case "imageEditorSession":
-                _window.SetImageEditorSession(RequiredBool(args, "open"));
-                return true;
-            case "imageEditorCloseReply":
-                _window.ImageEditorCloseReply(RequiredBool(args, "proceed"));
-                return true;
-            case "imageEditorPickLut":
-                return ImageEditorStorage.PickAndImportLut(_window.ActiveEditorOwner());
-            case "imageEditorLoadLut":
-                return await Task.Run(() => ImageEditorStorage.LoadCachedLut(RequiredString(args, "lutId")));
-            case "imageEditorLoadPresets":
-                return await Task.Run(ImageEditorStorage.LoadUserPresets);
-            case "imageEditorSavePresets":
-            {
-                if (!args.TryGetProperty("presets", out var presetsEl)) throw new ArgumentException(global::IRSnap.InterfaceLanguage.Text("缺少预设列表。", "Missing presets."));
-                var clonedPresets = presetsEl.Clone();
-                return await Task.Run(() => ImageEditorStorage.SaveUserPresets(clonedPresets));
-            }
-            case "imageEditorExportPreset":
-                return ImageEditorStorage.ExportPresetJson(_window.ActiveEditorOwner(), RequiredString(args, "name"), RequiredString(args, "json"));
-            case "imageEditorImportPreset":
-                return ImageEditorStorage.ImportPresetJson(_window.ActiveEditorOwner());
             case "artSession": _window.ArtSession(args.GetProperty("open").GetBoolean());return true;
             case "artCloseAck": _window.ArtCloseAck(args.GetProperty("saved").GetBoolean());return true;
             case "artBrushChoose": return ArtBrushLibrary.Choose(_window);
@@ -641,44 +433,6 @@ public sealed partial class DesktopBridge
                 }
                 finally { _videoMetaGate.Release(); }
             });
-            case "irSyncExportApk": return await ExportIrSyncApk();
-            case "irSyncStart": return await StartIrSync(RequiredString(args, "sessionId"));
-            case "irSyncStatus": return _sync is { } sync && sync.Id == RequiredString(args, "sessionId") ? sync.Status : null;
-            case "irSyncStop": return await StopIrSync(RequiredString(args, "sessionId"));
-            case "phoneSettings": return await Task.Run(_phoneImport.Settings);
-            case "phoneWirelessPair": return await Task.Run(() => _phoneImport.PairWireless(
-                RequiredString(args, "endpoint"), RequiredString(args, "code")));
-            case "phoneWirelessDiscover": return await Task.Run(_phoneImport.DiscoverWireless);
-            case "phoneWirelessConnect": return await Task.Run(() => _phoneImport.ConnectWireless(
-                OptionalBool(args, "reconnect", false) ? null : RequiredString(args, "endpoint")));
-            case "phoneWirelessLink": return await Task.Run(() => _phoneImport.LinkWireless(
-                RequiredString(args, "deviceId"), RequiredString(args, "legacyId")));
-            case "phoneWirelessCancel": _phoneImport.CancelWireless(); return true;
-            case "phoneDevices": return await _phoneImport.Devices(RequiredString(args, "mode"));
-            case "phoneScan":
-                _phoneImport.StartScan(new PhoneScanOptions(RequiredString(args, "mode"), RequiredString(args, "deviceId"),
-                    RequiredString(args, "deviceName"), OptionalBool(args, "downloads", false)));
-                return _phoneImport.Current;
-            case "phoneImport": _phoneImport.StartImport(StringArray(args, "albums")); return _phoneImport.Current;
-            case "phoneAlbumPreview": return await _phoneImport.GetAlbumPreviewsAsync(
-                RequiredString(args, "albumPath"),
-                (int)Math.Clamp(Long(args, "limit") is > 0 and var lim ? lim : 3, 1, 3));
-            case "phonePreviewCancel": _phoneImport.CancelPreviews(); return true;
-            case "phoneRemoveAlbum": return await Task.Run(() => _phoneImport.RemoveAlbum(
-                RequiredString(args, "key"), OptionalBool(args, "deleteCopies", false)));
-            case "phoneProgress": return _phoneImport.Current;
-            case "phoneCancel": _phoneImport.Cancel(); return _phoneImport.Current;
-            case "phoneChooseAdb":
-            {
-                var dialog = new Microsoft.Win32.OpenFileDialog { Title = global::IRSnap.InterfaceLanguage.Text("选择本机 adb.exe", "Choose adb.exe"), Filter = global::IRSnap.InterfaceLanguage.Text("Android 调试桥|adb.exe", "Android Debug Bridge|adb.exe") };
-                return dialog.ShowDialog(_window) == true ? await Task.Run(() => _phoneImport.SetAdbPath(dialog.FileName)) : null;
-            }
-            case "phoneResetAdb": return await Task.Run(() => _phoneImport.SetAdbPath(""));
-            case "phoneChooseDestination":
-            {
-                var dialog = new Microsoft.Win32.OpenFolderDialog { Title = global::IRSnap.InterfaceLanguage.Text("选择导入位置（将在该位置新建 Phone）", "Choose import location for Phone") };
-                return dialog.ShowDialog(_window) == true ? await Task.Run(() => _phoneImport.SetDestination(dialog.FolderName)) : null;
-            }
             case "mediaCacheStatus": return await Task.Run(() => MediaCacheSettings.Inspect(false));
             case "mediaCacheReset": return await Task.Run(MediaCacheSettings.Reset);
             case "mediaCacheClear": return await Task.Run(() => MediaCacheSettings.Inspect(true));
@@ -690,8 +444,8 @@ public sealed partial class DesktopBridge
             // Discovery is read-only. No generic dispatch, path or SQL parameter.
             case "localCapabilities": return new {
                 schema=1, version=typeof(DesktopBridge).Assembly.GetName().Version?.ToString(),
-                transport="in-process", externalServer=_window.McpRunning,
-                galleryMcp=new {available=true,transport="streamable-http",approval="local",tools=new[]{"ir_status","ir_search","ir_inspect","ir_preview","ir_albums","ir_organize"}},
+                transport="in-process", externalServer=_window?.McpRunning==true,
+                galleryMcp=new {available=_window?.AssistantEnabled==true,transport="streamable-http",approval="local",tools=new[]{"ir_status","ir_search","ir_inspect","ir_preview","ir_albums","ir_organize"}},
                 queries=new[]{"snapshot","search","mediaInfo","notebook","shelf","phoneStatus","musicOptions"},
                 previews=new[]{"authorizedCanvas","sketchLayers","imageEdit","cutFrame"},
                 edits=new[]{"annotations","cutBatch"}, maxPage=100, maxPreviewEdge=2048,
@@ -786,19 +540,17 @@ public sealed partial class DesktopBridge
                 return true;
             }
             case "trashAsset":
-            {
-                var hidePath = RequiredString(args, "path");
-                await Task.Run(() => _library.HideImage(hidePath));
-                return true;
-            }
             case "restoreAsset":
             {
-                var restorePath = RequiredString(args, "path");
-                await Task.Run(() => _library.UnhideImage(restorePath));
+                var path = RequiredString(args, "path");
+                await Task.Run(() =>
+                {
+                    if (method == "trashAsset") _library.HideImage(path);
+                    else _library.UnhideImage(path);
+                });
                 return true;
             }
             case "deleteAssetFile": return await DeleteAssetFileAsync(RequiredPositiveLong(args, "assetId"), OptionalBool(args, "permanent", false));
-            case "checkStableRelease": return await ReleaseChecks.Check();
             case "releaseInfo": return ReleaseIdentity.Read();
             case "openReleasePage": return ReleaseIdentity.Open(RequiredString(args, "page"));
             case "copyText": System.Windows.Clipboard.SetText(String(args,"text") ?? ""); return true;
@@ -884,7 +636,15 @@ public sealed partial class DesktopBridge
             case "windowResize": return BeginWindowResize(RequiredString(args, "direction"));
             case "startWindowDrag":
             case "windowDrag": return _window.BeginNativeWindowDrag();
-            default: throw new InvalidOperationException((global::IRSnap.InterfaceLanguage.English ? $"Unknown operation · {method}" : $"未知操作：{method}"));
+            // Route by domain only after the exact host operations (cutout, cutFromViewer, etc.).
+            // Each handler accepts only its own explicit operation names.
+            case string key when key.StartsWith("phone", StringComparison.Ordinal) || key.StartsWith("irSync", StringComparison.Ordinal):
+                return await InvokePhoneAsync(method, args);
+            case string key when key is "setCutTimelineHeight" || key.StartsWith("cut", StringComparison.Ordinal) || key.StartsWith("videoStudio", StringComparison.Ordinal):
+                return await InvokeVideoAsync(method, args);
+            case string key when key is "prismBundle" or "choosePrismBundle" or "setPrismChainHeight" || key.StartsWith("imageEditor", StringComparison.Ordinal):
+                return await InvokePrismAsync(method, args);
+            default: throw UnknownOperation(method);
         }
     }
 
@@ -1414,15 +1174,47 @@ public sealed partial class DesktopBridge
         }
     }
 
+    // The front end normalizes numeric ranges. Only accept recognized scalar
+    // settings here; a preset file or a nested object is never a UI preference.
+    private static bool ValidWallEffects(JsonElement section)
+    {
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var field in section.EnumerateObject())
+        {
+            if (!keys.Add(field.Name)) return false;
+            var valid = field.Name switch
+            {
+                "wallBlur" or "magneticSnapEnabled" or "velocityTiltEnabled" or "enableHoverTilt" or "orbitAutoReturn"
+                    => field.Value.ValueKind is JsonValueKind.True or JsonValueKind.False,
+                "stageDimStrength" or "maxOuterShade" or "fisheyeStrength" or "domeCurvature" or "wallDensity" or
+                "maxVisibleCards" or "snapStiffness" or "hoverTiltMaxDeg" or "friction"
+                    => field.Value.ValueKind == JsonValueKind.Number && field.Value.TryGetDouble(out var n) && double.IsFinite(n),
+                _ => false
+            };
+            if (!valid) return false;
+        }
+        return keys.Count > 0;
+    }
+
     private async Task SaveUiSettingsAsync(JsonElement patch)
     {
         if (patch.ValueKind != JsonValueKind.Object) throw new ArgumentException(global::IRSnap.InterfaceLanguage.Text("界面设置必须是对象。", "Expected a settings object."));
         var validated = new List<(string Name, JsonElement Value)>();
         foreach (var section in patch.EnumerateObject())
         {
-            if (section.Name is not ("background" or "layout" or "folders" or "privacy" or "cardSizes" or "sidebar" or "typography" or "audioCovers" or "mediaDims" or "motion" or "bentoLayoutsV2" or "focalPoints" or "assetNotes" or "imageCharactersV1" or "cardFitModes" or "phoneAlbumOrderV1" or "categoryAlbumsV1" or "mediaCategoryTreeV1" or "mediaPlayer" or "videoPlayback" or "viewerPreferences" or "cardDisplay" or "notebookV1" or "bookshelfV1" or "bookPositionsV1" or "bookSoundV1" or "bookInkV1" or "hotkeysV1" or "accentThemeV1" or "geminiSkinV1" or "mellowConfigV1" or "addFlowV1")
+            if (section.Name is not ("background" or "layout" or "folders" or "privacy" or "cardSizes" or "sidebar" or "typography" or "audioCovers" or "mediaDims" or "motion" or "bentoLayoutsV2" or "focalPoints" or "assetNotes" or "imageCharactersV1" or "cardFitModes" or "phoneAlbumOrderV1" or "categoryAlbumsV1" or "mediaCategoryTreeV1" or "mediaPlayer" or "videoPlayback" or "viewerPreferences" or "cardDisplay" or "notebookV1" or "bookshelfV1" or "bookPositionsV1" or "bookSoundV1" or "bookInkV1" or "hotkeysV1" or "accentThemeV1" or "geminiSkinV1" or "mellowConfigV1" or "addFlowV1" or "pickerViewV1" or "wallEffectsV1" or "wallControlsV1")
                 || section.Value.ValueKind != JsonValueKind.Object)
                 throw new ArgumentException(global::IRSnap.InterfaceLanguage.Text("未知或无效的界面设置分组。", "Unknown or invalid settings section."));
+            if (section.Name == "pickerViewV1" && (!section.Value.TryGetProperty("mode", out var pickerMode) ||
+                pickerMode.ValueKind != JsonValueKind.String || pickerMode.GetString() is not ("list" or "grid") ||
+                section.Value.EnumerateObject().Count() != 1))
+                throw new ArgumentException(global::IRSnap.InterfaceLanguage.Text("无效的素材选择器视图。", "Invalid picker view."));
+            if (section.Name == "wallControlsV1" && (!section.Value.TryGetProperty("expanded", out var expanded) ||
+                expanded.ValueKind is not (JsonValueKind.True or JsonValueKind.False) ||
+                section.Value.EnumerateObject().Count() != 1))
+                throw new ArgumentException(global::IRSnap.InterfaceLanguage.Text("无效的照片墙控件设置。", "Invalid photo wall control preference."));
+            if (section.Name == "wallEffectsV1" && !ValidWallEffects(section.Value))
+                throw new ArgumentException(global::IRSnap.InterfaceLanguage.Text("无效的照片墙设置。", "Invalid photo wall preference."));
             validated.Add((section.Name, section.Value.Clone()));
         }
 
@@ -1453,7 +1245,7 @@ public sealed partial class DesktopBridge
                     {
                         settings.TryGetValue(name, out var original);
                         // These groups contain preferences, so retain properties older or newer builds own.
-                        if (name is "layout" or "folders" or "background" or "privacy" or "sidebar" or "typography" or "motion" or "mediaPlayer" or "videoPlayback" or "viewerPreferences" or "cardDisplay"
+                        if (name is "layout" or "folders" or "background" or "privacy" or "sidebar" or "typography" or "motion" or "mediaPlayer" or "videoPlayback" or "viewerPreferences" or "cardDisplay" or "wallEffectsV1"
                             && settings.TryGetValue(name, out var previous) && previous.ValueKind == JsonValueKind.Object)
                         {
                             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
@@ -1486,7 +1278,7 @@ public sealed partial class DesktopBridge
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Title = global::IRSnap.InterfaceLanguage.Text("选择背景图片或视频", "Choose background image or video"),
-            Filter = (global::IRSnap.InterfaceLanguage.English ? $"Images and videos|{BackgroundImages};{BackgroundVideos}|Images|{BackgroundImages}|Videos|{BackgroundVideos}" : $"图片与视频|{BackgroundImages};{BackgroundVideos}|图片|{BackgroundImages}|视频|{BackgroundVideos}"),
+            Filter = (global::IRSnap.NativeStrings.Format("图片与视频|{0};{1}|图片|{0}|视频|{1}", BackgroundImages, BackgroundVideos)),
             CheckFileExists = true,
             Multiselect = false
         };
@@ -1518,7 +1310,7 @@ public sealed partial class DesktopBridge
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Title = global::IRSnap.InterfaceLanguage.Text("选择音频封面图片", "Choose cover image"),
-            Filter = (global::IRSnap.InterfaceLanguage.English ? $"Images|{BackgroundImages}|All files|*.*" : $"图片|{BackgroundImages}|所有文件|*.*"),
+            Filter = (global::IRSnap.NativeStrings.Format("图片|{0}|所有文件|*.*", BackgroundImages)),
             CheckFileExists = true,
             Multiselect = false
         };
@@ -1661,7 +1453,7 @@ public sealed partial class DesktopBridge
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
             Title = global::IRSnap.InterfaceLanguage.Text("从电脑选择笔记本参考图片（不会导入主图库）", "Choose local references without importing"),
-            Filter = (global::IRSnap.InterfaceLanguage.English ? $"Images|{NotebookRefImagesFilter}" : $"图片文件|{NotebookRefImagesFilter}"),
+            Filter = (global::IRSnap.NativeStrings.Format("图片文件|{0}", NotebookRefImagesFilter)),
             CheckFileExists = true,
             Multiselect = true
         };
@@ -1861,7 +1653,7 @@ public sealed partial class DesktopBridge
         string? ReadField(string name)
         {
             if (!args.TryGetProperty(name, out var field) || field.ValueKind != JsonValueKind.String)
-                throw new ArgumentException((global::IRSnap.InterfaceLanguage.English ? $"Missing track field · {name}" : $"缺少歌曲信息字段：{name}"));
+                throw new ArgumentException((global::IRSnap.NativeStrings.Format("缺少歌曲信息字段：{0}", name)));
             var value = string.Concat(field.GetString()!.Select(c => char.IsControl(c) ? ' ' : c)).Trim();
             if (value.Length > 200) throw new ArgumentException(global::IRSnap.InterfaceLanguage.Text("歌曲信息最多 200 个字符。", "Track details limited to 200 characters."));
             return value.Length == 0 ? null : value;
@@ -2020,7 +1812,7 @@ public sealed partial class DesktopBridge
             var code = SHFileOperationW(ref op);
             if (code != 0 || op.fAnyOperationsAborted || File.Exists(fullPath))
             {
-                throw new IOException((global::IRSnap.InterfaceLanguage.English ? $"Recycle Bin error {code} · {Path.GetFileName(fullPath)}" : $"移入系统回收站失败（错误码 {code}）：{Path.GetFileName(fullPath)}"));
+                throw new IOException((global::IRSnap.NativeStrings.Format("移入系统回收站失败（错误码 {0}）：{1}", code, Path.GetFileName(fullPath))));
             }
         }
 
@@ -2421,13 +2213,13 @@ public sealed partial class DesktopBridge
         return $"https://ir-media.local/asset?path={Uri.EscapeDataString(raw)}{(thumb is null ? "" : "&thumb=" + thumb)}{(version is null ? "" : "&v=" + version)}";
     }
 
-    private static string RequiredString(JsonElement args,string name) => String(args,name) is { Length: >0 } value ? value : throw new ArgumentException((global::IRSnap.InterfaceLanguage.English ? $"Missing argument · {name}" : $"缺少参数：{name}"));
+    private static string RequiredString(JsonElement args,string name) => String(args,name) is { Length: >0 } value ? value : throw new ArgumentException((global::IRSnap.NativeStrings.Format("缺少参数：{0}", name)));
     private static string? String(JsonElement args,string name) => args.ValueKind == JsonValueKind.Object && args.TryGetProperty(name,out var p) && p.ValueKind != JsonValueKind.Null ? p.GetString() : null;
     private static bool RequiredBool(JsonElement args, string name)
         => args.ValueKind == JsonValueKind.Object && args.TryGetProperty(name, out var value)
            && value.ValueKind is JsonValueKind.True or JsonValueKind.False
             ? value.GetBoolean()
-            : throw new ArgumentException((global::IRSnap.InterfaceLanguage.English ? $"Missing Boolean · {name}" : $"缺少布尔参数：{name}"));
+            : throw new ArgumentException((global::IRSnap.NativeStrings.Format("缺少布尔参数：{0}", name)));
 
     private static bool OptionalBool(JsonElement args, string name, bool fallback)
         => args.ValueKind == JsonValueKind.Object && args.TryGetProperty(name, out var value)
@@ -2440,7 +2232,7 @@ public sealed partial class DesktopBridge
     private static long RequiredPositiveLong(JsonElement args,string name)
     {
         var value = Long(args,name);
-        return value > 0 ? value : throw new ArgumentException((global::IRSnap.InterfaceLanguage.English ? $"Value must be positive · {name}" : $"参数必须大于 0：{name}"));
+        return value > 0 ? value : throw new ArgumentException((global::IRSnap.NativeStrings.Format("参数必须大于 0：{0}", name)));
     }
     private static long? NullableLong(JsonElement args,string name) => args.ValueKind == JsonValueKind.Object && args.TryGetProperty(name,out var p) && p.TryGetInt64(out var value) ? value : null;
     private static IReadOnlyList<string> StringArray(JsonElement args,string name) => args.ValueKind == JsonValueKind.Object && args.TryGetProperty(name,out var p) && p.ValueKind == JsonValueKind.Array ? p.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>();

@@ -110,7 +110,7 @@ internal sealed class VideoStudioService
             TimeSpan.FromSeconds(15));
 
         if (code != 0 || string.IsNullOrWhiteSpace(stdout))
-            throw new InvalidOperationException((global::IRSnap.InterfaceLanguage.English ? $"FFprobe failed · {stderr.Trim()}" : $"FFprobe 解析视频失败：{stderr.Trim()}"));
+            throw new InvalidOperationException((global::IRSnap.NativeStrings.Format("FFprobe 解析视频失败：{0}", stderr.Trim())));
 
         using var doc = JsonDocument.Parse(stdout);
         double duration = 0;
@@ -449,7 +449,7 @@ internal sealed class VideoStudioService
             if (exitCode != 0 || !File.Exists(outputPath))
             {
                 var tail = stderr.Length > 400 ? stderr[^400..] : stderr;
-                throw new InvalidOperationException((global::IRSnap.InterfaceLanguage.English ? $"FFmpeg failed ({exitCode}) · {tail.Trim()}" : $"FFmpeg 视频导出失败 (exit={exitCode})：{tail.Trim()}"));
+                throw new InvalidOperationException((global::IRSnap.NativeStrings.Format("FFmpeg 视频导出失败 (exit={0})：{1}", exitCode, tail.Trim())));
             }
 
             var info = new FileInfo(outputPath);
@@ -524,7 +524,7 @@ internal sealed class VideoStudioService
         catch (OperationCanceledException)
         {
             try { proc.Kill(entireProcessTree: true); } catch { }
-            throw new TimeoutException((global::IRSnap.InterfaceLanguage.English ? $"Timed out · {Path.GetFileName(exe)}" : $"外部命令执行超时：{Path.GetFileName(exe)}"));
+            throw new TimeoutException((global::IRSnap.NativeStrings.Format("外部命令执行超时：{0}", Path.GetFileName(exe))));
         }
         return (proc.ExitCode, await outTask, await errTask);
     }

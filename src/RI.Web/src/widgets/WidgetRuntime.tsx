@@ -1,3 +1,4 @@
+import { startupIdle } from '../utils/startupIdle.ts'
 import {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react'
 import {invoke} from '../bridge'
 import {tr as ui,useInterfaceLanguage} from '../utils/uiLanguage'
@@ -113,10 +114,15 @@ export function WidgetRuntime({navigate,toast,dark,library,mellow}:{mellow:Mello
   const failure=()=>toast(ui('小组件更新失败，请检查本地存储'))
   async function request(op:string,patch:Record<string,unknown>={}){
     const result=await send<Layout>(op,patch)
+    // An unavailable optional host must not replace a valid layout with null.
+    if (!Array.isArray(result?.items)) throw Error(ui('小组件更新失败，请检查本地存储'))
     set(result)
     return result
   }
   useEffect(()=>{
+    const restore = startupIdle.defer(() => {
+      void request('get').catch(()=>set({...empty,failed:true}))
+    })
     const handle=(event:Event)=>{
       const {action,data:p}=(event as CustomEvent<Message>).detail
       if(action==='sheet'){
@@ -170,7 +176,7 @@ export function WidgetRuntime({navigate,toast,dark,library,mellow}:{mellow:Mello
         return
       }
       if(document.querySelector('[data-journal-dirty="true"]')){toast(ui('请先保存或取消日志编辑'));return}
-      if(action==='manage'){manage({id:p.id});return}
+      if(action==='manage'){restore.run();manage({id:p.id});return}
       if(action==='note'&&note){
         openShelf(false);notes.openNote(p.note,{markRead:true});route.current()
       }else if(action==='day'||action==='quick'){
@@ -178,8 +184,10 @@ export function WidgetRuntime({navigate,toast,dark,library,mellow}:{mellow:Mello
       }
     }
     window.addEventListener('ir-widgets',handle)
-    void request('get').catch(()=>set({...empty,failed:true}))
-    return ()=>window.removeEventListener('ir-widgets',handle)
+    return ()=>{
+      restore.cancel()
+      window.removeEventListener('ir-widgets',handle)
+    }
   },[])
   const active=useMemo(()=>layout.hidden?[]:layout.items.filter(i=>i.visible),[layout])
   return <>

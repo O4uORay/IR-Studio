@@ -30,6 +30,18 @@ internal sealed class DesktopLyrics : Window
     private readonly DispatcherTimer hover = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(65) };
     private readonly Action toggleLock;
     private Window? unlockChip;
+    private readonly List<(Button Button, Func<string> Tip)> labels = new();
+
+    internal void ApplyNativeLanguage(bool playing)
+    {
+        Title = IRSnap.NativeStrings.Get("IR Music · 桌面歌词");
+        foreach (var (button,tip) in labels) button.ToolTip=tip();
+        Playback(playing);
+        if (unlockChip != null) {
+            unlockChip.Title = IRSnap.NativeStrings.Get("解锁桌面歌词");
+            if (unlockChip.Content is FrameworkElement chip) chip.ToolTip=unlockChip.Title;
+        }
+    }
     private Drawing.Rectangle chipBounds;
     private long holdUntil;
     private bool moving;
@@ -96,26 +108,27 @@ internal sealed class DesktopLyrics : Window
               </ControlTemplate.Triggers>
             </ControlTemplate>
             """);
-        Button Add(string label,string tip,Action action)
+        Button Add(string label,Func<string> tip,Action action)
         {
-            var btn = new Button { Template = template, Content = label, ToolTip = tip, Focusable = false,
+            var btn = new Button { Template = template, Content = label, ToolTip = tip(), Focusable = false,
                 Width = 32, Height = 30, FontSize = label.Length == 1 ? 16 : 12,
                 FontFamily = new System.Windows.Media.FontFamily(label.Length == 1 ? "Segoe MDL2 Assets" : "Segoe UI"),
                 Foreground = Brushes.White, Cursor = System.Windows.Input.Cursors.Hand };
             btn.Click += (_,_) => { if (!settings.Locked) action(); };
+            labels.Add((btn,tip));
             strip.Children.Add(btn);
             return btn;
         }
         void Shift(double seconds) { offset = Math.Clamp(offset+seconds,-30,30); Refresh(); }
-        Add("\uE8D6",global::IRSnap.InterfaceLanguage.Text("打开音乐台", "Open turntable"),()=>media("stage"));
-        Add("−0.5",global::IRSnap.InterfaceLanguage.Text("歌词提前半秒", "Lyrics 0.5 s earlier"),()=>Shift(.5));
-        Add("+0.5",global::IRSnap.InterfaceLanguage.Text("歌词延后半秒", "Lyrics 0.5 s later"),()=>Shift(-.5));
-        Add("\uE892",global::IRSnap.InterfaceLanguage.Text("上一首", "Previous track"),()=>media("prev"));
-        play = Add("\uE768",global::IRSnap.InterfaceLanguage.Text("播放", "Play"),()=>media("toggle"));
-        Add("\uE893",global::IRSnap.InterfaceLanguage.Text("下一首", "Next track"),()=>media("next"));
-        Add("\uE713",global::IRSnap.InterfaceLanguage.Text("歌词设置", "Lyric settings"),()=>media("settings"));
-        Add("\uE72E",global::IRSnap.InterfaceLanguage.Text("锁定并穿透，悬停歌词或右键托盘图标解锁", "Lock and pass clicks through. Hover over the lyrics or right-click the tray icon to unlock."),lockLyrics);
-        Add("\uE711",global::IRSnap.InterfaceLanguage.Text("隐藏桌面歌词", "Hide desktop lyrics"),hide);
+        Add("\uE8D6",()=>global::IRSnap.InterfaceLanguage.Text("打开音乐台", "Open turntable"),()=>media("stage"));
+        Add("−0.5",()=>global::IRSnap.InterfaceLanguage.Text("歌词提前半秒", "Lyrics 0.5 s earlier"),()=>Shift(.5));
+        Add("+0.5",()=>global::IRSnap.InterfaceLanguage.Text("歌词延后半秒", "Lyrics 0.5 s later"),()=>Shift(-.5));
+        Add("\uE892",()=>global::IRSnap.InterfaceLanguage.Text("上一首", "Previous track"),()=>media("prev"));
+        play = Add("\uE768",()=>global::IRSnap.InterfaceLanguage.Text("播放", "Play"),()=>media("toggle"));
+        Add("\uE893",()=>global::IRSnap.InterfaceLanguage.Text("下一首", "Next track"),()=>media("next"));
+        Add("\uE713",()=>global::IRSnap.InterfaceLanguage.Text("歌词设置", "Lyric settings"),()=>media("settings"));
+        Add("\uE72E",()=>global::IRSnap.InterfaceLanguage.Text("锁定并穿透，悬停歌词或右键托盘图标解锁", "Lock and pass clicks through. Hover over the lyrics or right-click the tray icon to unlock."),lockLyrics);
+        Add("\uE711",()=>global::IRSnap.InterfaceLanguage.Text("隐藏桌面歌词", "Hide desktop lyrics"),hide);
         tools.IsVisibleChanged += (_,_) => shade.Visibility = tools.Visibility;
         root.Children.Add(tools);
         Content = root;
@@ -380,7 +393,9 @@ internal sealed class LyricSurface : FrameworkElement
     }
     internal static Typeface LyricTypeface(string font,int weight)
     {
-        var family = font=="Source Han Sans VF"
+        // Resolve the old family on read only, including the widget fallback stack.
+        var primary = font.Split(',')[0].Trim();
+        var family = primary is "Source Han Sans VF" or "Source Han Sans SC VF" or "SourceHanSansSC-VF" or "思源黑体 简体 VF"
             ? new System.Windows.Media.FontFamily(new Uri("pack://application:,,,/IR;component/Assets/Fonts/"),"./#Source Han Sans VF")
             : new System.Windows.Media.FontFamily(font);
         return new Typeface(family,FontStyles.Normal,FontWeight.FromOpenTypeWeight(weight),FontStretches.Normal);

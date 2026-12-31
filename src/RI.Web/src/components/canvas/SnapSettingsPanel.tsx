@@ -440,7 +440,7 @@ export function SnapSettingsPanel() {
         <label className="d04-row switch-row">
           <div className="d04-row-copy">
             <strong>{ui("后台保持托盘就绪")}</strong>
-            <span>{ui("独立启动截图助手时，关闭面板后仍可使用快捷键。主窗口关闭方式请在音乐与托盘中设置。")}</span>
+            <span>{ui("独立启动截图助手时，关闭面板后仍可使用快捷键。主窗口关闭方式请在常规中设置。")}</span>
           </div>
           <input
             type="checkbox"

@@ -50,7 +50,7 @@ internal sealed class Shell:ApplicationContext
     readonly CancellationTokenSource stop=new();
     readonly List<Pin> pins=[];
     readonly SemaphoreSlim workers=new(2,2);
-    Form? home,preferences;
+    LocalizedForm? home,preferences;
     Overlay? overlay;
     bool capturing,exiting;
     int owner,writing;
@@ -232,20 +232,21 @@ internal sealed class Shell:ApplicationContext
     void Home()
     {
         if(home!=null){home.Show();home.Activate();return;}
-        var f=home=new Form{Text=global::IRSnap.InterfaceLanguage.Text("IR Studio · 截图与贴图", "IR Studio · Capture & pin"),Icon=Native.Icon,StartPosition=FormStartPosition.CenterScreen,
+        var f=home=new LocalizedForm{Icon=Native.Icon,StartPosition=FormStartPosition.CenterScreen,
             ClientSize=new(440,417),Font=new("Microsoft YaHei UI",9),FormBorderStyle=FormBorderStyle.FixedSingle,
             AutoScaleMode=AutoScaleMode.Dpi,MaximizeBox=false};
+        f.BindLabel(f,"IR Studio · 截图与贴图");
         var panel=new FlowLayoutPanel{Dock=DockStyle.Fill,Padding=new(19,14,14,10)};
         f.Controls.Add(panel);
         void Label(string text,int size,int height)
         {
-            panel.Controls.Add(new Label{Text=text,Size=new(394,height),Font=new("Microsoft YaHei UI",size),TextAlign=ContentAlignment.MiddleLeft});
+            panel.Controls.Add(f.BindLabel(new Label{Size=new(394,height),Font=new("Microsoft YaHei UI",size),TextAlign=ContentAlignment.MiddleLeft},text));
         }
-        Label(global::IRSnap.InterfaceLanguage.Text("IR Studio    /    截图与贴图", "IR Studio    /    Capture & pin"),15,44);
-        Label(global::IRSnap.InterfaceLanguage.Text("单击标注   ·   双击复制   ·   拖动框选   ·   右键取消", "Click to mark · Double-click to copy · Drag to select · Right-click to cancel"),9,32);
+        Label("IR Studio    /    截图与贴图",15,44);
+        Label("单击标注   ·   双击复制   ·   拖动框选   ·   右键取消",9,32);
         void Add(string text,string id)
         {
-            var btn=new Button{Text=text,Width=191,Height=42,FlatStyle=FlatStyle.Flat};
+            var btn=f.BindLabel(new Button{Width=191,Height=42,FlatStyle=FlatStyle.Flat},text);
             btn.FlatAppearance.BorderColor=SystemColors.ControlLight;
             if(id=="capture"){btn.BackColor=Color.FromArgb(21,119,108);btn.ForeColor=Color.White;}
             btn.Click+=(_,_)=>{
@@ -262,10 +263,10 @@ internal sealed class Shell:ApplicationContext
             };
             panel.Controls.Add(btn);
         }
-        Add(global::IRSnap.InterfaceLanguage.Text("截图", "Capture"),"capture");Add(global::IRSnap.InterfaceLanguage.Text("贴图", "Pin"),"paste");Add(global::IRSnap.InterfaceLanguage.Text("全部贴图显隐", "Toggle pins"),"show");Add(global::IRSnap.InterfaceLanguage.Text("更多操作", "More"),"more");
-        Add(global::IRSnap.InterfaceLanguage.Text("截图历史", "Capture history"),"history");Add(global::IRSnap.InterfaceLanguage.Text("最近取色", "Recent colors"),"colors");
-        Add(global::IRSnap.InterfaceLanguage.Text("偏好设置与快捷键", "Preferences and shortcuts"),"settings");Add(global::IRSnap.InterfaceLanguage.Text("完全退出", "Quit IR"),"quit");
-        Label(global::IRSnap.InterfaceLanguage.Text("游戏秒截请在偏好设置中绑定快捷键。默认不注册全局键。", "Set a game capture shortcut in Preferences."),9,52);
+        Add("截图","capture");Add("贴图","paste");Add("全部贴图显隐","show");Add("更多操作","more");
+        Add("截图历史","history");Add("最近取色","colors");
+        Add("偏好设置与快捷键","settings");Add("完全退出","quit");
+        Label("游戏秒截请在偏好设置中绑定快捷键。默认不注册全局键。",9,52);
         f.FormClosed+=(_,_)=>{home=null;MaybeExit();};f.Show();f.Activate();
     }
     void Colors(Control button)
@@ -347,8 +348,18 @@ internal sealed class Shell:ApplicationContext
             {
                 case "language":
                     InterfaceLanguage.Reload();
-                    foreach (var pin in pins) pin.Invalidate();
-                    overlay?.Invalidate();
+                    foreach (var pin in pins)
+                    {
+                        pin.Text=NativeStrings.Get("IR Studio · 贴图");
+                        pin.Invalidate();
+                    }
+                    if (overlay!=null)
+                    {
+                        overlay.Text=NativeStrings.Get("IR Studio · 截图");
+                        overlay.Invalidate();
+                    }
+                    home?.ApplyLanguage();
+                    preferences?.ApplyLanguage();
                     return;
                 case "attach":return;
                 case "home":Home();return;

@@ -1,4 +1,4 @@
-import { tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
+import {uiDateLocale, tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
 import { useEffect, useMemo, useState } from 'react'
 import { Calendar, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react'
 import {
@@ -109,7 +109,7 @@ export function NotebookDateJumpPopover({
               <ChevronLeft size={13} />
             </button>
             <span className="cs-nb-cal-month cs-num">
-              {new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'zh-CN', { year: 'numeric', month: 'long' }).format(new Date(viewYear, viewMonth - 1))}
+              {new Intl.DateTimeFormat(uiDateLocale(), { year: 'numeric', month: 'long' }).format(new Date(viewYear, viewMonth - 1))}
             </span>
             <button
               type="button"

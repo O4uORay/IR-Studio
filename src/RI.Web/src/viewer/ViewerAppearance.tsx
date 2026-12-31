@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState,type CSSProperties} from 'react'
 import {Check,RotateCcw,X,Sun,Moon,Monitor,Palette,PanelTop,PanelsTopLeft} from 'lucide-react'
-import {useInterfaceLanguage} from '../utils/uiLanguage'
+import {tr as ui,useInterfaceLanguage} from '../utils/uiLanguage'
 import {mellowStill} from '../themes/MellowGradientBackdrop'
 import {readCachedMellowConfig,MELLOW_CONFIG_STORAGE_KEY} from '../themes/geminiSkins'
 import {backgrounds,canvasPaint,cleanLook,defaultLook,lookKey,readLook,toneOf,type Look} from './look'
@@ -58,9 +58,9 @@ export function useViewerLook(){
 type Handle=ReturnType<typeof useViewerLook>
 export function ViewerAppearance({state,close}:{state:Handle;close:()=>void}){
  const {look:p,patch}=state
- const en=useInterfaceLanguage()==='en'
- const t=(zh:string,e:string)=>en?e:zh
- const labels=en?['Theme','White','Neutral','Charcoal','Black','Grid','Mellow','Custom']:['跟随','纯白','中性灰','深灰','纯黑','棋盘格','柔光','自定义']
+ useInterfaceLanguage()
+
+ const labels=[ui("跟随"),ui("纯白"),ui("中性灰"),ui("深灰"),ui("纯黑"),ui("棋盘格"),ui("柔光"),ui("自定义")]
  const [presets,list]=useState(saved)
  const [name,rename]=useState('')
  const [error,fail]=useState(false)
@@ -68,44 +68,44 @@ export function ViewerAppearance({state,close}:{state:Handle;close:()=>void}){
   try{if(next.length>24)throw Error();localStorage.setItem(presetsKey,JSON.stringify(next));list(next);rename('');fail(false)}
   catch{fail(true)}
  }
- return <section className="iv-panel iv-appearance" aria-label={t('查看器外观','Appearance')} data-look-editor>
-   <header><Palette size={17}/><strong>{t('查看器外观','Appearance')}</strong>
-    <button title={t('恢复默认','Reset')} onClick={()=>patch(defaultLook)}><RotateCcw size={15}/></button>
-    <button aria-label={t('关闭','Close')} onClick={close}><X size={16}/></button>
+ return <section className="iv-panel iv-appearance" aria-label={ui("查看器外观")} data-look-editor>
+   <header><Palette size={17}/><strong>{ui("查看器外观")}</strong>
+    <button title={ui("恢复默认")} onClick={()=>patch(defaultLook)}><RotateCcw size={15}/></button>
+    <button aria-label={ui("关闭")} onClick={close}><X size={16}/></button>
    </header>
    <div className="iv-scroll">
-    <h4>{t('工具栏','Toolbar')}</h4>
+    <h4>{ui("工具栏")}</h4>
     <div className="iv-switch">
      {(['floating','fixed'] as const).map((v,i)=><button key={v} data-layout-choice={v} aria-pressed={p.layout===v} onClick={()=>patch({layout:v})}>
-       {i?<PanelTop size={15}/>:<PanelsTopLeft size={15}/>}{i?t('固定','Fixed'):t('贴边覆盖','Overlay')}
+       {i?<PanelTop size={15}/>:<PanelsTopLeft size={15}/>}{i?ui("固定"):ui("贴边覆盖")}
      </button>)}
     </div>
-    <h4>{t('明暗模式','Mode')}</h4>
+    <h4>{ui("明暗模式")}</h4>
     <div className="iv-switch">
       {(['ir','system','light','dark'] as const).map((v,i)=>{
        const Icon=[Palette,Monitor,Sun,Moon][i]
-       return <button key={v} data-tone-choice={v} aria-pressed={p.mode===v} onClick={()=>patch({mode:v})}><Icon size={13}/>{(en?['IR','System','Light','Dark']:['随 IR','系统','浅色','深色'])[i]}</button>
+       return <button key={v} data-tone-choice={v} aria-pressed={p.mode===v} onClick={()=>patch({mode:v})}><Icon size={13}/>{([ui("随 IR"),ui("系统"),ui("浅色"),ui("深色")])[i]}</button>
       })}
     </div>
-    <h4>{t('画布背景','Canvas')}<kbd>B</kbd></h4>
+    <h4>{ui("画布背景")}<kbd>B</kbd></h4>
     <div className="iv-swatches">{backgrounds.map((v,i)=><button key={v} data-mat={v} aria-pressed={p.background===v} onClick={()=>patch({background:v})}>
       <i style={{background:canvasPaint({...p,background:v},state.dark)}}>{p.background===v&&<Check size={14}/>}</i>{labels[i]}
     </button>)}</div>
-    {p.background==='custom'&&<label>{t('自定画布色','Canvas color')}<input type="color" value={p.canvas} onChange={e=>patch({canvas:e.target.value})}/></label>}
-    <h4>{t('界面材质','Surface')}</h4>
+    {p.background==='custom'&&<label>{ui("自定画布色")}<input type="color" value={p.canvas} onChange={e=>patch({canvas:e.target.value})}/></label>}
+    <h4>{ui("界面材质")}</h4>
     <div className="iv-switch">{(['mellow','plain','custom'] as const).map((v,i)=>
-      <button key={v} aria-pressed={p.skin===v} onClick={()=>patch({skin:v})}>{(en?['Mellow','Solid','Custom']:['柔光','纯色','自定义'])[i]}</button>)}</div>
-    {p.skin==='custom'&&(['bar','ink','accent'] as const).map((k,i)=><label key={k}>{(en?['Toolbar','Icons & text','Accent']:['工具栏','图标与文字','强调色'])[i]}<input type="color" value={p[k]} onChange={e=>patch({[k]:e.target.value})}/></label>)}
-    {(['opacity','blur','radius'] as const).map((k,i)=><label key={k}>{(en?['Opacity','Blur','Radius']:['不透明度','模糊','圆角'])[i]}
+      <button key={v} aria-pressed={p.skin===v} onClick={()=>patch({skin:v})}>{([ui("柔光"),ui("纯色"),ui("自定义")])[i]}</button>)}</div>
+    {p.skin==='custom'&&(['bar','ink','accent'] as const).map((k,i)=><label key={k}>{([ui("工具栏"),ui("图标与文字"),ui("强调色")])[i]}<input type="color" value={p[k]} onChange={e=>patch({[k]:e.target.value})}/></label>)}
+    {(['opacity','blur','radius'] as const).map((k,i)=><label key={k}>{([ui("不透明度"),ui("模糊"),ui("圆角")])[i]}
       <input type="range" min={[55,0,0][i]} max={[100,32,28][i]} value={p[k]} onChange={e=>patch({[k]:+e.target.value})}/><output>{p[k]}</output></label>)}
-    {(['autoHide','followFont','fileInfo'] as const).map((k,i)=><label key={k}>{(en?['Auto-hide overlay controls','Use IR font','Show file details']:['自动隐藏贴边工具栏','跟随 IR 字体','显示文件信息'])[i]}
+    {(['autoHide','followFont','fileInfo'] as const).map((k,i)=><label key={k}>{([ui("自动隐藏贴边工具栏"),ui("跟随 IR 字体"),ui("显示文件信息")])[i]}
       <input type="checkbox" checked={p[k]} onChange={e=>patch({[k]:e.target.checked})}/></label>)}
-    <h4>{t('外观预设','Saved looks')}</h4>
+    <h4>{ui("外观预设")}</h4>
     {presets.map((r,i)=><div className="iv-save" key={r.name}><button onClick={()=>patch(r.look)}>{r.name}</button>
-      <button aria-label={t('移除','Remove')} onClick={()=>store(presets.filter((_,n)=>n!==i))}><X size={14}/></button></div>)}
-    <div className="iv-save"><input value={name} maxLength={36} placeholder={t('预设名称','Name')} onChange={e=>rename(e.target.value)}/>
-      <button disabled={!name.trim()} onClick={()=>store([...presets.filter(r=>r.name!==name.trim()),{name:name.trim(),look:p}])}>{t('保存','Save')}</button></div>
-    {(error||state.warning)&&<small role="alert">{t('偏好无法保存，请检查本地空间','Preferences could not be saved.')}</small>}
+      <button aria-label={ui("移除")} onClick={()=>store(presets.filter((_,n)=>n!==i))}><X size={14}/></button></div>)}
+    <div className="iv-save"><input value={name} maxLength={36} placeholder={ui("预设名称")} onChange={e=>rename(e.target.value)}/>
+      <button disabled={!name.trim()} onClick={()=>store([...presets.filter(r=>r.name!==name.trim()),{name:name.trim(),look:p}])}>{ui("保存")}</button></div>
+    {(error||state.warning)&&<small role="alert">{ui("偏好无法保存，请检查本地空间")}</small>}
    </div>
  </section>
 }

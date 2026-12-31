@@ -140,7 +140,10 @@ export function propertyGroups(c:Clip,paths:string[]){
 export function pathTitle(c:Clip,path:string,paired=false){
   const effect=c.effects.find(n=>n.id===path.split('.')[1])
   let label=keyLabel(path)
-  if(paired)label=label.replace(/ X$/,'').replace(/(?:宽度|Width)$/,ui("尺寸"))
+  if(paired){
+    const width=ui('宽度')
+    label=label.endsWith(width)?label.slice(0,-width.length)+ui('尺寸'):label.replace(/ X$/,'')
+  }
   if(path.startsWith('effects.')&&effect){
     const parts=path.split('.').slice(3,-1)
     return [effect.name,...parts.map(keyLabel),label].join(' / ')

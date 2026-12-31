@@ -1,0 +1,166 @@
+.ir-pick-main,.ir-pick-body,.ir-pick-list { min-width:0; min-height:0; flex:1; display:flex }
+.ir-pick-list { flex-direction:column }
+.ir-pick-sidebar {
+  flex:0 0 182px; overflow:auto; scrollbar-width:thin;
+  padding:16px 10px; border-inline-end:1px solid var(--aa-divider);
+  background:var(--aa-surface-subtle)
+}
+.ir-pick-sidebar h3 { margin:0 9px 7px; font-size:11px; font-weight:600; color:var(--aa-text-muted) }
+.ir-pick-sidebar h3:not(:first-child) { margin-top:20px }
+.ir-pick-sidebar button {
+  display:flex; width:100%; min-height:34px; align-items:center; text-align:start;
+  padding:7px 10px; gap:10px; font-size:13px; background:none; color:var(--aa-text-secondary); border-radius:9px
+}
+.ir-pick-sidebar button span, .ir-pick-path strong, .ir-pick-path>button,
+.ir-pick-fileinfo>*,.ir-pick-summary-button>span,.ir-pick-sources button>span {
+  overflow:hidden; white-space:nowrap; text-overflow:ellipsis
+}
+.ir-pick-sidebar svg,.ir-pick-search svg {flex:none}
+.ir-pick-sidebar button:enabled:hover,.ir-pick-path button:enabled:hover,.ir-pick-sources button:enabled:hover {
+  background:var(--aa-surface-hover); color:var(--aa-text)
+}
+.ir-pick-sidebar button[aria-current] {
+  background:var(--aa-accent-soft); color:var(--aa-accent); font-weight:600
+}
+.ir-pick-tools { display:flex; align-items:center; min-height:52px; flex-shrink:0; gap:8px; padding:8px 13px; border-bottom:1px solid var(--aa-divider) }
+.ir-pick-tools .ir-aa-icon {flex:none; border:1px solid var(--aa-border); background:var(--aa-surface-card)}
+.ir-pick-path { flex:1; display:flex; align-items:center; min-width:0; position:relative; font-size:12px }
+.ir-pick-path button,.ir-pick-sources button {padding:5px 7px; border-radius:6px; background:none; color:var(--aa-text-secondary)}
+.ir-pick-path>button {max-width:31%; min-width:25px}
+.ir-pick-path>button::after {content:"/"; margin-inline-start:9px; color:var(--aa-text-muted)}
+.ir-pick-path strong {min-width:26px; font-weight:600; padding:0 4px}
+.ir-pick-parents,.ir-pick-sources {
+  position:absolute; z-index:6; display:grid; padding:5px; width:max-content; max-width:min(330px,60vw);
+  max-height:min(300px,46vh); overflow:auto; scrollbar-width:thin; border:1px solid var(--aa-border);
+  border-radius:12px; background:var(--aa-surface-solid); box-shadow:0 14px 36px #1112; text-align:start
+}
+.ir-pick-parents { inset:34px auto auto 0 }
+.ir-pick-parents button,.ir-pick-sources button {text-align:start; overflow-wrap:anywhere}
+.ir-pick-sources {bottom:39px;left:0;min-width:190px}
+.ir-pick-sources strong {padding:6px 8px; color:var(--aa-text-secondary); font-size:11px}
+.ir-pick-sources button {display:flex; gap:12px; justify-content:space-between; align-items:center}
+.ir-pick-search { color:var(--aa-text-muted); width:clamp(165px,14vw,182px); display:flex; align-items:center; gap:6px; padding:0 9px; border:1px solid var(--aa-border); background:var(--aa-surface-card); border-radius:9px }
+.ir-pick-search input { background:none; width:100%; min-width:0; padding:0; height:30px; font-size:12px; color:var(--aa-text); border:0; outline:none; user-select:text }
+.ir-pick-search:focus-within { border-color:var(--aa-accent); box-shadow:0 0 0 2px var(--aa-accent-soft) }
+.ir-pick-search input:focus-visible {outline:none}
+.ir-pick-filters {display:flex; padding:3px; flex:none; border-radius:9px; gap:2px; background:var(--aa-surface-subtle)}
+.ir-pick-filters button {color:var(--aa-text-secondary); font-size:12px; background:none; border-radius:7px; padding:5px 8px; white-space:nowrap}
+.ir-pick-filters button:hover {color:var(--aa-accent)}
+.ir-pick-filters [aria-pressed=true] { color:var(--aa-accent); background:var(--aa-surface-card); box-shadow:0 1px 3px #19222916; font-weight:600 }
+.ir-pick-tools .ir-pick-toggle,.ir-pick-tools .ir-pick-sort {
+  flex:none; display:flex; align-items:center; justify-content:center; color:var(--aa-text-secondary);
+  height:32px; border-radius:9px; padding:2px; gap:2px; background:var(--aa-surface-subtle);
+}
+.ir-pick-toggle button,.ir-pick-item button,.ir-pick-columns button {
+  display:inline-flex; align-items:center; justify-content:center; border:0; background:none; color:inherit; padding:0;
+}
+.ir-pick-toggle button { width:30px; height:28px; border-radius:7px }
+.ir-pick-toggle button[aria-pressed=true] { color:var(--aa-accent); background:var(--aa-surface-card); box-shadow:0 1px 3px var(--aa-border) }
+.ir-pick-tools .ir-pick-sort { position:relative; width:30px; background:none }
+.ir-pick-sort:focus-within { outline:2px solid var(--aa-accent) }
+.ir-pick-sort select { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+.ir-pick-sort option { background:var(--aa-surface-solid); color:var(--aa-text) }
+.ir-pick-toggle button:hover,.ir-pick-sort:hover,.ir-pick-columns button:hover { color:var(--aa-accent) }
+.ir-pick-list { container-type:inline-size }
+.ir-pick-details { flex:1; min-height:0; overflow:auto; padding:0 10px 8px; scrollbar-width:thin; scrollbar-gutter:stable }
+.ir-pick-item { position:relative; min-width:0; overflow:hidden; user-select:none; cursor:pointer }
+.ir-pick-item:is(:hover,:focus-within) { background:var(--aa-surface-hover) }
+.ir-pick-item:is([data-selected=true],[data-selected=mixed]) { background:var(--aa-accent-soft) }
+.ir-pick-item .ir-pick-check,.ir-pick-columns .ir-pick-check { width:34px; height:34px; border-radius:7px }
+.ir-pick-item .ir-pick-check:focus-visible { outline-offset:-3px }
+.ir-pick-details :is(.ir-pick-item,.ir-pick-columns) {
+  display:grid; grid-template-columns:34px minmax(0,1fr) 158px 106px 94px;
+  align-items:center; height:39px; color:var(--aa-text-secondary); font-size:12px;
+  font-variant-numeric:tabular-nums; padding-inline:2px 9px; border-radius:8px;
+}
+.ir-pick-details .ir-pick-columns {
+  position:sticky; top:0; z-index:2; height:36px; background:var(--aa-surface-solid); margin-bottom:4px;
+  box-shadow:0 1px 0 var(--aa-divider); border-radius:0;
+}
+.ir-pick-columns [data-column] button { width:100%; height:30px; gap:6px; font-size:12px; justify-content:flex-start; font-weight:500 }
+.ir-pick-columns [data-column]:not([aria-sort=none]) { color:var(--aa-accent) }
+.ir-pick-details [data-column] { padding-inline-start:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.ir-pick-columns [data-column]+[data-column] { border-inline-start:1px solid var(--aa-divider) }
+.ir-pick-details [data-column=size] { text-align:end }
+.ir-pick-columns [data-column=size] button { justify-content:flex-end }
+.ir-pick-details .ir-aa-check { width:16px; height:16px; border-radius:5px }
+.ir-pick-primary { display:flex; align-items:center; min-width:0; color:var(--aa-text) }
+.ir-pick-details .ir-pick-primary { gap:10px; padding:0 6px }
+.ir-pick-fileinfo { flex:1; min-width:0; display:grid; gap:2px }
+.ir-pick-fileinfo strong { font-size:13px; font-weight:500; line-height:1.5 }
+.ir-pick-fileinfo small { color:var(--aa-text-secondary); font-size:11px; line-height:1.45 }
+.ir-pick-fileinfo [data-error=true] { color:var(--aa-danger) }
+.ir-pick-cover { display:grid; place-items:center; color:var(--aa-accent); background:var(--aa-accent-soft); overflow:hidden; position:relative }
+.ir-pick-cover svg { fill:var(--aa-accent-soft); stroke-width:1.6 }
+.ir-pick-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.ir-pick-details :is(.ir-aa-thumb,.ir-pick-cover) { width:27px; height:27px; border-radius:6px; flex:none }
+.ir-pick-details .ir-pick-cover { background:none }
+.ir-pick-details .ir-aa-thumb-fallback svg { width:16px; height:16px }
+.ir-pick-details :is(.ir-aa-duration,.ir-aa-thumb-fallback small) { display:none }
+.ir-pick-item :is(.ir-pick-enter,.ir-pick-pin) { color:var(--aa-text-secondary); gap:4px; border-radius:7px; width:26px; height:26px; flex:none }
+.ir-pick-item :is(.ir-pick-enter,.ir-pick-pin):hover,.ir-pick-item .ir-pick-pin[aria-pressed=true] { background:var(--aa-accent); color:var(--aa-accent-fg) }
+.ir-pick-list .ir-aa-grid { grid-template-columns:repeat(auto-fill,minmax(min(154px,100%),1fr)) }
+.ir-aa-grid .ir-pick-item { align-self:start; border-radius:12px; background:var(--aa-surface-card); border:1px solid var(--aa-border) }
+.ir-aa-grid .ir-pick-item:is(:hover,:focus-within) { border-color:var(--aa-accent-ring) }
+.ir-aa-grid .ir-pick-item:is([data-selected=true],[data-selected=mixed]) { border-color:var(--aa-accent); box-shadow:0 0 0 1px var(--aa-accent) }
+.ir-aa-grid .ir-pick-item:not([data-selected=false]) .ir-pick-fileinfo { background:var(--aa-accent-soft) }
+.ir-aa-grid .ir-pick-primary { flex-direction:column; align-items:stretch }
+.ir-aa-grid .ir-pick-primary :is(.ir-aa-thumb,.ir-pick-cover) { aspect-ratio:1.34; height:auto }
+.ir-aa-grid .ir-pick-cover svg,.ir-aa-grid .ir-pick-primary .ir-aa-thumb-fallback svg { width:36px; height:36px; stroke-width:1.5 }
+.ir-aa-grid .ir-pick-fileinfo { padding:7px 10px 8px }
+.ir-aa-grid .ir-pick-mark { position:absolute; left:1px; top:1px; z-index:1 }
+.ir-aa-grid .ir-pick-check .ir-aa-check { box-shadow:0 1px 4px var(--aa-border-strong) }
+.ir-aa-grid .ir-pick-item :is(.ir-pick-enter,.ir-pick-pin) {
+  position:absolute; top:7px; right:7px; width:auto; max-width:calc(100% - 44px); font-size:11px; font-weight:500;
+  background:var(--aa-surface-solid); border-radius:15px; padding:3px 8px; height:auto; min-height:23px;
+}
+.ir-aa-grid .ir-pick-item :is(.ir-pick-enter,.ir-pick-pin):hover { background:var(--aa-accent) }
+@container (max-width:740px) {
+  .ir-pick-details :is(.ir-pick-item,.ir-pick-columns) { grid-template-columns:34px minmax(0,1fr) 146px 80px 90px }
+}
+@container (max-width:610px) {
+  .ir-pick-details :is(.ir-pick-item,.ir-pick-columns) { grid-template-columns:34px minmax(0,1fr) 146px 90px }
+  .ir-pick-details [data-column=type] { display:none }
+}
+@container (max-width:500px) {
+  .ir-pick-details :is(.ir-pick-item,.ir-pick-columns) { grid-template-columns:34px minmax(0,1fr) 90px }
+  .ir-pick-details [data-column=modified] { display:none }
+}
+@container (max-width:360px) {
+  .ir-pick-details :is(.ir-pick-item,.ir-pick-columns) { grid-template-columns:34px minmax(0,1fr) }
+  .ir-pick-details [data-column=size] { display:none }
+}
+.ir-pick-empty {grid-column:1/-1; display:grid; justify-items:center; gap:12px; padding:10vh 0; color:var(--aa-text-muted)}
+.ir-pick-pages {display:flex; align-items:center; justify-content:center; padding:4px;gap:10px;border-top:1px solid var(--aa-divider)}
+.ir-pick-summary {position:relative;min-width:0;flex:1}
+.ir-pick-summary .ir-pick-summary-button {font-size:12px; display:flex; flex-wrap:wrap; gap:3px 8px; align-items:center; background:none; color:var(--aa-text);padding:3px 0; text-align:left; width:100%; opacity:1; line-height:1.5}
+.ir-pick-summary .ir-pick-summary-button:disabled {opacity:1;cursor:default}
+.ir-pick-summary-button small {color:var(--aa-text-secondary); font-size:11px}
+.ir-pick-summary-button:enabled:hover span {color:var(--aa-accent)}
+.ir-pick-rec {display:inline-flex; align-items:center; gap:7px; font-size:12px; cursor:pointer}
+.ir-pick-rec input {margin:0; padding:0; appearance:none; width:32px; height:18px; background:var(--aa-text-muted); border:0; border-radius:20px;cursor:pointer}
+.ir-pick-rec input:checked {background:var(--aa-accent)}
+.ir-pick-rec input::before {display:block; content:""; width:14px; height:14px; margin:2px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #1113; transition:transform var(--dur-instant)}
+.ir-pick-rec input:checked::before {transform:translateX(14px)}
+@media(max-width:1040px){
+ .ir-pick-sidebar {flex-basis:146px}
+ .ir-pick-tools {gap:5px; padding-inline:9px}
+ .ir-pick-tools .ir-aa-btn,.ir-pick-filters button {font-size:11px;padding-inline:6px}
+ .ir-pick-list .ir-aa-grid {grid-template-columns:repeat(auto-fill,minmax(min(137px,100%),1fr))}
+ .ir-pick-path>button {padding-inline:3px;min-width:19px}
+}
+@media(max-width:899px){
+ .ir-pick-sidebar {flex-basis:115px;padding-inline:4px}
+ .ir-pick-tools {flex-wrap:wrap}
+ .ir-pick-path {flex:1 1 32%}
+ .ir-pick-search {flex:1 1 32%}
+ .ir-pick-summary {flex-basis:100%}
+}
+@media(max-width:650px){
+ .ir-pick-body {flex-direction:column}
+ .ir-pick-sidebar {display:flex; flex:0 0 auto; gap:5px; overflow-x:auto;padding:5px}
+ .ir-pick-sidebar h3 {display:none}
+ .ir-pick-sidebar button {flex:none;width:auto}
+ .ir-pick-filters {flex-wrap:wrap;max-width:100%}
+ .ir-pick-rec {margin-right:auto}
+}

@@ -10,7 +10,7 @@ import { gridGeometry } from '../src/utils/masonryEngine.ts'
 
 const source = name => readFileSync(new URL(name, import.meta.url), 'utf8')
 const compiled = new Map()
-for (const name of ['GalleryList', 'PhotoWall3D', 'AdaptiveCardImage', 'RetryThumbnail']) {
+for (const name of ['GalleryList', 'PhotoWall3D', 'photoWall/PhotoWallControlIsland', 'photoWall/wallMedia', 'photoWall/WallStill', 'photoWall/PhotoWallCard', 'photoWall/PhotoWallLightbox', 'photoWall/WallMediaDock', 'PortalPopover', 'WallEffectsDrawer', 'AdaptiveCardImage', 'RetryThumbnail']) {
   const url = new URL('../src/components/canvas/' + name + '.tsx', import.meta.url)
   const { code } = await transformWithOxc(readFileSync(url, 'utf8'), fileURLToPath(url), { jsx: { runtime: 'automatic' } })
   compiled.set(url.href, code)
@@ -96,9 +96,12 @@ test('photo wall preserves saved media height without a file caption and keeps a
     assets: [image, music], sections: [], folders: [], activeSection: 'all',
     cardSizes: { 7: { customWidth: 160, customHeight: 211 } }
   })
-  assert.match(wall, /width:160px;height:211px/)
+  const [,width,height]=wall.match(/data-asset-id="7"[^>]*style="[^"]*?width:([\d.]+)px;height:([\d.]+)px/)
+  const raster=1.54*1120/(1120-148)
+  assert.ok(Number(width)===2*Math.round(160*raster/2))
+  assert.ok(Number(height)===2*Math.round(211*raster/2))
   assert.doesNotMatch(wall, /cs-wall-card-foot|art\.jpg|tune\.wav/)
   assert.match(wall, /cs-wall-card-controls/)
   assert.match(wall, /查看特写/)
-  assert.ok(source('../src/components/canvas/PhotoWall3D.tsx').includes('{activeSpot.name}'))
+  assert.ok(source('../src/components/canvas/photoWall/PhotoWallLightbox.tsx').includes('{activeSpot.name}'))
 })

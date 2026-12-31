@@ -63,6 +63,7 @@ namespace IR.Setup
     internal sealed class Plan
     {
         public string Home,Data,Cache;
+        public string Language { get; set; }
         public bool English,Desktop=true,Menu=true;
     }
     internal sealed class Receipt
@@ -236,13 +237,26 @@ namespace IR.Setup
         }
         readonly Distribution shell;
         internal static readonly List<PackageEntry> Items=Load();
+        // The signed installer may replace only program files. Keep this list
+        // in step with Assert-IRRelease.ps1. In particular a database, cache,
+        // sidecar, application setting or arbitrary directory can never be a payload.
+        internal static bool ProgramFile(string name){
+            if(string.IsNullOrEmpty(name)||name.Contains(".."))return false;
+            return Files.Same(name,"IR.exe")||Files.Same(name,Remove)||
+                Files.Same(name,@"Models\Cutout\onnxruntime.dll")||
+                Files.Same(name,@"Models\Cutout\onnxruntime_providers_shared.dll")||
+                System.Text.RegularExpressions.Regex.IsMatch(name,
+                    @"\A(?:Help\\USER-GUIDE\.(?:zh-CN|zh-Hant|en|ja)\.md|Licenses\\[A-Za-z0-9][A-Za-z0-9 _.()-]*\.txt)\z",
+                    System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        }
         static List<PackageEntry> Load(){
+            var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var entries=new List<PackageEntry>();
             using(var reader=new StreamReader(Files.Resource("IR.Index"))) {
                 string line;
                 while((line=reader.ReadLine())!=null){
                     var cols=line.Split('|');
-                    if(cols.Length!=4 || cols[0].Contains("..")||cols[0].Contains(":")||Path.IsPathRooted(cols[0]))throw new InvalidDataException();
+                    if(cols.Length!=4||!ProgramFile(cols[0])||!names.Add(cols[0]))throw new InvalidDataException("payload");
                     entries.Add(new PackageEntry{Name=cols[0],Key=cols[1],Digest=cols[2],Size=long.Parse(cols[3])});
                 }
             }
@@ -368,8 +382,9 @@ namespace IR.Setup
             return null;
         }
 
-        internal void Apply(Plan p,bool remove,CancellationToken ct,Action<int> progress)
+        internal void Apply(Plan p,bool remove,CancellationToken ct,Action<int> progress,Action beforeCommit=null)
         {
+            if(Items.Any(entry=>!ProgramFile(entry.Name)))throw new InvalidDataException("payload");
             var old=Validate(p,remove);
             var ledger=Path.Combine(p.Home,Ledger);
             var ledgerHash=old==null?null:Files.Hash(ledger);
@@ -386,7 +401,7 @@ namespace IR.Setup
                     if(old==null){
                         tx.Mkdir(p.Data);
                         tx.Text(Path.Combine(p.Data,".ir-studio-owner"),profile.Owner());
-                        tx.Text(Path.Combine(p.Data,"ui-language.txt"),p.English?"en":"zh");
+                        tx.Text(Path.Combine(p.Data,"ui-language.txt"),p.Language??(p.English?"en":"zh"));
                         tx.Stage(Path.Combine(p.Data,"ri.db"),null,CreateDb);
                     }
                     CheckProfile(profile);
@@ -438,16 +453,17 @@ namespace IR.Setup
                 WriteRecord(tx,ledger,Files.Json.Serialize(profile),ledgerHash);
                 progress(97);
                 ct.ThrowIfCancellationRequested();
-                try {shell.Register(profile);}
+                try {shell.Register(profile);beforeCommit?.Invoke();}
                 catch {
                     try {if(prior)shell.Register(old);else{profile.Removed=true;shell.Register(profile);}}catch{}
                     throw;
                 }
                 tx.Commit();
             }
+#if !IR_UPDATE_TEST && !QA
             if(!remove)IR.Components.FileIntegration.RefreshProgramIcon(p.Home);
+#endif
             progress(100);
         }
     }
 }
-

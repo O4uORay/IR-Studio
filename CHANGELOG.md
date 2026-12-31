@@ -1,5 +1,16 @@
 # 更新记录 / Changelog
 
+## v1.2.0 · 2026-12-31
+
+- 支持繁體中文和日本語，更新 Windows 安装与卸载界面。主窗口关闭行为移至常规设置。
+- 文件夹与文件可一起选，后台导入时仍能浏览。增加中键轮盘、并排去重复核和新版 3D 照片墙。
+- 改进书架窄窗目录、查看器切图、媒体组件下载和后台资源使用。Prism 与 Cut 按需加载。AI 与桌面组件可分别开关。
+- 升级前请备份并完全退出 IR。已安装 1.0.0 的用户请运行新版安装程序。卸载默认保留资料，选择彻底卸载会永久删除整个安装目录。
+
+Added Traditional Chinese and Japanese, mixed selection, background imports, a radial menu, side-by-side duplicate review and a redesigned 3D photo wall. Improved the reader, viewer, media downloads and resource use. Prism and Cut load on demand. AI and desktop widgets are optional.
+
+Back up your data and exit IR before running Setup over an existing installation. Full removal deletes the entire installation directory. Keep data is selected by default.
+
 ## v1.0.0
 
 ### Windows 与组件

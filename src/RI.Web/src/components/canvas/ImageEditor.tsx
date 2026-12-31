@@ -2697,7 +2697,7 @@ export default function ImageEditor({
             )}
           </div>
           <span className="ie-result" role="status" title={error || status}>
-            {busy ? tr('正在高画质处理…') : session ? error || status || (cropDraft ? tr('拖动裁剪框或手柄 · Enter 确认 · Esc 取消') : (inEnglish() ? 'Space to pan · Scroll to zoom · Y to compare · Tab to focus' : '空格平移 · 滚轮缩放 · 按住 Y 看原图 · Tab 专注画布')) : ''}
+            {busy ? tr('正在高画质处理…') : session ? error || status || (cropDraft ? tr('拖动裁剪框或手柄 · Enter 确认 · Esc 取消') : (inEnglish()?'Space to pan · Scroll to zoom · Y to compare · Tab to focus':ui('空格平移 · 滚轮缩放 · 按住 Y 看原图 · Tab 专注画布'))) : ''}
           </span>
           <span className="iep-chain-count">{tr('效果')} {effects.filter(e => e.enabled).length}/{effects.length}</span>
         </footer>
@@ -2751,7 +2751,7 @@ export default function ImageEditor({
             </h2>
             <p>
               {closeTarget === 'switch'
-                ? (inEnglish() ? `Save your edits before opening ${pendingSwitchTitle || 'the next image'}?` : `打开「${pendingSwitchTitle || '新图片'}」前，请先处理当前修改。`)
+                ? (inEnglish() ? `Save your edits before opening ${pendingSwitchTitle || 'the next image'}?` : ui('打开「{}」前，请先处理当前修改。',pendingSwitchTitle || ui('新图片')))
                 : tr('保存工程后可随时继续编辑。')}
             </p>
             <div className="ie-actions">
@@ -2814,3 +2814,6 @@ export default function ImageEditor({
 }
 
 const loadCube = (lutId: string) => invoke<{ lutId: string; text: string } | null>('imageEditorLoadLut', { lutId })
+
+// Recorded once, on module evaluation (including the sketchbook return path).
+if (typeof window !== 'undefined') window.performance?.mark?.('ir:prism-module')

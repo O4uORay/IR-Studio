@@ -1,3 +1,4 @@
+import {sidebarReveal} from '../../utils/sidebarReveal'
 import { notebookCategoryLabel } from '../../utils/uiLanguage'
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
 import { useBackdropDismissal } from '../../hooks/useBackdropDismissal'
@@ -35,11 +36,20 @@ export function SidebarNotebookSection({
   const {art,journal} = useShelf()
   useEffect(()=>{
     if(!viewingShelf || !activeInNotebook || collapsed) return
-    const reveal=()=>document.querySelector('[data-bookshelf]')?.scrollIntoView({block:'nearest'})
+    const reveal=()=>{
+      const target=document.querySelector<HTMLElement>(art?'[data-art-shelf]':'[data-bookshelf]')
+      const list=target?.closest<HTMLElement>('.cs-sidebar-scroll')
+      if(!target||!list)return
+      const offset=list.scrollTop-list.getBoundingClientRect().top
+      const first=list.querySelector(':scope>.cs-menu-item')
+      const row=target.getBoundingClientRect()
+      list.scrollTop=sidebarReveal(list.scrollTop,list.clientHeight,row.top+offset,row.bottom+offset,
+        first?first.getBoundingClientRect().bottom+offset:0)
+    }
     reveal()
     window.addEventListener('resize',reveal)
     return ()=>window.removeEventListener('resize',reveal)
-  },[viewingShelf,activeInNotebook,collapsed])
+  },[viewingShelf,activeInNotebook,collapsed,art])
   const snap = useSyncExternalStore(notebookStore.subscribe, notebookStore.getSnapshot)
   const [modal, setModal] = useState<CategoryModalState | null>(null)
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; category: NotebookCategory } | null>(null)

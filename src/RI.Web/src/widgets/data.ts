@@ -1,3 +1,4 @@
+import {uiDateLocale} from '../utils/uiLanguage.ts'
 import {myDay} from '../journal/myDay.ts'
 import {nextDate,localDate,monthGrid,pad,shiftMonth,type Entry} from '../journal/calendar.ts'
 import {monthIndex,nameOf,publicNotes,taskDays} from '../journal/entryTools.ts'
@@ -50,7 +51,7 @@ export function calendarCard(entries:Entry[],notes:NotebookNote[],today:string,s
   const value=shiftMonth(today,step)
   const days=monthGrid(value)
   const marks=monthIndex(entries,days,taskDays(publicNotes(notes)))
-  return {date:localDate(value).toLocaleDateString(en?'en-US':'zh-CN',{year:'numeric',month:'long'}),
+  return {date:localDate(value).toLocaleDateString(en?'en-US':uiDateLocale(),{year:'numeric',month:'long'}),
     days:days.map(day=>{
       const row=marks.get(day)!
       const count=row.event+row.log+row.todo
@@ -60,5 +61,5 @@ export function calendarCard(entries:Entry[],notes:NotebookNote[],today:string,s
 }
 export function agendaCard(entries:Entry[],notes:NotebookNote[],today:string,en:boolean){
   const rows=myDay(entries,notes,today,en).filter(row=>row.event||row.start&&!row.done)
-  return {date:localDate(today).toLocaleDateString(en?'en-US':'zh-CN',{month:'short',day:'numeric',weekday:'long'}),rows}
+  return {date:localDate(today).toLocaleDateString(en?'en-US':uiDateLocale(),{month:'short',day:'numeric',weekday:'long'}),rows}
 }

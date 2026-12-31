@@ -1,3 +1,6 @@
+import type { PickerView } from './utils/importSelection'
+import { MixedImport } from './components/canvas/addAssets/MixedImport'
+import type { MixedCommit } from './components/canvas/addAssets/useMixedPlan'
 import {ImportReview,type Preview} from './components/canvas/ImportReview'
 import {dropMode,dropStorage,saveDropMode} from './utils/dropPreferences'
 import { tr as ui, useInterfaceLanguage as useUiLocale } from './utils/uiLanguage.ts'
@@ -11,7 +14,7 @@ import './folderImport.css'
 import './styles/drop-import.css'
 import {createPortal} from 'react-dom'
 
-export type ImportHandle = { start: () => void;startFiles:()=>void }
+export type ImportHandle = { start: () => void;startFiles:()=>void; browse:()=>void }
 function summary(t: ImportProgress) {
   switch (t.phase) {
     case 'waiting': return ui("已接收 · 准备扫描")
@@ -30,8 +33,11 @@ function summary(t: ImportProgress) {
 
 type Props = {
   ref: Ref<ImportHandle>
+  pickerView: PickerView
+  onPickerViewChange: (view: PickerView) => void
   destination:{name:string;favorite:boolean;album?:string}
   addToAlbum:(id:string,ids:number[])=>void
+  onReturn:()=>void
   accepted: () => void
   refresh: () => Promise<boolean>
   view: (id: number) => void
@@ -40,6 +46,10 @@ type Props = {
 export function FolderImport({ref, ...props}: Props) {
   useUiLocale()
 
+  const [browsing,browse]=useState(false)
+  const pickerOpen=useRef(false)
+  const [excluded,setExcluded]=useState<Set<number>>(new Set())
+  const submitting=useRef(false)
   const [decision,ask]=useState(false)
   const [preview,show]=useState<Preview>()
   const [paging,loadingPage]=useState(false)
@@ -104,8 +114,25 @@ export function FolderImport({ref, ...props}: Props) {
       message(ui('无法添加文件夹，请等待其他扫描结束后重试'))
     }
   }
+  function openPicker(){
+    if(current.current||pickerOpen.current){expand(true);return}
+    setTask(undefined)
+    message('');stop(false);ask(false)
+    target({name:'',favorite:false})
+    callbacks.current.accepted()
+    pickerOpen.current=true
+    browse(true)
+  }
+  function closePicker(back=false){
+    pickerOpen.current=false
+    browse(false)
+    if(back)callbacks.current.onReturn()
+  }
+
   function start(files?:File[],override?:Props["destination"],picker=false,shift=false) {
+    if(pickerOpen.current)return
     if(current.current){expand(true);return}
+    setExcluded(new Set())
     const id=crypto.randomUUID()
     target(override??(files?callbacks.current.destination:{name:'',favorite:false}))
     current.current=id
@@ -126,7 +153,7 @@ export function FolderImport({ref, ...props}: Props) {
       else current.current=null
     }).catch(()=>failed(id))
   }
-  useImperativeHandle(ref,()=>({start:()=>start(),startFiles:()=>start(undefined,undefined,true)}))
+  useImperativeHandle(ref,()=>({browse:openPicker,start:()=>start(),startFiles:()=>start(undefined,undefined,true)}))
   useEffect(()=>{
     const zone=(e:DragEvent)=>e.dataTransfer?.types.includes('Files')&&e.target instanceof Element&&
       e.target.closest<HTMLElement>('[data-import-zone=true],.d04-dropzone,[data-import-target],[data-category-album-id],.cs-vms-stage')
@@ -185,37 +212,50 @@ export function FolderImport({ref, ...props}: Props) {
     try{await invoke('editSelection',{id:p.id});current.current=null}
     catch(e){current.current=null;message(String(e));void invoke('discardPreview',{id:p.id}).catch(()=>{})}
   }
-  async function confirm(p=preview,copy=false,automatic=false,excluded=new Set<number>()){
-    if(!p)return
+  async function confirm(p:MixedCommit|undefined=preview,copy=false,automatic=false,excludedIds=new Set<number>(),session?:string){
+    if(!p||submitting.current)return false
+    submitting.current=true
     request.current++
     const {id,recursive}=p
+    if(session){
+      current.current=id
+      accepted.current=true
+      stop(false);message('');expand(false)
+      setTask({id,kind:'folder',phase:p.direct?'scanning':'indexing',name:'',started:Date.now(),canCancel:true,
+        found:0,processed:0,added:0,existing:0,updated:0,skipped:0,failed:0,directoryErrors:0,warnings:0})
+    }
     show(undefined)
     try {
-      const result=await invoke<ImportProgress&{assetIds?:number[]}>('confirmImport',
-        {id,recursive,copy,excluded:automatic?[]:[...excluded],favorite:!automatic&&destination.favorite,collectIds:!automatic&&!!destination.album})
+      const result=await invoke<ImportProgress&{assetIds?:number[]}>(p.direct?'importMixed':'confirmImport',{
+        id,recursive,session,...(p.direct??{copy,excluded:automatic?[]:[...excludedIds]}),
+        favorite:!automatic&&destination.favorite,collectIds:!automatic&&!!destination.album
+      })
       await finish(result)
       if(!automatic&&destination.album&&result.assetIds?.length)callbacks.current.addToAlbum(destination.album,result.assetIds)
-    }catch{failed(id)}
+      if(session&&live.current)closePicker()
+      return true
+    }catch{
+      failed(id)
+      return false
+    }finally{submitting.current=false}
   }
-  useEffect(()=>{
-    if(!preview)return
-    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.stopImmediatePropagation();discard()}}
-    window.addEventListener('keydown',escape,true)
-    return ()=>window.removeEventListener('keydown',escape,true)
-  },[preview])
   useEffect(() => {
     if (open || (!task?.finished && task)) return
     const timer = window.setTimeout(() => { setTask(undefined); message('') }, task?.error || notice ? 15000 : 8000)
     return () => clearTimeout(timer)
   }, [task, open, notice])
-  if(preview)return <ImportReview preview={preview} filter={filter} paging={paging} destination={destination}
+  const picker=browsing&&<MixedImport view={props.pickerView} onViewChange={props.onPickerViewChange}
+    onClose={()=>closePicker()} onBack={()=>closePicker(true)}
+    onCommit={(p,excludedIds,session)=>confirm(p,false,false,excludedIds,session)}/>
+  if(preview)return <ImportReview excluded={excluded} onExcluded={setExcluded} preview={preview} filter={filter} paging={paging} destination={destination}
     decision={decision} applyDrop={applyDrop} page={page} discard={discard} confirm={selected=>confirm(preview,false,false,selected)}/>
-  if(dragging&&!current.current)return createPortal(<div className="ir-import-hover">{ui('松开鼠标预览素材')}</div>,document.body)
-  if (!task && !notice) return null
+  if(dragging&&!current.current&&!browsing)return createPortal(<div className="ir-import-hover">{ui('松开鼠标预览素材')}</div>,document.body)
+  // Keep MixedImport mounted through validation. Unmounting it would revoke the session.
+  const feedback=!!task||(!browsing&&!!notice)
   const label = task ? summary(task) : notice
   const known = task && task.phase === 'indexing' && task.found > 0
   const hide = () => { setTask(undefined); message(''); expand(false) }
-  return <div className="folder-feedback" data-phase={task?.phase ?? 'error'}>
+  return <>{picker}{feedback&&<div className="folder-feedback" data-phase={task?.phase ?? 'error'}>
     <FloatingInkShell pos={pos} defaultPos={[.5,0]} onCommitPos={move} insets={{top:54}}
       folded={false} panelOpen={open} panelKey="folder" onClosePanel={() => expand(false)}
       panelContent={task && <div className="folder-info">
@@ -226,9 +266,11 @@ export function FolderImport({ref, ...props}: Props) {
         <div>{ui("失败")} {task.failed} {ui("· 目录异常")} {task.directoryErrors} {ui("· 警告")} {task.warnings}</div>
         {task.error && <div>{task.error}</div>}
         {notice && <div>{notice}</div>}
-        {task.canCancel && <button className="cs-ghost-btn" disabled={stopping} onClick={() => {
+        {task.canCancel && <button data-cancel-import className="cs-ghost-btn" disabled={stopping} onClick={() => {
           stop(true)
-          void invoke<boolean>('cancelFolderImport',{id:task.id}).catch(() => { stop(false); message(ui("取消请求未送达")) })
+          void invoke<boolean>('cancelFolderImport',{id:task.id}).then(ok=>{
+            if(!ok)throw Error('cancel')
+          }).catch(() => { if(current.current===task.id){stop(false);message(ui("取消请求未送达"))} })
         }}>{stopping ? ui("正在停止…") : ui("取消导入 · 保留已提交项")}</button>}
         {task.finished && task.folderId && <button className="cs-ghost-btn" onClick={() => { props.view(task.folderId!); hide() }}>{ui("查看目录")}</button>}
       </div>}>
@@ -240,5 +282,5 @@ export function FolderImport({ref, ...props}: Props) {
         <i style={known ? {width: task.processed/task.found*100+'%'} : undefined}/>
       </div> : <button aria-label={ui("关闭导入结果")} onClick={hide}><X size={14}/></button>}
     </FloatingInkShell>
-  </div>
+  </div>}</>
 }

@@ -4,55 +4,8 @@ namespace IRSnap;
 
 internal record Command(string Id,string SourceTitle,string Scope,Keys Default=Keys.None)
 {
-    internal string DisplayScope => !InterfaceLanguage.English ? Scope : Scope switch { "全局"=>"Global", "截图"=>"Capture", "贴图"=>"Pin", _=>Scope };
-    internal string Title => !InterfaceLanguage.English ? SourceTitle : Id switch
-    {
-        "capture" => "Capture",
-        "full" => "Full screen",
-        "delay" => "3 s delay",
-        "repeat" => "Last area",
-        "silent" => "Quick monitor capture",
-        "game" => "Quick active window capture",
-        "paste" => "Pin",
-        "show" => "Toggle all pins",
-        "unlock" => "Disable click-through",
-        "copy" => "Copy selection",
-        "cancel" => "Cancel",
-        "save" => "Save as",
-        "original" => "Save unmarked selection",
-        "pin" => "Pin",
-        "hex" => "Copy HEX",
-        "rgb" => "Copy RGB",
-        "whole" => "Select screen",
-        "target" => "Window or control",
-        "undo" => "Undo",
-        "redo" => "Redo",
-        "remove" => "Delete markup",
-        "select" => "Select and move",
-        "rect" => "Rectangle",
-        "ellipse" => "Ellipse",
-        "arrow" => "Arrow",
-        "pen" => "Ink",
-        "highlight" => "Highlighter",
-        "text" => "Text",
-        "number" => "Number",
-        "pixel" => "Pixelate",
-        "blur" => "Blur",
-        "library" => "Save to library",
-        "forge" => "Image Forge",
-        "pinCopy" => "Copy",
-        "pinSave" => "Save as",
-        "lock" => "Lock",
-        "through" => "Pass through",
-        "rotate" => "Rotate",
-        "flip" => "Flip",
-        "reset" => "Actual size",
-        "fold" => "Collapse",
-        "crop" => "Crop",
-        "locate" => "Reveal source",
-        "close" => "Close",
-        _ => SourceTitle
-    };
+    internal string DisplayScope => NativeStrings.Get(Scope);
+    internal string Title => NativeStrings.Get(SourceTitle);
 }
 internal record Binding(Keys Key,bool Enabled=true);
 internal sealed class Options
@@ -127,8 +80,8 @@ internal sealed class Bindings(nint handle):IDisposable
     {
         string label=Label(key);
         return win32Error==1409
-            ? (global::IRSnap.InterfaceLanguage.English ? $"{c.Title} · {label} is in use. Change it or retry in Preferences → Capture & pin." : $"{c.Title} · {label} 已被其他程序（或旧版 IR Snap）占用，请关闭占用程序或在 设置 → 截图与贴图 中更换/重试。")
-            : (global::IRSnap.InterfaceLanguage.English ? $"{c.Title} · {label} failed (Win32 {win32Error}). Retry or choose another combination." : $"{c.Title} · {label} 注册失败（Win32={win32Error}），请更换组合或重试。");
+            ? (global::IRSnap.NativeStrings.Format("{0} · {1} 已被其他程序（或旧版 IR Snap）占用，请关闭占用程序或在 设置 → 截图与贴图 中更换/重试。", c.Title, label))
+            : (global::IRSnap.NativeStrings.Format("{0} · {1} 注册失败（Win32={2}），请更换组合或重试。", c.Title, label, win32Error));
     }
     internal static void Validate(Options options)
     {
@@ -141,11 +94,11 @@ internal sealed class Bindings(nint handle):IDisposable
             if(code is Keys.LWin or Keys.RWin or Keys.F12 or Keys.PrintScreen or Keys.ControlKey or Keys.ShiftKey or Keys.Menu ||
                b.Key is (Keys.Alt|Keys.Tab) or (Keys.Alt|Keys.F4) or (Keys.Control|Keys.Escape) or (Keys.Alt|Keys.Escape) or
                    (Keys.Control|Keys.Shift|Keys.Escape) or (Keys.Control|Keys.Alt|Keys.Delete))
-                throw new Exception((global::IRSnap.InterfaceLanguage.English ? $"{c.Title} · Reserved shortcut" : $"{c.Title} · 系统保留键，请换组合"));
+                throw new Exception((global::IRSnap.NativeStrings.Format("{0} · 系统保留键，请换组合", c.Title)));
             if(c.Scope=="全局" && (b.Key&(Keys.Control|Keys.Alt))==0 && (code<Keys.F1 || code>Keys.F24))
-                throw new Exception((global::IRSnap.InterfaceLanguage.English ? $"{c.Title} · Include Ctrl or Alt" : $"{c.Title} · 请加 Ctrl 或 Alt，避免占用输入键"));
+                throw new Exception((global::IRSnap.NativeStrings.Format("{0} · 请加 Ctrl 或 Alt，避免占用输入键", c.Title)));
             if(seen.TryGetValue((c.Scope,b.Key),out var other)||seen.TryGetValue(("全局",b.Key),out other))
-                throw new Exception((global::IRSnap.InterfaceLanguage.English ? $"{c.Title} conflicts with {other.Title}. Reassign or disable one." : $"{c.Title} 与 {other.Title} 重复，请改绑或禁用其中之一"));
+                throw new Exception((global::IRSnap.NativeStrings.Format("{0} 与 {1} 重复，请改绑或禁用其中之一", c.Title, other.Title)));
             seen[(c.Scope,b.Key)]=c;
         }
     }

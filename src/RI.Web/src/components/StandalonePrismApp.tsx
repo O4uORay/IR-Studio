@@ -1,4 +1,4 @@
-import { tr, useInterfaceLanguage, inEnglish } from '../utils/uiLanguage'
+import { tr as localLabel, tr, useInterfaceLanguage, inEnglish } from '../utils/uiLanguage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FolderOpen, Maximize2, Minimize2, Minus, X } from 'lucide-react'
 import {
@@ -212,7 +212,7 @@ export function StandalonePrismApp() {
             </svg>
           </div>
           <h2>{tr('IR Prism 专业影像调色')}</h2>
-          <p>{inEnglish() ? 'Open an image, or press E in the viewer to keep editing.' : '打开一张图片，或在查看器按 E 继续编辑。'}</p>
+          <p>{inEnglish()?'Open an image, or press E in the viewer to keep editing.':localLabel('打开一张图片，或在查看器按 E 继续编辑。')}</p>
           <div className="prism-welcome-actions">
             <button type="button" className="ie-primary" onClick={() => void handlePickLocalFile()}>
               <FolderOpen size={14} />

@@ -5,7 +5,7 @@ import {DEFAULT_VIEWER_QUICK_COLOR,type NormalizedCropRect as Rect} from '../uti
 import type {ViewerQuickCropAspect} from '../hooks/useViewerQuickEdit'
 import {blankExtent,validExtent,type Extent} from './marks'
 import {grow,type BoardDoc} from './boardModel'
-import {tr as ui,useInterfaceLanguage} from '../utils/uiLanguage'
+import { tr as ui,useInterfaceLanguage} from '../utils/uiLanguage'
 import {sanitizeCreativeLayers} from '../utils/creativeLayers'
 
 export type CropState={rect:Rect;aspect:ViewerQuickCropAspect}
@@ -25,7 +25,7 @@ export function canvasChange(doc:BoardDoc,size:Bounds,original:Bounds,w:number,h
 }
 export function CanvasSize({size,frame,commit,cancel}:{size:Bounds;frame?:Extent;
   commit:(w:number,h:number,x:number,y:number,fill:Partial<Extent>)=>void;cancel:()=>void}){
- const en=useInterfaceLanguage()==='en',t=(z:string,e:string)=>en?e:z
+ const en=useInterfaceLanguage()==='en',t=(z:string,e:string)=>en?e:ui(z)
  const [w,width]=useState(size.width),[h,height]=useState(size.height),[at,anchor]=useState(4)
  const [clear,transparent]=useState(frame?.transparent??!frame),[color,paint]=useState(frame?.color??'#FFFFFF')
  return <form className="cb-size" onSubmit={e=>{
@@ -57,7 +57,7 @@ export function CropPanel({crop,size,set,apply,cancel}:{crop:CropState;size:Boun
    <div className="cb-row"><button data-crop-cancel onClick={cancel}>{ui('取消')}</button>
      <button onClick={()=>set(fullCrop())}>{ui('复位')}</button>
      <button className="cb-apply" data-crop-apply onClick={apply}>{ui('完成裁剪')}</button></div>
-   <p>{en?'Enter to apply · Esc to cancel':'Enter 确认 · Esc 取消'}</p>
+   <p>{en?'Enter to apply · Esc to cancel':ui('Enter 确认 · Esc 取消')}</p>
  </section>
 }
 export function ColorPanel({doc,change}:{doc:BoardDoc;change:(next:BoardDoc,group?:string)=>void}){

@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private Task<DesktopBridge.StartupSettings>? _initialSettings;
     private DesktopBridge? _bridge;
     private MusicDesktop? _music;
+    private WebSurfaceLifetime? _surfaceLifetime;
     private readonly WindowFullscreenController _fullscreen;
     private readonly DispatcherTimer _startupTimeout = new() { Interval = TimeSpan.FromSeconds(15) };
     private string _startupTheme;
@@ -67,6 +68,10 @@ public partial class MainWindow : Window
     internal MainWindow(Task<DesktopBridge.StartupSettings> settings, StartupCard? card, string theme)
     {
         InitializeComponent();
+#if IR_PREVIEW_CHANNEL
+        // Bind the preview taskbar and owner windows to the same multi-size ICO as the executable.
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/IR;component/Assets/Preview.ico"));
+#endif
         _initialSettings = settings;
         _fullscreen = new(this);
         _fullscreen.Changed += PostWindowPresentation;
@@ -119,6 +124,9 @@ public partial class MainWindow : Window
     private void OnMainWindowClosed(object? sender, EventArgs e)
     {
         _closed = true;
+        updater?.Dispose();
+        _surfaceLifetime?.Dispose();
+        _surfaceLifetime = null;
         _startWorkspace.TrySetResult();
         _journalVoice?.Stop();
         _assistant?.Dispose();
@@ -127,11 +135,7 @@ public partial class MainWindow : Window
         _music?.Dispose();
         _music = null;
         DisposeNativeMediaControls();
-        _bridge?.CancelImport();
-        _bridge?.StopLibraryWatcher();
-        _bridge?.StopNotebookAlarmDaemon();
-        _bridge?.CancelPendingLyricsRequests();
-        _bridge?.StopPhoneImport();
+        _bridge?.StopBackgroundWork();
         _startupTimeout.Stop();
         CloseCard();
         _detachMediaRequests?.Invoke();
@@ -364,23 +368,17 @@ public partial class MainWindow : Window
         if (!_startupRevealed) _card?.SetDark(dark);
     }
 
-    private async Task WarmViewerAfterHandoffAsync()
-    {
-        // Keep existing viewer warmup off the critical path.
-        await Task.Delay(320);
-        if (_closed) return;
-        _ = Dispatcher.InvokeAsync(() =>
-        {
-            if (!_closed && _environment is not null && LiveViewers.Count==0)
-            {
-                try { EnsureViewer(_environment); }
-                catch (Exception ex) { App.Trace("查看器预热失败 " + ex.GetType().Name); }
-            }
-        }, DispatcherPriority.ApplicationIdle);
-    }
-
     private IntPtr WindowMessageHook(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
+        // WM_SYSCOMMAND / SC_CLOSE comes from the system menu and Alt+F4.
+        // Programmatic Close() already passed its own save guard.
+        if (message == 0x0112 && (wParam.ToInt64() & 0xFFF0) == 0xF060 &&
+            _startupRevealed && _music != null && WebView.CoreWebView2 != null && IsVisible)
+        {
+            handled = true;
+            _music.RequestClose(quit: false);
+            return IntPtr.Zero;
+        }
         if (message == WmEraseBkgnd && !_startupRevealed && wParam != IntPtr.Zero)
         {
             if (GetClientRect(hwnd, out var rc))
@@ -466,6 +464,7 @@ public partial class MainWindow : Window
         }
     }
 
+    internal bool DeferredClosePending => _artWaiting || _waitingForAppearance || _imageEditorCloseRequested;
     private bool _artSession, _artWaiting;
     internal void ArtSession(bool open)
     {
@@ -475,13 +474,15 @@ public partial class MainWindow : Window
     private async Task ResetArtWaitAsync()
     {
         await Task.Delay(15000);
+        if (!_artWaiting) return;
         _artWaiting=false;
+        _music?.CancelDeferredExit();
     }
     internal void ArtCloseAck(bool saved)
     {
         if(!_artWaiting)return;
         _artWaiting=false;
-        if(!saved)return;
+        if(!saved){_music?.CancelDeferredExit();return;}
         _artSession=false;
         Dispatcher.BeginInvoke(new Action(Close));
     }
@@ -498,7 +499,7 @@ public partial class MainWindow : Window
     {
         if (!_imageEditorCloseRequested) return;
         _imageEditorCloseRequested = false;
-        if (!proceed) return;
+        if (!proceed) { _music?.CancelDeferredExit(); return; }
         _imageEditorOpen = false;
         Dispatcher.BeginInvoke(new Action(Close));
     }
@@ -540,7 +541,7 @@ public partial class MainWindow : Window
             }
             return;
         }
-        if (_startupRevealed && _music?.ShouldHide == true && IsVisible)
+        if (!updateExit && _startupRevealed && _music?.ShouldHide == true && IsVisible)
         {
             e.Cancel = true;
             _music.HideHost();
@@ -585,7 +586,7 @@ public partial class MainWindow : Window
         if (_waitingForAppearance) return;
         _waitingForAppearance = true;
         try { await Task.Yield(); await pending; }
-        catch { App.Trace("退出前外观保存失败"); return; }
+        catch { _music?.CancelDeferredExit(); App.Trace("退出前外观保存失败"); return; }
         finally { _waitingForAppearance = false; }
         if (!_closed) Close();
     }
@@ -655,7 +656,7 @@ public partial class MainWindow : Window
         WebView.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new
         {
             @event = "windowActivityChanged",
-            active = IsActive && WindowState != System.Windows.WindowState.Minimized
+            active = IsActive && IsVisible && WindowState != System.Windows.WindowState.Minimized
         }, _json));
     }
 
@@ -901,6 +902,12 @@ public partial class MainWindow : Window
             }
             await WebView.EnsureCoreWebView2Async(environment);
             if (_closed) return;
+            _surfaceLifetime = new WebSurfaceLifetime(this, WebView.CoreWebView2, () =>
+            {
+                if (!LiveViewers.Any(v => v.IsVisible || v.Opening || v.HasDraft) &&
+                    _cutWindow?.IsVisible != true && _prismWindow?.IsVisible != true)
+                    LocalMediaRequests.TrimHiddenCaches();
+            });
             InstallWebViewResizeSubclass();
             App.Trace("界面：WebView2 控件已就绪");
             WebView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
@@ -942,8 +949,11 @@ public partial class MainWindow : Window
             _bridge.StartNotebookAlarmDaemon(alarm => Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (_closed) return;
-                WebView.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new
+                try
                 {
+                    var web = WebView.CoreWebView2 ?? throw new InvalidOperationException();
+                    web.PostWebMessageAsJson(JsonSerializer.Serialize(new
+                    {
                     @event = "notebookAlarmTriggered",
                     alarmKey = alarm.AlarmKey,
                     noteId = alarm.NoteId,
@@ -952,7 +962,13 @@ public partial class MainWindow : Window
                     title = alarm.Title,
                     detail = alarm.Detail,
                     triggerAt = alarm.TriggerAt
-                }, _json));
+                    }, _json));
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+                {
+                    // Avoid exposing notebook titles on the lock screen.
+                    _music?.NotifyReminder();
+                }
                 if (!IsActive || WindowState == System.Windows.WindowState.Minimized)
                 {
                     FlashTaskbarGentle();
@@ -973,8 +989,8 @@ public partial class MainWindow : Window
             if (_closed) return;
             App.Trace("界面启动失败：" + ex.GetType().Name);
             var msg = ex is DataSafetyException
-                ? (global::IRSnap.InterfaceLanguage.English ? $"IR stopped to protect your data · {ex.Message}" : $"IR Studio 为保护现有数据已停止启动：{ex.Message}")
-                : (global::IRSnap.InterfaceLanguage.English ? $"IR startup failed · {ex.Message}" : $"IR Studio 启动失败：{ex.Message}");
+                ? (global::IRSnap.NativeStrings.Format("IR Studio 为保护现有数据已停止启动：{0}", ex.Message))
+                : (global::IRSnap.NativeStrings.Format("IR Studio 启动失败：{0}", ex.Message));
             StartupFailed(msg,ex);
         }
     }

@@ -1,3 +1,6 @@
+import { drawerGate } from '../../utils/drawerGate'
+import { useSurfaceAwake } from '../../hooks/useSurfaceAwake.ts'
+import { surfaceAwake } from '../../utils/surfaceActivity.ts'
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
 import { ThemeEmptyStateOrnament } from '../../themes/ThemeAtmosphereLayer'
 import type { GeminiSkinId, ThemeDecorIntensity } from '../../themes/geminiSkins'
@@ -41,7 +44,7 @@ import '../../styles/gallery-resize.css'
 import { formatDuration, toVideoHoverUrl } from '../../utils/colorAndMedia'
 import { audioCoverUrl, type AudioMetaEntry } from '../../utils/audioLibraryAggregation'
 import { galleryListKind, GalleryListCells, GalleryListHeader, LIST_HEADER_H, LIST_ROW_H, type GalleryListSorting } from './GalleryList'
-import { indexViewportItems, firstViewportItem, viewportTopAsset } from '../../utils/galleryScrollRail'
+import { createGalleryRubberSelection, indexViewportItems, firstViewportItem, viewportTopAsset } from '../../utils/galleryScrollRail'
 import {
   MASONRY_CAPTION_HEIGHT,
   MAX_MANUAL_ROW_SPAN,
@@ -589,6 +592,7 @@ export const CanvasGallery = memo(function CanvasGallery({
     dragFlipAnimationsRef.current = []
   }, [])
   const [rubberRect, setRubberRect] = useState<RubberRect | null>(null)
+  const awake = useSurfaceAwake()
   const [hoverVideoPath, setHoverVideoPath] = useState<string | null>(null)
   const hoverVideoTimerRef = useRef<number | undefined>(undefined)
   const hoverVideoCandidateRef = useRef<string | null>(null)
@@ -606,11 +610,15 @@ export const CanvasGallery = memo(function CanvasGallery({
   const coverDropTargetRef = useRef<string | null>(null)
   const [liveResizeOverride, setLiveResizeOverride] = useState<LiveResizeState | null>(null)
   useLayoutEffect(() => {
-    if (draggingPath || liveResizeOverride) {
+    if (!awake) {
+      cancelDragFlipAnimations()
+      setScrubState(null)
+    }
+    if (!awake || draggingPath || liveResizeOverride) {
       hoverTilt.reset(true)
       clearHoverVideo()
     }
-  }, [draggingPath, liveResizeOverride, hoverTilt, clearHoverVideo])
+  }, [awake, draggingPath, liveResizeOverride, hoverTilt, clearHoverVideo, cancelDragFlipAnimations])
   useEffect(() => {
     if (inlineVideoPath && inlineVideoPlaying) clearHoverVideo()
   }, [inlineVideoPath, inlineVideoPlaying, clearHoverVideo])
@@ -633,6 +641,9 @@ export const CanvasGallery = memo(function CanvasGallery({
     drawerAnimations.current = []
   }
   const drawerMoving = useRef(false)
+  // A cached layout still mounts a new set of thumbnails and creates the
+  // first set of FLIP animations. Keep that work off the initial panel slide.
+  const rightDockShown = useRef(inspectorDocked)
   const reflowTimerRef = useRef(0)
   const drawerReflowHoldTimerRef = useRef(0)
   const pendingScrollAnchorRef = useRef<{ assetId: number; deltaY: number } | null>(null)
@@ -736,7 +747,7 @@ export const CanvasGallery = memo(function CanvasGallery({
 
   // Trigger subtle 16ms staggered reveal (capped at 120ms) ONLY on view/folder switch or one-click arrange
   useEffect(() => {
-    if (scrollFreezeRef.current) return
+    if (!surfaceAwake() || scrollFreezeRef.current) return
     setStaggerPaths(mountedPathsRef.current)
     const timer = window.setTimeout(() => setStaggerPaths(new Set()), 420)
     return () => window.clearTimeout(timer)
@@ -826,7 +837,9 @@ export const CanvasGallery = memo(function CanvasGallery({
         window.clearTimeout(settled)
         settled = window.setTimeout(() => {
           const actual = Math.round(scroller.clientWidth - horizontalPadding(scroller))
-          if (actual > 0 && actual !== stageWidthRef.current) onWindowResize()
+          // A dock change has its own width and scroll-anchor transaction.
+          // Treating it as a resize builds the cold destination twice.
+          if (!drawerMoving.current && actual > 0 && actual !== stageWidthRef.current) onWindowResize()
         }, DRAWER_TRAVEL_MS + 16)
       }
     })
@@ -908,7 +921,7 @@ export const CanvasGallery = memo(function CanvasGallery({
   // Silky rAF damped wheel scrolling ONLY for discrete mouse wheel ticks (precision touchpads stay 100% native)
   useEffect(() => {
     const scroller = scrollContainerRef.current
-    if (!scroller) return
+    if (!awake || !scroller) return
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let animId = 0
     let targetTop = scroller.scrollTop
@@ -984,7 +997,7 @@ export const CanvasGallery = memo(function CanvasGallery({
       scroller.removeEventListener('pointerdown', stopAnim)
       scroller.removeEventListener('scroll', onManualScroll)
     }
-  }, [scrollContainerRef, viewKey, listView])
+  }, [awake, scrollContainerRef, viewKey, listView])
 
   // Fallback width prevents 0-column / 0-mounted cards before first ResizeObserver tick
   const effectiveStageWidth = useMemo(() => {
@@ -1035,7 +1048,7 @@ export const CanvasGallery = memo(function CanvasGallery({
   const layout = cachedLayout.layout
 
   useEffect(() => {
-    if (listView || !layoutReady || !layoutAssets.length || drawerWidths.length !== 4) return
+    if (!awake || listView || !layoutReady || !layoutAssets.length || drawerWidths.length !== 4) return
     performance.clearMeasures('ir.drawer.layout.warm')
     // The common first interaction changes only the right dock bit.
     const here = drawerBucketRef.current
@@ -1063,7 +1076,7 @@ export const CanvasGallery = memo(function CanvasGallery({
       if (idle) window.cancelIdleCallback(idle)
       window.clearTimeout(fallback)
     }
-  }, [drawerWidths, layoutAssets.length, layoutCache, layoutReady, listView])
+  }, [awake, drawerWidths, layoutAssets.length, layoutCache, layoutReady, listView])
 
   useLayoutEffect(() => {
     const prev = prevDrawerStateRef.current
@@ -1087,8 +1100,7 @@ export const CanvasGallery = memo(function CanvasGallery({
       drawerMoving.current=false
       stage?.classList.remove('is-reflowing')
     }
-    let idle = 0
-    let fallback = 0
+    let cancelCold: (()=>void) | undefined
     const captureDrawerFirstRects = (targetWidth: number) => {
       if (!duration || !stage) {
         cancelDrawerAnimations()
@@ -1134,6 +1146,7 @@ export const CanvasGallery = memo(function CanvasGallery({
       if (destination === stageWidthRef.current) return
       // The layout can arrive after an idle callback on a cold large grid.
       // Start the motion guard at commit, not at the original click.
+      if(inspectorDocked)rightDockShown.current=true
       settle = window.setTimeout(stop, duration)
       deferThumbnailOverscan(duration)
       // Keep currently mounted cards alive through drawer width transition so virtualization
@@ -1174,23 +1187,25 @@ export const CanvasGallery = memo(function CanvasGallery({
       performance.clearMeasures(measure)
       performance.measure(measure, { start, end })
       const ready = cached ?? (layoutAssets.length <= 512 ? layoutCache.warm(destination) : undefined)
-      if (ready) commit(ready)
+      const firstDock = inspectorDocked && !rightDockShown.current && layoutAssets.length > 512 && duration > 0
+      if (ready && !firstDock) commit(ready)
       else {
         // A first click before idle warmup must never build a 20k-item layout inside the input event.
         const finish = () => {
           const started = performance.now()
-          const built = layoutCache.warm(destination)
-          performance.clearMeasures('ir.drawer.layout.build')
-          performance.measure('ir.drawer.layout.build',{start:started,end:performance.now()})
+          const built = ready ?? layoutCache.warm(destination)
+          const name=ready?'ir.drawer.layout.activate':'ir.drawer.layout.build'
+          performance.clearMeasures(name)
+          performance.measure(name,{start:started,end:performance.now()})
           commit(built)
         }
-        if (window.requestIdleCallback) idle = window.requestIdleCallback(finish, { timeout: 240 })
-        else fallback = window.setTimeout(finish, 32)
+        // requestIdleCallback can run inside the compositor transition.
+        // Let the shell finish travel before packing a large cold grid.
+        cancelCold=drawerGate.after(finish)
       }
     }
     return () => {
-      if (idle) window.cancelIdleCallback(idle)
-      window.clearTimeout(fallback)
+      cancelCold?.()
       window.clearTimeout(settle)
       stop()
     }
@@ -1211,6 +1226,7 @@ export const CanvasGallery = memo(function CanvasGallery({
   const viewportIndex = useMemo(() => {
     const raw = renderedLayout === layout ? cachedLayout.index : indexViewportItems(renderedLayout.ordered)
     return {
+      base: cachedLayout,
       length: raw.items.length,
       first: (y: number) => firstViewportItem(raw.bottoms, y),
       at: (i: number) => raw.items[i],
@@ -1688,6 +1704,8 @@ export const CanvasGallery = memo(function CanvasGallery({
     let startX = 0
     let startY = 0
     let pointerId = -1
+    let selectionLayout: typeof cachedLayout | undefined
+    let select: ReturnType<typeof createGalleryRubberSelection> | undefined
 
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !e.isPrimary) return
@@ -1710,26 +1728,25 @@ export const CanvasGallery = memo(function CanvasGallery({
       const top = Math.min(startY, e.clientY)
       const width = Math.abs(dx)
       const height = Math.abs(dy)
-      setRubberRect({ left, top, width, height })
+      const rect = { left, top, width, height }
+      setRubberRect(rect)
 
       const stageEl = stageRef.current
       if (!stageEl) return
-      const sRect = stageEl.getBoundingClientRect()
-      const hit = new Set<string>()
-      layoutRef.current.positions.forEach((box, path) => {
-        const cardL = sRect.left + box.x
-        const cardT = sRect.top + box.y
-        if (!(cardL + box.w < left || cardL > left + width || cardT + box.h < top || cardT > top + height)) {
-          hit.add(path)
-        }
-      })
-      onMultiSelectRef.current(hit)
+      const base = viewportIndexRef.current.base
+      if (!select || selectionLayout !== base) {
+        selectionLayout = base
+        select = createGalleryRubberSelection(base)
+      }
+      onMultiSelectRef.current(select(rect, stageEl.getBoundingClientRect()))
     }
 
     const finish = () => {
       if (!active) return
       active = false
       pointerId = -1
+      selectionLayout = undefined
+      select = undefined
       setRubberRect(null)
     }
 
@@ -2397,7 +2414,7 @@ export const CanvasGallery = memo(function CanvasGallery({
       hoverVideoTimerRef.current = window.setTimeout(() => {
         hoverVideoTimerRef.current = undefined
         if (
-          hoverVideoCandidateRef.current !== targetPath ||
+          !surfaceAwake() || hoverVideoCandidateRef.current !== targetPath ||
           scrollFreezeRef.current ||
           drawerMoving.current ||
           physicsRef.current.started ||
@@ -2411,11 +2428,13 @@ export const CanvasGallery = memo(function CanvasGallery({
   }
 
   const handleCardMouseEnter = (asset: Asset) => {
+    if (!surfaceAwake()) return
     if (drawerMoving.current || scrollFreezeRef.current || draggingPath || resizeRef.current || physicsRef.current.started) return
     scheduleHoverVideo(asset)
   }
 
   const handleCardMouseMove = (e: ReactMouseEvent<HTMLElement>, asset: Asset) => {
+    if (!surfaceAwake()) return
     if (drawerMoving.current || scrollFreezeRef.current || draggingPath || resizeRef.current) return
     e.currentTarget.classList.toggle('is-center-hover', asset.kind !== 'image'
       && !physicsRef.current.started && resizeRef.current === null
@@ -2437,6 +2456,7 @@ export const CanvasGallery = memo(function CanvasGallery({
   }
 
   const handleScrubZoneMove = (e: ReactMouseEvent<HTMLDivElement>, asset: Asset) => {
+    if (!surfaceAwake()) return
     if (physicsRef.current.started || draggingPath) return
     const rect = e.currentTarget.getBoundingClientRect()
     if (rect.width <= 0) return
@@ -2577,7 +2597,7 @@ export const CanvasGallery = memo(function CanvasGallery({
   const measuringDrawer = !!lastDock && drawerWidths.length === 4 &&
     (lastDock.sidebarOpen !== sidebarOpen || lastDock.inspectorDocked !== inspectorDocked) &&
     drawerWidths[drawerBucket] !== stageWidth && renderedLayout === layout &&
-    (layoutAssets.length <= 512 || !!layoutCache.get(drawerWidths[drawerBucket]))
+    (layoutAssets.length <= 512 || (inspectorDocked && !rightDockShown.current) || !!layoutCache.get(drawerWidths[drawerBucket]))
   const stageHeight = Math.max(renderedLayout.totalHeight, scrollWindow.height)
   const placeholder = resizePreview?.placeholder ?? (draggingPath ? dragPreview?.placeholder : undefined)
 

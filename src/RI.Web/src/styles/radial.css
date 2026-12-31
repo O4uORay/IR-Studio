@@ -1,0 +1,113 @@
+.ir-wheel-wrap {
+  position: fixed;
+  width: 320px;
+  height: 320px;
+  z-index: calc(var(--z-context-menu) - 1);
+  border-radius: 50%;
+  user-select: none;
+  color: var(--text-primary);
+}
+.ir-wheel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--island-surface) 60%, var(--surface-elevated));
+  backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: inset 0 0 0 1px var(--popover-border), 0 5px 18px rgb(13 15 28 / 10%), var(--popover-shadow);
+  overflow: hidden;
+  isolation: isolate;
+}
+.ir-wheel button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.ir-wheel [data-radial-action] {
+  width: 100%;
+  height: 100%;
+}
+/* Slice the buttons directly. Rotating each button and counter-rotating
+   its glyphs rasterizes the four diagonal labels twice in WebView2. */
+.ir-wheel [data-radial-action]:nth-child(1) { clip-path: polygon(50% 50%, 21.1325% 0, 78.8675% 0); }
+.ir-wheel [data-radial-action]:nth-child(2) { clip-path: polygon(50% 50%, 78.8675% 0, 100% 0, 100% 50%); }
+.ir-wheel [data-radial-action]:nth-child(3) { clip-path: polygon(50% 50%, 100% 50%, 100% 100%, 78.8675% 100%); }
+.ir-wheel [data-radial-action]:nth-child(4) { clip-path: polygon(50% 50%, 78.8675% 100%, 21.1325% 100%); }
+.ir-wheel [data-radial-action]:nth-child(5) { clip-path: polygon(50% 50%, 21.1325% 100%, 0 100%, 0 50%); }
+.ir-wheel [data-radial-action]:nth-child(6) { clip-path: polygon(50% 50%, 0 50%, 0 0, 21.1325% 0); }
+.ir-wheel [data-radial-action]::before {
+  position: absolute;
+  inset: 0;
+  background: var(--ir-accent-gradient);
+  content: "";
+  opacity: 0;
+}
+.ir-wheel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 29.75deg, color-mix(in srgb, var(--border-strong) 80%, var(--text-secondary)) 0 .5deg, transparent .5deg 60deg);
+  mask-image: radial-gradient(circle, transparent 48px, black 49px 154px, transparent 155px);
+}
+.ir-wheel [data-radial-action]:is([data-armed], :focus-visible):enabled::before { opacity: 1; }
+.ir-wheel [data-radial-action]:is([data-armed], :focus-visible):enabled { color: var(--ir-accent-ink); }
+.ir-wheel [data-radial-action]:disabled { opacity: .42; cursor: default; }
+.ir-wheel-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  width: 82px;
+  height: 64px;
+  margin: -32px 0 0 -41px;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 550;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+}
+.ir-wheel [data-radial-center] {
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 1px solid var(--popover-border);
+  background: var(--popover-surface);
+  box-shadow: 0 0 0 4px var(--island-border-subtle);
+  color: var(--text-secondary);
+}
+.ir-wheel [data-radial-center]:is(:hover,:focus-visible) {
+  border-color: var(--ir-accent-border);
+  color: var(--ir-accent-start);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ir-wheel:not([data-still]) { animation: ir-wheel-in 130ms ease-out; }
+  .ir-wheel:not([data-still]) [data-radial-action]::before { transition: opacity 75ms ease-out; }
+}
+/* The target circle must match the gesture radius from the first frame. */
+@keyframes ir-wheel-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.cs-hotkey-panel [data-radial-mode] {
+  max-width: 100%;
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-elevated);
+  padding: 4px 8px;
+}
+.cs-hotkey-panel [data-radial-enable] { vertical-align: middle; accent-color: var(--ir-accent-start); }

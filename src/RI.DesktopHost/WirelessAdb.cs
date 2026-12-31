@@ -108,7 +108,7 @@ internal sealed class WirelessAdb(Func<string[], string?, CancellationToken, Tas
         text = new string(text.Select(ch => char.IsControl(ch) || char.GetUnicodeCategory(ch) == UnicodeCategory.Format
             ? ' ' : ch).ToArray()).Trim();
         if (text.Length > 400) text = text[..400] + "…";
-        return (global::IRSnap.InterfaceLanguage.English ? $" ADB exit code {result.ExitCode}." : $" ADB 退出码 {result.ExitCode}。") + (text.Length == 0 ? "" : " " + text);
+        return (global::IRSnap.NativeStrings.Format(" ADB 退出码 {0}。", result.ExitCode)) + (text.Length == 0 ? "" : " " + text);
     }
 
     internal async Task<(PhoneDevice Device, WirelessPhone Phone)> Connect(string address, WirelessPhone? expected,
@@ -219,7 +219,7 @@ internal sealed class WirelessAdb(Func<string[], string?, CancellationToken, Tas
            service.StartsWith("adb-" + expected.Serial + "-", StringComparison.OrdinalIgnoreCase);
 
     internal static string RequireEndpoint(string input, string action) => TryEndpoint(input, out var value)
-        ? value : throw new ArgumentException((global::IRSnap.InterfaceLanguage.English ? $"Enter the IP and {action} port. For IPv6 use [address]:port." : $"请输入手机显示的 IP:{action}端口。IPv6 地址请使用 [地址]:端口。"));
+        ? value : throw new ArgumentException((global::IRSnap.NativeStrings.Format("请输入手机显示的 IP:{0}端口。IPv6 地址请使用 [地址]:端口。", action)));
 
     internal static async Task<T> WithTimeout<T>(Func<CancellationToken, Task<T>> operation, TimeSpan timeout, CancellationToken token)
     {

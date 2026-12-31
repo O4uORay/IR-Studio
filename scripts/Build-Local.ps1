@@ -87,7 +87,10 @@ try{
         Invoke-Tool 'node' @('--experimental-transform-types','--test','--test-concurrency=3','tests/*.test.mjs')
     }
     $vite=@('node_modules/vite/bin/vite.js','build','--configLoader','runner')
-    Invoke-Tool 'node' ($vite+@('--outDir',"$work/web"))
+    Invoke-Tool 'node' ($vite+@('--mode','workbench','--outDir',"$work/web"))
+    foreach($editor in 'prism','cut'){
+        Invoke-Tool 'node' ($vite+@('--mode',$editor,'--outDir',"$work/$editor"))
+    }
     Invoke-Tool 'node' ($vite+@('--mode','viewer','--outDir',"$work/viewer"))
     if((Get-Item "$work/viewer/index.html").Length -ge (Get-Item "$work/web/index.html").Length){
         throw 'The dedicated viewer unexpectedly includes the entire workspace.'
@@ -99,14 +102,15 @@ if($Official -and $Task -ne 'Publish'){throw 'Official requires Publish'}
 $preview=if($Official){'false'}else{'true'}
 $common=@('-c','Release',"-p:IRPreviewChannel=$preview","-p:IROfficial=$($Official.IsPresent)",'-p:IRCompactResources=true' ,'-p:UseSharedCompilation=false',
     '-p:IncludeSourceRevisionInInformationalVersion=false',
-    "-p:ArtifactsPath=$work/dotnet-build","-p:IRWebHtmlPath=$work/web/index.html","-p:IRViewerHtmlPath=$work/viewer/index.html",'-warnaserror')+$feed
+    "-p:ArtifactsPath=$work/dotnet-build","-p:IRWebHtmlPath=$work/web/index.html","-p:IRViewerHtmlPath=$work/viewer/index.html",
+    "-p:IRPrismHtmlPath=$work/prism/index.html","-p:IRCutHtmlPath=$work/cut/index.html",'-warnaserror')+$feed
 if($Offline){$common+='-p:NuGetAudit=false'}
 if($Task -ne 'Publish'){
     $proj=if($Task -eq 'Test'){'RI.SmokeTests'}else{'RI.DesktopHost'}
     Invoke-Tool 'dotnet' (@('build',"$root/src/$proj/$proj.csproj")+$common)
     if($Task -eq 'Test'){
         $smoke="$work/dotnet-build/bin/RI.SmokeTests/release/RI.SmokeTests.exe"
-        foreach($arg in '--preview-guard','--lyrics-fetch','--audio-metadata','--phone-import','--cache-preferences','--local-diagnostics','--updates'){Invoke-Tool $smoke @($arg)}
+        foreach($arg in '--preview-guard','--lyrics-fetch','--audio-metadata','--phone-import','--cache-preferences','--local-diagnostics','--updates','--bridge-domains','--folder-import','--close-policy'){Invoke-Tool $smoke @($arg)}
     }
     return
 }

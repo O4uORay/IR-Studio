@@ -112,7 +112,6 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
     }
   },[bindings])
   const english=useInterfaceLanguage()==='en'
-  const t=(zh:string,en:string)=>english?en:zh
   const area=useRef<HTMLDivElement>(null)
   const holder=useRef<HTMLElement>(null)
   const head=useRef<HTMLDivElement>(null)
@@ -194,7 +193,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
     if(add.length&&!expanded[c.id])open(c.id)
   }
   function changeEase(c:Clip,points:op.Point[],ease:Ease,groups:edit.Groups=groupMarks){
-    if(!points.length&&!groups.size)return notice(t('请先选中关键帧','Select keyframes first'))
+    if(!points.length&&!groups.size)return notice(tr('请先选中关键帧'))
     guarded(()=>{
       const chosen=groups.size?groups:new Map([[c.id,points]])
       commit(edit.easeSelection(s,chosen,ease))
@@ -203,7 +202,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
     })
   }
   function toggleGraph(){
-    if(!active)return notice(t('请选择有关键帧的片段','Select an animated clip'))
+    if(!active)return notice(tr('请选择有关键帧的片段'))
     setGraph(!graph)
   }
   function resizeHead(e:Pointer){
@@ -225,7 +224,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
     if(groupMarks.size>1)return notice(tr("请逐个片段复制关键帧"))
     clipboard.current=marked.length?marked:op.bundle(s,selected)
     if(cut)remove()
-    else notice(marked.length?t('已复制关键帧','Copied keyframes'):t('已复制片段','Copied clips'))
+    else notice(marked.length?tr('已复制关键帧'):tr('已复制片段'))
   }
   function paste(){
     const b=clipboard.current
@@ -236,7 +235,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
       for(const p of b)op.pointAt(active,p.path,0)
       const start=Math.min(...b.map(p=>p.key.t))
       const moved=op.retime(b,time-active.start-start,active.duration)
-      if(moved.some(p=>p.key.t<-1e-6||p.key.t>active.duration+1e-6))throw Error(t('片段时长不足','Clip too short'))
+      if(moved.some(p=>p.key.t<-1e-6||p.key.t>active.duration+1e-6))throw Error(tr('片段时长不足'))
       saveKeys(active,[],moved)
     })
   }
@@ -315,7 +314,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
           const start=Math.min(...group.map(c=>c.start)),end=Math.max(...group.map(c=>op.end(c)))
           commit({...s,workArea:{start,end}})
         }else if(sub)commit({...s,workArea:{start:sub.startSec,end:sub.endSec}})
-        else notice(t('请先选择片段','Select a clip'))
+        else notice(tr('请先选择片段'))
         e.preventDefault();e.stopPropagation();return
       }
       if(e.altKey&&!['[',']'].includes(key))return
@@ -331,7 +330,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
         if(!e.repeat)guarded(()=>commit(edit.alignToCursor(s,selected,key==='['?'in':'out',e.altKey,time,media)))
       }else if(!ctrl&&!e.altKey&&!e.shiftKey&&key==='l'&&active){
         if(e.repeat)return
-        if(!mediaById.get(active.mediaId??'')?.hasAudio)return notice(t('该片段没有音频','No sound in this clip'))
+        if(!mediaById.get(active.mediaId??'')?.hasAudio)return notice(tr('该片段没有音频'))
         const now=performance.now(),double=!!(e as KeyboardEvent&{cutDouble?:boolean}).cutDouble||keyRef.current.id===active.id&&keyRef.current.key==='l'&&now-keyRef.current.time<470
         keyRef.current={key:double?'':key,time:now,id:active.id}
         if(double)toggleWave(active)
@@ -347,7 +346,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
         if(key==='k')split()
         else if(key==='x'&&e.shiftKey){
           if(!e.repeat){
-            if(groupMarks.size)notice(t('请先取消关键帧选择，再波纹删除片段','Deselect keyframes before ripple deleting clips'))
+            if(groupMarks.size)notice(tr('请先取消关键帧选择，再波纹删除片段'))
             else remove(true)
           }
         }else if(key==='x'||key==='c')copy(key==='x')
@@ -364,9 +363,9 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
         keyRef.current={key:double?'':key,time:now,id:active.id}
         const paths=shortcutPaths(active,s,double?key+key:key)
         if(!paths.length){
-          if(key==='u')notice(t(double?tr("没有修改过的属性"):tr("还没有添加关键帧"),'No animated or modified properties'))
-          if(key==='m'||key==='f')notice(t('片段尚无蒙版','No mask on this clip'))
-          if(key==='e')notice(t('片段尚无效果','No effects on this clip'))
+          if(key==='u')notice(double?tr("没有修改过的属性"):tr("还没有添加关键帧"))
+          if(key==='m'||key==='f')notice(tr('片段尚无蒙版'))
+          if(key==='e')notice(tr('片段尚无效果'))
           return
         }
         const was=expanded[active.id]
@@ -592,27 +591,27 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
     const ids=op.orderedIds(c.id,op.linked(s.clips,selected.includes(c.id)?selected:[c.id]))
     choose(ids)
     const list:Action[]=[
-      {name:t('在播放头分割','Split at playhead'),hot:hint('Ctrl+K'),run:()=>split(time,ids)},
-      {name:t('复制','Copy'),hot:hint('Ctrl+C'),run:()=>{clipboard.current=op.bundle(s,ids)}},
-      {name:t('创建副本','Duplicate'),hot:hint('Ctrl+D'),run:()=>apply(()=>op.pasteBundle(s,op.bundle(s,ids),time,media,true))},
-      {name:t('显示动画属性','Animation'),hot:hint('U'),run:()=>open(c.id)},
+      {name:tr('在播放头分割'),hot:hint('Ctrl+K'),run:()=>split(time,ids)},
+      {name:tr('复制'),hot:hint('Ctrl+C'),run:()=>{clipboard.current=op.bundle(s,ids)}},
+      {name:tr('创建副本'),hot:hint('Ctrl+D'),run:()=>apply(()=>op.pasteBundle(s,op.bundle(s,ids),time,media,true))},
+      {name:tr('显示动画属性'),hot:hint('U'),run:()=>open(c.id)},
     ]
     if(c.kind!=='audio'){
-      list.push({name:t('添加效果','Add effect'),run:()=>api.openEffects?api.openEffects(c.id,e.clientX,e.clientY):window.dispatchEvent(new CustomEvent('cut-open-effects',{detail:{id:c.id,x:e.clientX,y:e.clientY}}))})
-      if(c.kind==='image')list.push({name:t('人物抠图','Cut out subject'),run:()=>api.openCutout?api.openCutout(c.id):window.dispatchEvent(new CustomEvent('cut-cutout',{detail:{id:c.id}}))})
+      list.push({name:tr('添加效果'),run:()=>api.openEffects?api.openEffects(c.id,e.clientX,e.clientY):window.dispatchEvent(new CustomEvent('cut-open-effects',{detail:{id:c.id,x:e.clientX,y:e.clientY}}))})
+      if(c.kind==='image')list.push({name:tr('人物抠图'),run:()=>api.openCutout?api.openCutout(c.id):window.dispatchEvent(new CustomEvent('cut-cutout',{detail:{id:c.id}}))})
     }
     if(mediaById.get(c.mediaId??'')?.hasAudio){
-      list.push({name:waveform[c.track]?t('折叠波形','Collapse waveform'):t('展开波形','Expand waveform'),hot:hint('LL'),run:()=>toggleWave(c)})
+      list.push({name:waveform[c.track]?tr('折叠波形'):tr('展开波形'),hot:hint('LL'),run:()=>toggleWave(c)})
     }
     if(c.kind==='video'&&media.find(m=>m.id===c.mediaId)?.hasAudio){
-      list.push({name:t('分离音频','Separate audio'),run:()=>apply(()=>op.separateAudio(s,c,media))})
-      list.push({name:c.muted?t('恢复原声','Restore audio'):t('关闭原声','Mute audio'),run:()=>{if(!s.tracks[c.track].locked)commit(op.withClip(s,{...c,muted:!c.muted}))}})
+      list.push({name:tr('分离音频'),run:()=>apply(()=>op.separateAudio(s,c,media))})
+      list.push({name:c.muted?tr('恢复原声'):tr('关闭原声'),run:()=>{if(!s.tracks[c.track].locked)commit(op.withClip(s,{...c,muted:!c.muted}))}})
     }
-    if(c.link||ids.length>1)list.push({name:c.link?t('解除链接','Unlink'):t('链接片段','Link clips'),run:()=>apply(()=>op.toggleLink(s,ids))})
+    if(c.link||ids.length>1)list.push({name:c.link?tr('解除链接'):tr('链接片段'),run:()=>apply(()=>op.toggleLink(s,ids))})
     if(c.kind==='video'||c.kind==='audio'){
-      list.push({name:t('片段速度','Speed')+' · '+c.speed+'×',run:()=>showMenu(e,[.25,.5,.75,1,1.25,1.5,2,3,4].map(v=>({name:v+'×',run:()=>apply(()=>op.changeSpeed(s,c,v))})))})
+      list.push({name:tr('片段速度')+' · '+c.speed+'×',run:()=>showMenu(e,[.25,.5,.75,1,1.25,1.5,2,3,4].map(v=>({name:v+'×',run:()=>apply(()=>op.changeSpeed(s,c,v))})))})
     }
-    list.push({name:t('波纹删除','Ripple delete'),hot:hint('Ctrl+Shift+X'),run:()=>apply(()=>op.removeSelection(s,ids,true))},
+    list.push({name:tr('波纹删除'),hot:hint('Ctrl+Shift+X'),run:()=>apply(()=>op.removeSelection(s,ids,true))},
       {name:tr('删除'),hot:hint('Delete'),danger:true,run:()=>apply(()=>op.removeSelection(s,ids,false))})
     showMenu(e,list)
   }
@@ -622,7 +621,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
     if(blade)return <RazorSurface secondsAt={secondsAt} item={item} px={px} fps={s.fps}
       resolve={(x,alt)=>blade(item,secondsAt(x),time,snap&&!alt?7/px:0)}
       cut={at=>{holder.current?.focus({preventScroll:true});split(at,[item.id])}}/>
-    return <><i className="ict-edge" data-edge="in" title={t('拖动入点','Trim start')}/><i className="ict-edge" data-edge="out" title={t('拖动出点','Trim end')}/></>
+    return <><i className="ict-edge" data-edge="in" title={tr('拖动入点')}/><i className="ict-edge" data-edge="out" title={tr('拖动出点')}/></>
   }
   function cueRow(cue:SubtitleCue){
     return <div key={cue.id} data-cut-sub={cue.id} className={'ict-clip is-sub'+(selected.includes(cue.id)?' chosen':'')}
@@ -661,7 +660,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
     const className='ict-clip is-'+c.kind+(waveform[c.track]?' wave-expanded':'')+(selected.includes(c.id)?' chosen':'')+(m?.missing?' missing':'')
     return <div key={c.id} className={className} data-cut-clip={c.id} data-kind={c.kind}
       style={{left:c.start*px,width:w,'--ict-fill':c.color} as CSSProperties}
-      title={label(c)+' · '+clock(c.duration,s.fps)+(m?.missing?' · '+t('素材离线','Offline'):'')}
+      title={label(c)+' · '+clock(c.duration,s.fps)+(m?.missing?' · '+tr('素材离线'):'')}
       onPointerDown={e=>shift(e,c,(e.target as HTMLElement).dataset.edge)}
       onDoubleClick={()=>{if(razor)return;if(expanded[c.id])close(c.id);else open(c.id)}}
       onContextMenu={e=>menuFor(e,c)}>
@@ -671,8 +670,8 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
       {exit>0&&<i className="ict-envelope right" style={{width:exit}}/>}
       {handles(c)}
       {adjustable&&<>
-        <i data-edge="fadeIn" style={{left:clamp(enter,5,w-12)}} className="ict-fade" title={t('拖动淡入时长','Fade in')}/>
-        <i data-edge="fadeOut" style={{right:clamp(exit,5,w-12)}} className="ict-fade" title={t('拖动淡出时长','Fade out')}/>
+        <i data-edge="fadeIn" style={{left:clamp(enter,5,w-12)}} className="ict-fade" title={tr('拖动淡入时长')}/>
+        <i data-edge="fadeOut" style={{right:clamp(exit,5,w-12)}} className="ict-fade" title={tr('拖动淡出时长')}/>
       </>}
     </div>
   }
@@ -687,13 +686,13 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
       const scale=path.endsWith('scaleX')
       const linkId=c.id+'.'+path
       const linked=scale&&!(freeScale[linkId]??(getValue(shown,path)!==getValue(shown,paths[1])))
-      const name=path==='volume'?t('音频电平','Audio gain'):english?path.split('.').at(-1)!:pathTitle(c,path,paired)
+      const name=path==='volume'?tr('音频电平'):pathTitle(c,path,paired)
       const defaults=paths.map(p=>propertyDefault(s,c,p))
       const supported=defaults.every(v=>v!==undefined)
       const changed=paths.some((p,i)=>getValue(shown,p)!==defaults[i])
       const previewing=api.reset?.active?.clip===c.id&&api.reset.active.path===path
-      const resetLabel=previewing?t('退出复位预览','Exit reset preview'):paths.some(p=>c.keys[p]?.length)
-        ?t('复位预览，保留关键帧','Preview defaults without editing keys'):t('复位','Reset')
+      const resetLabel=previewing?tr('退出复位预览'):paths.some(p=>c.keys[p]?.length)
+        ?tr('复位预览，保留关键帧'):tr('复位')
       const times=new Map<number,op.Point[]>()
       paths.forEach(p=>(c.keys[p]??[]).forEach(k=>{
         const time=Math.round(k.t*1000000)
@@ -707,7 +706,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
       const next=stacks.find(a=>a[0].key.t>local+limit*.45)
       return <div className="ict-row ict-key-row" data-cut-keyrow={path} data-owner={c.id} data-cut-paths={JSON.stringify(paths)} key={path}>
         <div className="ict-hd">
-          <Tool label={name+' · '+(stacks.length?t('停止动画','Disable animation'):t('启用动画','Enable animation'))}
+          <Tool label={name+' · '+(stacks.length?tr('停止动画'):tr('启用动画'))}
             on={!!stacks.length} disabled={isLocked}
             action={()=>guarded(()=>{
               const next=watch(c,paths,local)
@@ -719,7 +718,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
             const group=new Map([[c.id,stacks.flat()]])
             markMany(ev.shiftKey?edit.mergeGroups(groupMarks,group):group,c.id)
           }}>{name}</button>
-          {scale&&<Tool label={linked?t('取消等比','Unlink scale'):t('等比缩放','Link scale')} on={linked}
+          {scale&&<Tool label={linked?tr('取消等比'):tr('等比缩放')} on={linked}
             action={()=>unlink(old=>({...old,[linkId]:linked}))}>{linked?<Link2 size={12}/>:<Unlink2 size={12}/>}</Tool>}
           {supported&&api.reset&&<button type="button" data-cut-reset={path}
             aria-label={name+' · '+resetLabel} title={name+' · '+resetLabel} aria-pressed={previewing}
@@ -728,10 +727,10 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
           <div className="ict-values">
             {paths.map((p,i)=><CurveField key={p} api={api} c={c} shown={shown} display={previewing?defaults[i]:undefined} path={p} label={name} local={local} also={linked?paths[1-i]:undefined}/>)}
           </div>
-          <Tool label={t('上一关键帧','Previous keyframe')} disabled={!prev} action={()=>jump(c.start+prev![0].key.t)}><ChevronRight size={12} style={{transform:'rotate(180deg)'}}/></Tool>
-          <Tool label={here?t('移除关键帧','Remove keyframe'):t('插入关键帧','Add keyframe')} on={!!here} disabled={isLocked||time<c.start-1e-5||time>op.end(c)+1e-5}
+          <Tool label={tr('上一关键帧')} disabled={!prev} action={()=>jump(c.start+prev![0].key.t)}><ChevronRight size={12} style={{transform:'rotate(180deg)'}}/></Tool>
+          <Tool label={here?tr('移除关键帧'):tr('插入关键帧')} on={!!here} disabled={isLocked||time<c.start-1e-5||time>op.end(c)+1e-5}
             action={()=>guarded(()=>saveKeys(c,here??[],here?[]:paths.map(p=>op.pointAt(c,p,local))))}><Diamond fill={here?'currentColor':'none'} size={10}/></Tool>
-          <Tool label={t('下一关键帧','Next keyframe')} disabled={!next} action={()=>jump(c.start+next![0].key.t)}><ChevronRight size={12}/></Tool>
+          <Tool label={tr('下一关键帧')} disabled={!next} action={()=>jump(c.start+next![0].key.t)}><ChevronRight size={12}/></Tool>
         </div>
         <div className="ict-lane" onPointerDown={e=>frameBox(e,path)}>
           <div className="ict-key-zone" style={{left:c.start*px,width:c.duration*px}}/>
@@ -743,15 +742,15 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
             const symbol=icons.includes('hourglass')?'hourglass':icons.includes('hold')?'hold':'diamond'
             const value=stack.map(p=>typeof p.key.value==='number'?+p.key.value.toFixed(3):p.key.value).join(', ')
             return <button type="button" key={i} className={'ict-point ease-'+glyph} data-key-icon={symbol} aria-pressed={isSelected} data-cut-key={point.path}
-              style={{left:Math.max(7,(c.start+point.key.t)*px)}} title={name+' · '+value+' · '+(english?glyph:easeLabels[glyph])}
+              style={{left:Math.max(7,(c.start+point.key.t)*px)}} title={name+' · '+value+' · '+(tr(easeLabels[glyph]))}
               onPointerDown={e=>{e.stopPropagation();shiftKey(e,c,stack)}}
               onContextMenu={e=>{
                 const selection=isSelected?groupMarks:new Map([[c.id,stack]])
                 const points=selection.get(c.id)??stack
                 markMany(selection,c.id)
-                showMenu(e,[...Object.keys(easeLabels).map(ease=>({name:english?ease:easeLabels[ease as Ease],hot:ease==='both'?hint('F9'):ease==='in'?hint('Shift+F9'):ease==='out'?hint('Ctrl+Shift+F9'):'',run:()=>changeEase(c,points,ease as Ease,selection)})),
-                  {name:t('图表编辑器','Graph editor'),hot:hint('Shift+F3'),run:toggleGraph},
-                  {name:t('删除关键帧','Remove keyframes'),danger:true,hot:hint('Delete'),run:()=>guarded(()=>{commit(edit.deleteSelection(s,selection));mark({id:'',points:[]})})}])
+                showMenu(e,[...Object.keys(easeLabels).map(ease=>({name:tr(easeLabels[ease as Ease]),hot:ease==='both'?hint('F9'):ease==='in'?hint('Shift+F9'):ease==='out'?hint('Ctrl+Shift+F9'):'',run:()=>changeEase(c,points,ease as Ease,selection)})),
+                  {name:tr('图表编辑器'),hot:hint('Shift+F3'),run:toggleGraph},
+                  {name:tr('删除关键帧'),danger:true,hot:hint('Delete'),run:()=>guarded(()=>{commit(edit.deleteSelection(s,selection));mark({id:'',points:[]})})}])
               }}><i/></button>
           })}
         </div>
@@ -768,7 +767,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
     return <div key={i}>
       <div className={'ict-row'+(isActive?' activated':'')+(row.locked?' locked':'')} data-track={i} style={{height:Math.max(heights[i],level===i?48:0)}}>
         <div className="ict-hd">
-          <Tool label={t('展开动画属性','Animation')} disabled={!cs.length} on={!!expandedClips.length} action={()=>{
+          <Tool label={tr('展开动画属性')} disabled={!cs.length} on={!!expandedClips.length} action={()=>{
             const c=isActive?primary:cs.find(x=>x.start<=time&&op.end(x)>time)||cs[0]
             choose([c.id]);if(expandedClips.length)expandedClips.forEach(v=>close(v.id));else open(c.id)
           }}>{expandedClips.length?<ChevronDown size={13}/>:<ChevronRight size={13}/>}</Tool>
@@ -777,14 +776,14 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
             setRename(-1)
           }} onKeyDown={e=>{if(e.nativeEvent.isComposing)return;if(e.key==='Enter')e.currentTarget.blur()
             if(e.key==='Escape'){e.currentTarget.value=row.name;e.currentTarget.blur()}}}/>:
-            <span className="ict-track-name" title={row.name+' · '+t('双击重命名','Double-click to rename')} onDoubleClick={()=>setRename(i)}>{row.name}</span>}
-          <Tool label={row.visible?t('隐藏画面','Hide video'):t('显示画面','Show video')} on={!row.visible} action={()=>track(i,{visible:!row.visible})}>{row.visible?<Eye size={14}/>:<EyeOff size={14}/>}</Tool>
-          <Tool label={t('轨道静音','Mute')} on={row.muted} action={()=>track(i,{muted:!row.muted})}>M</Tool>
-          <Tool label={t('独奏','Solo')} on={row.solo} action={()=>track(i,{solo:!row.solo})}>S</Tool>
-          <Tool label={row.locked?t('解锁轨道','Unlock'):t('锁定轨道','Lock')} on={row.locked} action={()=>track(i,{locked:!row.locked})}>{row.locked?<Lock size={13}/>:<LockOpen size={13}/>}</Tool>
-          <Tool label={t('轨道音量','Track level')+' · '+row.volume+'%'} on={level===i} action={()=>setLevel(level===i?-1:i)}><SlidersHorizontal size={13}/></Tool>
-          {level===i&&<label className="ict-level" title={t('轨道音量','Track level')+' · '+row.volume+'%'}>
-            <input type="range" min={0} max={200} step={1} value={row.volume} aria-label={t('轨道音量','Track level')+' '+(i+1)}
+            <span className="ict-track-name" title={row.name+' · '+tr('双击重命名')} onDoubleClick={()=>setRename(i)}>{row.name}</span>}
+          <Tool label={row.visible?tr('隐藏画面'):tr('显示画面')} on={!row.visible} action={()=>track(i,{visible:!row.visible})}>{row.visible?<Eye size={14}/>:<EyeOff size={14}/>}</Tool>
+          <Tool label={tr('轨道静音')} on={row.muted} action={()=>track(i,{muted:!row.muted})}>M</Tool>
+          <Tool label={tr('独奏')} on={row.solo} action={()=>track(i,{solo:!row.solo})}>S</Tool>
+          <Tool label={row.locked?tr('解锁轨道'):tr('锁定轨道')} on={row.locked} action={()=>track(i,{locked:!row.locked})}>{row.locked?<Lock size={13}/>:<LockOpen size={13}/>}</Tool>
+          <Tool label={tr('轨道音量')+' · '+row.volume+'%'} on={level===i} action={()=>setLevel(level===i?-1:i)}><SlidersHorizontal size={13}/></Tool>
+          {level===i&&<label className="ict-level" title={tr('轨道音量')+' · '+row.volume+'%'}>
+            <input type="range" min={0} max={200} step={1} value={row.volume} aria-label={tr('轨道音量')+' '+(i+1)}
               onDoubleClick={()=>track(i,{volume:100})} onChange={e=>track(i,{volume:e.target.valueAsNumber},'track-volume-'+i)}/>
             <output>{row.volume}%</output>
           </label>}
@@ -795,7 +794,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
         }} onDragLeave={e=>{if(!(e.relatedTarget instanceof Node)||!e.currentTarget.contains(e.relatedTarget))setGuide(null)}}
           onDrop={e=>{
             e.preventDefault();e.stopPropagation();setGuide(null)
-            if(row.locked)return notice(t('请先解锁轨道','Track locked'))
+            if(row.locked)return notice(tr('请先解锁轨道'))
             drop(e.dataTransfer,i,fromX(e.clientX),e.altKey)
           }}>
           {visible.map(block)}
@@ -805,8 +804,8 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
       {expandedClips.map(c=><div key={c.id}>{expandedClips.length>1&&<div className="ict-owner">{label(c)}</div>}{keyRows(c)}</div>)}
       {wide&&<div className={'ict-row ict-wave-detail'+(row.locked?' locked':'')} data-wave-track={i}>
         <div className="ict-hd">
-          <button type="button" aria-expanded={true} title={t('折叠波形','Collapse waveform')} onClick={()=>showWaveform(old=>({...old,[i]:false}))}>
-            <ChevronDown size={13}/><AudioLines size={14}/>{t('波形','Waveform')}
+          <button type="button" aria-expanded={true} title={tr('折叠波形')} onClick={()=>showWaveform(old=>({...old,[i]:false}))}>
+            <ChevronDown size={13}/><AudioLines size={14}/>{tr('波形')}
           </button>
         </div>
         <div className="ict-lane" onPointerDown={scrub}>{visible.map(waveBlock)}</div>
@@ -827,26 +826,26 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
   return <section ref={holder} style={{'--ict-head':actualHead+'px'} as CSSProperties} tabIndex={-1} className={'cut-timeline'+(razor?' razor':'')} data-vs-timeline="true">
     <div className="ict-tools">
       <output>{clock(time,s.fps)}</output>
-      <Tool label={t('吸附 · 按住 Alt 暂停','Snap · hold Alt to bypass')} on={snap} action={()=>setSnap(!snap)}><Magnet size={15}/></Tool>
+      <Tool label={tr('吸附 · 按住 Alt 暂停')} on={snap} action={()=>setSnap(!snap)}><Magnet size={15}/></Tool>
       <i/>
-      <Tool label={t('播放头处分割','Split at playhead')+'  '+hint('Ctrl+K')} disabled={locked||!duration} action={()=>split()}><SplitSquareVertical size={15}/><span>{t('分割','Split')}</span></Tool>
-      <Tool label={t('创建副本','Duplicate')+'  '+hint('Ctrl+D')} disabled={locked||!selected.length} action={duplicate}><Copy size={14}/></Tool>
-      <Tool label={t('删除','Delete')+'  '+hint('Delete')} disabled={locked||!selected.length} action={()=>remove()}><Trash2 size={15}/></Tool>
-      <Tool label={active?.link?t('解除链接','Unlink'):t('链接所选片段','Link selected clips')} disabled={locked||group.length<2} action={()=>apply(()=>op.toggleLink(s,selected))}>{active?.link?<Unlink2 size={15}/>:<Link2 size={15}/>}</Tool>
-      <Tool label={t('分离原声','Separate audio')} disabled={locked||active?.kind!=='video'||active.muted||!media.find(m=>m.id===active.mediaId)?.hasAudio} action={()=>active&&apply(()=>op.separateAudio(s,active,media))}><AudioLines size={15}/><span>{t('分离音频','Separate')}</span></Tool>
+      <Tool label={tr('播放头处分割')+'  '+hint('Ctrl+K')} disabled={locked||!duration} action={()=>split()}><SplitSquareVertical size={15}/><span>{tr('分割')}</span></Tool>
+      <Tool label={tr('创建副本')+'  '+hint('Ctrl+D')} disabled={locked||!selected.length} action={duplicate}><Copy size={14}/></Tool>
+      <Tool label={tr('删除')+'  '+hint('Delete')} disabled={locked||!selected.length} action={()=>remove()}><Trash2 size={15}/></Tool>
+      <Tool label={active?.link?tr('解除链接'):tr('链接所选片段')} disabled={locked||group.length<2} action={()=>apply(()=>op.toggleLink(s,selected))}>{active?.link?<Unlink2 size={15}/>:<Link2 size={15}/>}</Tool>
+      <Tool label={tr('分离原声')} disabled={locked||active?.kind!=='video'||active.muted||!media.find(m=>m.id===active.mediaId)?.hasAudio} action={()=>active&&apply(()=>op.separateAudio(s,active,media))}><AudioLines size={15}/><span>{tr('分离音频')}</span></Tool>
       <i/>
-      <Tool label={t('动画属性','Animation')+'  '+hint('U')} disabled={!active} on={!!active&&!!expanded[active.id]} action={()=>{if(active)expanded[active.id]?close(active.id):open(active.id)}}><Diamond size={14}/><span>{t('关键帧','Keys')}</span></Tool>
-      <Tool label={t('图表编辑器','Graph Editor')+'  '+hint('Shift+F3')} action={toggleGraph} on={showGraph} disabled={!active}><ChartSpline size={16}/><span>{t('图表编辑器','Graph')}</span></Tool>
+      <Tool label={tr('动画属性')+'  '+hint('U')} disabled={!active} on={!!active&&!!expanded[active.id]} action={()=>{if(active)expanded[active.id]?close(active.id):open(active.id)}}><Diamond size={14}/><span>{tr('关键帧')}</span></Tool>
+      <Tool label={tr('图表编辑器')+'  '+hint('Shift+F3')} action={toggleGraph} on={showGraph} disabled={!active}><ChartSpline size={16}/><span>{tr('图表编辑器')}</span></Tool>
 
-      {active&&marked.length>0&&<select value={keyShape(active.keys[marked[0].path],active.keys[marked[0].path].indexOf(marked[0].key))} aria-label={t('关键帧插值','Interpolation')} onChange={e=>{changeEase(active,marked,e.target.value as Ease);holder.current?.focus()}}>
-        {Object.entries(easeLabels).map(([v,k])=><option key={v} value={v}>{english?v:k}</option>)}
+      {active&&marked.length>0&&<select value={keyShape(active.keys[marked[0].path],active.keys[marked[0].path].indexOf(marked[0].key))} aria-label={tr('关键帧插值')} onChange={e=>{changeEase(active,marked,e.target.value as Ease);holder.current?.focus()}}>
+        {Object.entries(easeLabels).map(([v,k])=><option key={v} value={v}>{tr(k)}</option>)}
       </select>}
       <div className="ict-space"/>
-      {groupMarks.size>0&&<small className="ict-count">{[...groupMarks.values()].reduce((n,a)=>n+a.length,0)} {t('个关键帧','keys')}</small>}
-      <Tool label={t('适合时间轴','Fit sequence')} action={()=>zoom(Math.max(.1,(view-24)/Math.max(1,duration||12)),0)}><Maximize size={14}/></Tool>
-      <Tool label={t('缩小时间轴','Zoom out')} action={()=>zoom(px/1.5)}><Minus size={14}/></Tool>
-      <input aria-label={t('时间轴缩放','Zoom')} type="range" min={-3.32} max={10.96} step={.02} value={Math.log2(px)} onChange={e=>zoom(2**e.target.valueAsNumber)}/>
-      <Tool label={t('放大时间轴','Zoom in')} action={()=>zoom(px*1.5)}><Plus size={14}/></Tool>
+      {groupMarks.size>0&&<small className="ict-count">{[...groupMarks.values()].reduce((n,a)=>n+a.length,0)} {tr('个关键帧')}</small>}
+      <Tool label={tr('适合时间轴')} action={()=>zoom(Math.max(.1,(view-24)/Math.max(1,duration||12)),0)}><Maximize size={14}/></Tool>
+      <Tool label={tr('缩小时间轴')} action={()=>zoom(px/1.5)}><Minus size={14}/></Tool>
+      <input aria-label={tr('时间轴缩放')} type="range" min={-3.32} max={10.96} step={.02} value={Math.log2(px)} onChange={e=>zoom(2**e.target.valueAsNumber)}/>
+      <Tool label={tr('放大时间轴')} action={()=>zoom(px*1.5)}><Plus size={14}/></Tool>
     </div>
     {showGraph&&active&&<CurveGraph key={active.id} c={active} api={api} head={actualHead} resize={resizeHead}/>}
     <div className="ict-scroll" hidden={showGraph} ref={area} onScroll={e=>setScroll(e.currentTarget.scrollLeft)}>
@@ -855,7 +854,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
         <div className="ict-row ict-ranges">
           <div className="ict-hd">
             <button title={tr("设置工作区起点  ")+hint('B')} disabled={!duration} onClick={()=>commit(edit.setWorkArea(s,'in',time))}>B</button>
-            <span title={t('工作区起点与终点','Work area')+' · '+period}>{rangeTime(range.start)} – {rangeTime(range.end)}</span>
+            <span title={tr('工作区起点与终点')+' · '+period}>{rangeTime(range.start)} – {rangeTime(range.end)}</span>
             <button title={tr("设置工作区终点  ")+hint('N')} disabled={!duration} onClick={()=>commit(edit.setWorkArea(s,'out',time))}>N</button>
             <button title={tr("添加标记  ")+hint('NumpadMultiply')} data-cut-add-marker onClick={()=>guarded(()=>commit(edit.setMarker(s,time)))}>◆</button>
           </div>
@@ -870,7 +869,7 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
           </div>
         </div>
         <div className="ict-row ict-ruler">
-          <div ref={head} className="ict-hd"><span>{t('时间轴','Timeline')}</span><b>{s.fps} fps</b><i className="ict-width" title={tr("拖动调整属性栏宽度")} onPointerDown={resizeHead} onDoubleClick={()=>{setHeadWidth(184);store('head',184)}}/></div>
+          <div ref={head} className="ict-hd"><span>{tr('时间轴')}</span><b>{s.fps} fps</b><i className="ict-width" title={tr("拖动调整属性栏宽度")} onPointerDown={resizeHead} onDoubleClick={()=>{setHeadWidth(184);store('head',184)}}/></div>
           <div className="ict-scale" onPointerDown={scrub}>
             {ticks}
             {!draft&&api.cacheRanges?.map(([a,b])=>b>a&&b*px>=scroll&&a*px<=scroll+view&&
@@ -892,8 +891,8 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
                 style={{left:Math.max(6,m.time*px)}} onPointerDown={e=>{e.stopPropagation();moveMark(e,m.id,m.time)}}
                 onDoubleClick={()=>renameMarker(m.id)}
                 onContextMenu={e=>showMenu(e,[
-                  {name:t('重命名标记','Rename marker'),run:()=>renameMarker(m.id)},
-                  {name:t('删除标记','Delete marker'),danger:true,run:()=>commit(edit.removeMarker(s,m.id))}
+                  {name:tr('重命名标记'),run:()=>renameMarker(m.id)},
+                  {name:tr('删除标记'),danger:true,run:()=>commit(edit.removeMarker(s,m.id))}
                 ])}>
                 <i/><b>{m.name}</b>
               </button>)}
@@ -902,9 +901,9 @@ export default function Timeline(api:CutProps & {waveDraft?:Sequence|null;reset?
         </div>
         <div className={'ict-row'+(sub?' activated':'')+(s.subLocked?' locked':'')} data-sub-track style={{height:heights[4]}}>
           <div className="ict-hd">
-            <Captions size={15}/><span>{t('字幕','Subtitles')}</span>
-            <Tool label={t('字幕显隐','Toggle subtitles')} on={!s.subVisible} action={()=>commit(op.updateSubtitleTrack(s,{subVisible:!s.subVisible}))}>{s.subVisible?<Eye size={14}/>:<EyeOff size={14}/>}</Tool>
-            <Tool label={t('锁定字幕','Lock subtitles')} on={s.subLocked} action={()=>commit(op.updateSubtitleTrack(s,{subLocked:!s.subLocked}))}>{s.subLocked?<Lock size={13}/>:<LockOpen size={13}/>}</Tool>
+            <Captions size={15}/><span>{tr('字幕')}</span>
+            <Tool label={tr('字幕显隐')} on={!s.subVisible} action={()=>commit(op.updateSubtitleTrack(s,{subVisible:!s.subVisible}))}>{s.subVisible?<Eye size={14}/>:<EyeOff size={14}/>}</Tool>
+            <Tool label={tr('锁定字幕')} on={s.subLocked} action={()=>commit(op.updateSubtitleTrack(s,{subLocked:!s.subLocked}))}>{s.subLocked?<Lock size={13}/>:<LockOpen size={13}/>}</Tool>
             <i className="ict-resize" onPointerDown={e=>sizeRow(e,4)}/>
           </div>
           <div className="ict-lane" onPointerDown={scrub}>{seq.subtitles.map(cueRow)}</div>

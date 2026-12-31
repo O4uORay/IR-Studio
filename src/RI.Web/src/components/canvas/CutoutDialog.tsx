@@ -45,7 +45,7 @@ export default function CutoutDialog({asset,onClose,onSaved}:Props){
   const width=src?.image.naturalWidth??0,height=src?.image.naturalHeight??0
   const camera=useCutoutViewport(stage,width,height,viewportRef)
   const pending=!!src&&prepared!==src
-  const maxLabel=camera.maximized?(en?'Restore':'还原窗口'):(en?'Maximize':'最大化')
+  const maxLabel=camera.maximized?(en?'Restore':ui('还原窗口')):(en?'Maximize':ui('最大化'))
   const [error,fail]=useState(''),[retry,again]=useState(0)
   const canvas=useRef<HTMLCanvasElement>(null),dlg=useRef<HTMLDialogElement>(null)
   useEffect(()=>{
@@ -163,7 +163,7 @@ export default function CutoutDialog({asset,onClose,onSaved}:Props){
       </div>
       {src&&<div className="pc-zoom-bar">
         <CutoutZoom camera={camera}/>
-        <span>{en?'Scroll to zoom · Drag to pan · Double-click for 100%':'滚轮缩放 · 拖动画布 · 双击切换原大'}</span>
+        <span>{en?'Scroll to zoom · Drag to pan · Double-click for 100%':ui('滚轮缩放 · 拖动画布 · 双击切换原大')}</span>
       </div>}
       </div>
       <aside>
@@ -174,8 +174,8 @@ export default function CutoutDialog({asset,onClose,onSaved}:Props){
           <Brush size={15}/>{src?.person.repair?tr('继续修补'):tr('修补蒙版')}
         </button>
         <button type="button" data-cutout-refine disabled={!src||busy||pending}
-          title={en?'Refine edges while preserving brush edits':'保护手动修补区域，精修人物边缘'} onClick={()=>void beginRepair('refine')}>
-          <Sparkles size={15}/>{en?'Refine edges':'智能精修'}
+          title={en?'Refine edges while preserving brush edits':ui('保护手动修补区域，精修人物边缘')} onClick={()=>void beginRepair('refine')}>
+          <Sparkles size={15}/>{en?'Refine edges':ui('智能精修')}
         </button>
         <b>{ui("边缘调整")}</b>
         {src&&(['softness','edge'] as const).map(k=><label key={k}>{k==='edge'?ui("边缘收缩"):ui("边缘柔化")}<output>{src.person[k]}</output>
@@ -184,7 +184,7 @@ export default function CutoutDialog({asset,onClose,onSaved}:Props){
         {src&&<small>{src.image.naturalWidth} × {src.image.naturalHeight}　PNG<br/>{ui("背景色仅用于预览")}</small>}
       </aside>
     </div>
-    <footer><span role="status">{(src&&error)||(pending?(en?'Updating preview…':'正在更新预览…'):message||ui("本地处理 · 保留原图"))}</span>
+    <footer><span role="status">{(src&&error)||(pending?(en?'Updating preview…':ui('正在更新预览…')):message||ui("本地处理 · 保留原图"))}</span>
       <button data-cutout-copy disabled={!src||busy||pending} onClick={()=>void output('copy')}><ClipboardCopy size={14}/>{ui("复制透明图片")}</button>
       <button data-cutout-prism disabled={!src||busy||pending} onClick={()=>void output('prism')}><SlidersHorizontal size={14}/>{ui("用 Prism 编辑")}</button>
       <button data-cutout-save disabled={!src||busy||pending} onClick={()=>void output('save')}><Download size={14}/>{ui("保存 PNG")}</button>

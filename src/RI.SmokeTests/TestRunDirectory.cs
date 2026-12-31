@@ -39,7 +39,17 @@ internal sealed class TestRunDirectory : IDisposable
         Environment.SetEnvironmentVariable("TMP", _originalTmp);
         SqliteConnection.ClearAllPools();
         var target = ValidateCleanupTarget(_scratch, Root);
-        Directory.Delete(target, recursive: true);
+        // The WebView process can exit just before Windows releases its last
+        // temporary-file handle. Only retry transient sharing violations.
+        for(int attempt=0;;attempt++)
+        {
+            try { Directory.Delete(target, recursive:true); break; }
+            catch(IOException error) when (attempt<5 && (error.HResult & 0xffff) is 32 or 33)
+            {
+                Thread.Sleep(80 << attempt);
+                target=ValidateCleanupTarget(_scratch,Root);
+            }
+        }
         Console.WriteLine($"TEST_RUN_CLEANED={target}");
     }
 

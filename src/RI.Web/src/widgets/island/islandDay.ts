@@ -1,3 +1,4 @@
+import {tr as localLabel} from '../../utils/uiLanguage.ts'
 import type {Entry} from '../../journal/calendar.ts'
 import {myDay} from '../../journal/myDay.ts'
 import {publicNotes} from '../../journal/entryTools.ts'
@@ -14,7 +15,7 @@ export function islandDay(entries:Entry[],notes:NotebookNote[],date:string,en:bo
   const allowed=primary&&(primary.journalDay||publicNotes(notes).some(n=>n.id===primary.noteId))
   const alert=primary?{
     key:primary.alertKey,
-    title:allowed?(primary.todoId?primary.detailText:primary.noteTitle):(en?'Notebook reminder':'笔记本提醒'),
+    title:allowed?(primary.todoId?primary.detailText:primary.noteTitle):(en?'Notebook reminder':localLabel('笔记本提醒')),
     detail:(allowed?(primary.todoId?primary.noteTitle:primary.detailText):'')+(alerts.length>1?'  +'+(alerts.length-1):''),
     canComplete:!!(allowed&&(primary.journalDay||primary.todoId))
   }:null

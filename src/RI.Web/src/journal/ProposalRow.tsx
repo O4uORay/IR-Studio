@@ -1,6 +1,6 @@
 import {useRef, useState, type ReactNode} from 'react'
 import {Bell, CalendarDays, Check, ChevronDown, Clock3, Link2, Plus, Repeat2, TriangleAlert, X} from 'lucide-react'
-import {tr as ui, useInterfaceLanguage} from '../utils/uiLanguage'
+import {uiDateLocale,tr as ui, useInterfaceLanguage} from '../utils/uiLanguage'
 import {addDays, dateKey, isDay, leads, localDate, rules, type Entry} from './calendar'
 import {leadText, repeatText} from './entryTools'
 import {daysUntil, overlappingEntries, type Proposal} from './quickPlan'
@@ -12,7 +12,7 @@ function dateLabel(day:string,lang:string){
   if(!isDay(day))return ui('日期')
   const today=dateKey()
   const relative=day===today?ui('今天'):day===addDays(today,1)?ui('明天'):day===addDays(today,-1)?ui('昨天'):''
-  const date=localDate(day).toLocaleDateString(lang==='en'?'en-US':'zh-CN',{
+  const date=localDate(day).toLocaleDateString(uiDateLocale(),{
     year:day.slice(0,4)===today.slice(0,4)?undefined:'numeric',month:'short',day:'numeric'
   })
   return relative?relative+' · '+date:date

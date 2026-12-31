@@ -12,11 +12,13 @@ import {
   readCachedMellowConfig
 } from './themes/geminiSkins'
 import './styles.css'
+import { connectSurfaceActivity } from './utils/surfaceActivity.ts'
 import './styles/prismExperience.css'
 import { registerInterfaceFonts } from './utils/interfaceFonts'
 import { operations } from './utils/operationFeedback'
 import { tr, useInterfaceLanguage } from './utils/uiLanguage'
 
+connectSurfaceActivity()
 registerInterfaceFonts()
 
 function OperationNotice() {

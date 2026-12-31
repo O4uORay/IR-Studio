@@ -34,7 +34,7 @@ function rememberVideoPoster(key: string, jpeg: string) {
   }
 }
 
-export function AdaptiveCardImage({ asset, baseUrl, cardWidth, cardHeight, mediaDims, focalPoint, fitMode = 'cover', viewportTier, fallback }: {
+type ImageProps = {
   asset: Asset
   baseUrl: string
   cardWidth: number
@@ -43,8 +43,14 @@ export function AdaptiveCardImage({ asset, baseUrl, cardWidth, cardHeight, media
   focalPoint?: FocalPoint
   fitMode?: 'cover' | 'contain'
   viewportTier?: ViewportTier
+  preserveAlpha?: boolean
+  preferSharp?: boolean
+  useBasePreview?: boolean
   fallback: ReactNode
-}) {
+}
+
+export function useCardSource({asset,baseUrl,cardWidth,cardHeight,mediaDims,fitMode='cover',viewportTier,
+  preserveAlpha=false,preferSharp=false,useBasePreview=false}:Omit<ImageProps,'fallback'>) {
   const dpr = typeof window === 'undefined' ? 1 : (window.devicePixelRatio || 1)
   const isGif = isAnimatedGifAsset(asset) && baseUrl === asset.thumbUrl
   const isOversizedGif = isGif && asset.sizeBytes > MAX_INLINE_ANIMATED_GIF_BYTES
@@ -54,11 +60,15 @@ export function AdaptiveCardImage({ asset, baseUrl, cardWidth, cardHeight, media
   const imageCover = asset.kind === 'image' || asset.kind === 'video' || baseUrl !== asset.thumbUrl
   // Drawer reflow changes card geometry without usually changing the requested bitmap.
   // Keep only the mounted card's current choice and leave the HD policy geometry-aware.
-  const edge = thumbnailTier(imageCover ? Math.max(cardWidth, cardHeight) : 0, dpr)
+  // Reuse the host's existing 420px library preview only if it covers
+  // the physical pixels. Covers, transparency and the hero retain HD paths.
+  const pixels=Math.max(cardWidth,cardHeight)
+  const baseEnough=useBasePreview && asset.kind==='image' && baseUrl===asset.thumbUrl &&
+    pixels*dpr<=380 && /[?&]thumb=420(?:&|$)/.test(baseUrl)
+  const edge = preferSharp && imageCover ? 800 : thumbnailTier(imageCover && !baseEnough ? pixels : 0, dpr)
   const sourceBytes = baseUrl === asset.thumbUrl ? asset.sizeBytes : undefined
   const thumbSrc = useMemo(() => thumbnailUrlForTier(baseUrl, edge, sourceBytes), [baseUrl, edge, sourceBytes])
   const identityKey = useMemo(() => asset.id + ':' + viewportThumbnailIdentity(baseUrl), [asset.id, baseUrl])
-  const [failedIdentity, setFailedIdentity] = useState<string>()
   const [baseReadyIdentity, setBaseReadyIdentity] = useState<string>()
   const [hdPromotedIdentity, setHdPromotedIdentity] = useState<string>()
 
@@ -70,17 +80,25 @@ export function AdaptiveCardImage({ asset, baseUrl, cardWidth, cardHeight, media
   // upgrade to an HD tier AFTER the fast 640/800 first frame renders, and stay promoted while mounted
   // so slight overscan scrolling never downgrades a sharp frame back to a blurry 800px thumbnail.
   // Never replace animated GIFs with static JPEG HD previews.
+  // Gallery cache entries are JPEG. Keep the fast first frame, then let the
+  // wall request the host's alpha-preserving preview at the same bounded size.
+  const alphaEdge = preserveAlpha && asset.kind === 'image' && /^\.(png|webp)$/i.test(asset.extension)
+    && baseUrl.startsWith('https://ir-media.local/asset?') && edge ? edge : null
   const hdEdge = asset.kind === 'image' && !isGif && baseUrl === asset.thumbUrl
-    ? resolveGalleryCardHdEdge(effectiveSource, cardWidth, cardHeight, dpr, fitMode)
+    ? alphaEdge ?? resolveGalleryCardHdEdge(effectiveSource, cardWidth, cardHeight, dpr, fitMode)
     : null
   const isBaseReady = baseReadyIdentity === identityKey
   const isHdPromoted = hdPromotedIdentity === identityKey
 
   useEffect(() => {
-    if (hdEdge !== null && isBaseReady && viewportTier === 'visible' && !isHdPromoted) {
-      setHdPromotedIdentity(identityKey)
+    if (hdEdge === null || !isBaseReady || isHdPromoted) return
+    if (alphaEdge !== null) {
+      // Don't queue full decodes for cards passing through the pool in a fling.
+      const timer = window.setTimeout(() => setHdPromotedIdentity(identityKey), 260)
+      return () => window.clearTimeout(timer)
     }
-  }, [hdEdge, isBaseReady, viewportTier, isHdPromoted, identityKey])
+    if (viewportTier === 'visible') setHdPromotedIdentity(identityKey)
+  }, [alphaEdge, hdEdge, isBaseReady, viewportTier, isHdPromoted, identityKey])
 
   const shouldUseHd = hdEdge !== null && isBaseReady && (viewportTier === 'visible' || isHdPromoted)
   const activeHdEdge = shouldUseHd ? hdEdge : null
@@ -88,6 +106,14 @@ export function AdaptiveCardImage({ asset, baseUrl, cardWidth, cardHeight, media
     ? galleryHdPreviewUrl(baseUrl, activeHdEdge, asset.sizeBytes)
     : thumbSrc), [gifAnimatedSrc, activeHdEdge, baseUrl, asset.sizeBytes, thumbSrc])
 
+  const markReady=hdEdge!==null ? ()=>setBaseReadyIdentity(prev=>prev===identityKey?prev:identityKey) : undefined
+  return {identityKey,thumbSrc,src,markReady,gifAnimatedSrc,isOversizedGif,setOversizedGifHovered}
+}
+
+export function AdaptiveCardImage(props:ImageProps) {
+  const {asset,baseUrl,focalPoint,fitMode='cover',viewportTier,fallback}=props
+  const {identityKey,thumbSrc,src,markReady,gifAnimatedSrc,isOversizedGif,setOversizedGifHovered}=useCardSource(props)
+  const [failedIdentity, setFailedIdentity] = useState<string>()
   const raw = asset.kind === 'video' && failedIdentity === identityKey ? toRawMediaUrl(asset.thumbUrl || baseUrl) : undefined
   const node = <RetryThumbnail
     identityKey={identityKey}
@@ -96,7 +122,7 @@ export function AdaptiveCardImage({ asset, baseUrl, cardWidth, cardHeight, media
     draggable={false}
     data-gif-animated={gifAnimatedSrc ? '1' : undefined}
     viewportTier={viewportTier}
-    onReady={hdEdge !== null ? () => setBaseReadyIdentity(prev => (prev === identityKey ? prev : identityKey)) : undefined}
+    onReady={markReady}
     onUnavailable={asset.kind === 'video' ? () => setFailedIdentity(identityKey) : undefined}
     fallback={raw ? <VideoCardPoster key={identityKey} cacheKey={identityKey} assetId={asset.id} thumbnail={thumbSrc} source={raw} fallback={fallback} fit={fitMode} /> : fallback}
     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: fitMode, display: 'block',

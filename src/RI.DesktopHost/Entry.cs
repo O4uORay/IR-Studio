@@ -66,7 +66,7 @@ internal static class Entry
 #if IR_DISTRIBUTION
     private static bool CheckWindowsComponents()
     {
-        bool english = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName!="zh";
+        var code = IRSnap.InterfaceLanguage.SystemCode;
         try
         {
             string home = AppContext.BaseDirectory;
@@ -79,7 +79,10 @@ internal static class Entry
             try
             {
                 if (IR.Distribution.WindowsComponentTerms.Accepted(file)) return true;
-                if (!IR.Distribution.ComponentAgreement.AskAtStartup(english)) return false;
+                code = IRSnap.InterfaceLanguage.ReadProfile(binding.DataDirectory) ?? code;
+                var prompt = new IR.Distribution.StartupAgreementWindow(code);
+                if (prompt.ShowDialog() != true) return false;
+                code = prompt.Panel.LanguageCode;
 #if IR_OFFICIAL
                 if (System.IO.Path.GetFileName(binding.MarkerPath)==PreviewChannelGuard.PortableFile)
                 {
@@ -87,19 +90,22 @@ internal static class Entry
                     PreviewChannelGuard.ReadBinding(home,false);
                 }
 #endif
+                if (System.IO.Directory.Exists(binding.DataDirectory))
+                {
+                    IRSnap.InterfaceLanguage.Initialize(binding.DataDirectory);
+                    try { IRSnap.InterfaceLanguage.Save(code); }
+                    catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException)
+                    { App.Trace("Startup language: " + error.GetType().Name); }
+                }
                 if (!IR.Distribution.WindowsComponentTerms.Remember(file,false))
-                    System.Windows.MessageBox.Show(english
-                        ? "Your choice could not be saved. IR Studio will ask again on the next launch."
-                        : "未能在本机记住选择。下次启动时会再次询问。","IR Studio");
+                    System.Windows.MessageBox.Show(IRSnap.NativeStrings.For(code, "未能在本机记住选择。下次启动时会再次询问。"),"IR Studio");
                 return true;
             }
             finally { gate.ReleaseMutex(); }
         }
         catch (PreviewChannelException e) { System.Windows.MessageBox.Show(e.Message,"IR Studio"); }
         catch (Exception) {
-            System.Windows.MessageBox.Show(english
-                ? "Unable to check Windows component terms. Use a complete installation or extract the full portable ZIP."
-                : "无法核对 Windows 组件使用条件，请检查安装文件或重新完整解压便携包。","IR Studio");
+            System.Windows.MessageBox.Show(IRSnap.NativeStrings.For(code, "无法核对 Windows 组件使用条件，请检查安装文件或重新完整解压便携包。"),"IR Studio");
         }
         return false;
     }

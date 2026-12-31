@@ -1,13 +1,13 @@
 using System.IO;
-using System.Text.Json;
+using Microsoft.Data.Sqlite;
 using RI.Core.Entities;
-using RI.Infrastructure.Scanning;
+using RI.Infrastructure.Data;
 
 namespace RI.DesktopHost;
 
 public sealed partial class DesktopBridge
 {
-    private sealed record ImportState(string Id, string Name, long Started)
+    internal sealed record ImportState(string Id, string Name, long Started)
     {
         public long[]? AssetIds {get;init;}
         public string Kind => "folder";
@@ -41,18 +41,22 @@ public sealed partial class DesktopBridge
         }
     }
 
-    private ImportState ImportFolder(string path, ImportState s, CancellationToken token,
-        List<string> paths, string mode, bool favorite, List<long>? ids)
+    // SQLITE_TOOBIG, SQLITE_CONSTRAINT and SQLITE_MISMATCH can be specific to one record.
+    internal static bool IsRowError(SqliteException ex) => ex.SqliteErrorCode is 18 or 19 or 20;
+
+    internal ImportState ImportFolder(string path, ImportState s, CancellationToken token,
+        List<string> paths, string mode, bool favorite, ICollection<long>? ids)
     {
+        const int reportIntervalMs = 125;
         long last = Environment.TickCount64;
         void Send(bool force = false)
         {
             var now = Environment.TickCount64;
-            if (!force && now - last < 125) return;
+            if (!force && now - last < reportIntervalMs) return;
             last = now;
             var snapshot = s;
             Volatile.Write(ref _importStatus, snapshot);
-            _ = _window.Dispatcher.InvokeAsync(() => _window.ReportImport(snapshot));
+            if (_window is not null) _ = _window.Dispatcher.InvokeAsync(() => _window.ReportImport(snapshot));
         }
         try
         {
@@ -64,6 +68,69 @@ public sealed partial class DesktopBridge
             if(mode!="files"||existing==null)_settings.Set(ScopeKey(folder.Id),mode);
             s = s with { Phase = "indexing", FolderId = folder.Id };
             Send(true);
+            // Bound the amount of committed thumbnail work before the next cancellation check.
+            const int batchSize = LibraryRepository.MaxImportBatchSize;
+            var pending = new List<(ScannedFile File, ImageItem Item)>(batchSize);
+            void Failed(Exception ex)
+            {
+                s = s with { Failed = s.Failed + 1, Error = s.Error ?? (ex switch {
+                    InvalidDataException => global::IRSnap.InterfaceLanguage.Text("文件为空或图像解码失败", "Empty or unreadable image"),
+                    IOException or UnauthorizedAccessException => global::IRSnap.InterfaceLanguage.Text("素材无法读取，请检查文件与权限", "Check file permissions"),
+                    _ => global::IRSnap.InterfaceLanguage.Text("写入索引失败，请检查磁盘和资料库", "Index write failed. Check disk and library.")
+                }) };
+            }
+            void Complete(ScannedFile file, (long Id, bool Inserted, bool Updated) row)
+            {
+                ids?.Add(row.Id);
+                s = row.Inserted ? s with { Added = s.Added + 1 }
+                    : row.Updated ? s with { Updated = s.Updated + 1 }
+                    : s with { Existing = s.Existing + 1 };
+                try
+                {
+                    if (!FinishIndex(file, row.Id)) throw new InvalidDataException();
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    s = s with { Warnings = s.Warnings + 1, Error = s.Error ?? global::IRSnap.InterfaceLanguage.Text("索引已保存，部分缩略图或元数据不可用", "Index saved. Some metadata or thumbnails unavailable") };
+                }
+            }
+            void Flush()
+            {
+                if (pending.Count == 0) return;
+                (long Id, bool Inserted, bool Updated)[]? rows;
+                try
+                {
+                    rows = _library.ImportImages(pending.Select(p => p.Item).ToArray(), token, favorite);
+                }
+                catch (SqliteException ex) when (IsRowError(ex))
+                {
+                    if (pending.Count == 1)
+                    {
+                        Failed(ex);
+                        pending.Clear();
+                        Send();
+                        return;
+                    }
+                    // Retry only row-local errors after rollback. A locked or full database aborts the import.
+                    rows = null;
+                }
+
+                for (var i = 0; i < pending.Count; i++)
+                {
+                    var (file, item) = pending[i];
+                    if (rows is not null) Complete(file, rows[i]);
+                    else
+                    {
+                        try { Complete(file, _library.ImportImages([item], token, favorite)[0]); }
+                        catch (SqliteException ex) when (IsRowError(ex)) { Failed(ex); }
+                    }
+                    Send();
+                }
+                pending.Clear();
+                // Finish all committed IDs and PNG metadata before honoring a late cancel.
+                token.ThrowIfCancellationRequested();
+            }
+
             foreach (var pathItem in paths)
             {
                 token.ThrowIfCancellationRequested();
@@ -79,31 +146,17 @@ public sealed partial class DesktopBridge
                         using var stream = File.Open(file.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
                         if (stream.Length == 0) throw new InvalidDataException();
                     }
-                    var row = _library.ImportImage(item);
-                    ids?.Add(row.Id);
-                    if(favorite)_library.SetFavorite(file.Path,true);
-                    s = row.Inserted ? s with { Added = s.Added + 1 }
-                        : row.Updated ? s with { Updated = s.Updated + 1 }
-                        : s with { Existing = s.Existing + 1 };
-                    try
-                    {
-                        if (!FinishIndex(file, row.Id)) throw new InvalidDataException();
-                    }
-                    catch (Exception ex) when (ex is not OutOfMemoryException)
-                    {
-                        s = s with { Warnings = s.Warnings + 1, Error = s.Error ?? global::IRSnap.InterfaceLanguage.Text("索引已保存，部分缩略图或元数据不可用", "Index saved. Some metadata or thumbnails unavailable") };
-                    }
+                    pending.Add((file, item));
                 }
-                catch (Exception ex) when (ex is not OutOfMemoryException)
+                catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException))
                 {
-                    s = s with { Failed = s.Failed + 1, Error = s.Error ?? (ex switch {
-                        InvalidDataException => global::IRSnap.InterfaceLanguage.Text("文件为空或图像解码失败", "Empty or unreadable image"),
-                        IOException or UnauthorizedAccessException => global::IRSnap.InterfaceLanguage.Text("素材无法读取，请检查文件与权限", "Check file permissions"),
-                        _ => global::IRSnap.InterfaceLanguage.Text("写入索引失败，请检查磁盘和资料库", "Index write failed. Check disk and library.")
-                    }) };
+                    Failed(ex);
+                    Send();
                 }
-                Send();
+                if (pending.Count == batchSize || Environment.TickCount64 - last >= reportIntervalMs) Flush();
             }
+            Flush();
+            token.ThrowIfCancellationRequested();
             s = s with { Phase = s.Added + s.Updated + s.Existing == 0 && s.Failed + s.DirectoryErrors > 0 ? "failed" : "completed" };
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { s = s with { Phase = "cancelled" }; }

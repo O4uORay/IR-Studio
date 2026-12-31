@@ -1,6 +1,6 @@
 import {useLayoutEffect,useState,useRef} from 'react'
 import {invoke,onViewerEvent} from '../bridge'
-import {useInterfaceLanguage} from '../utils/uiLanguage'
+import {tr as ui,useInterfaceLanguage} from '../utils/uiLanguage'
 import {normalizeHandoffDraft,type PrismHandoffDraft} from '../utils/prismHandoff'
 import {DraftSlot,identity} from '../drafts/store'
 import {DraftError} from '../drafts/DraftShelf'
@@ -9,7 +9,8 @@ import type {Asset} from '../types'
 type Action=()=>void|Promise<unknown>
 export function useViewerDraft(asset:Asset|undefined,signature:string,restore:(draft?:PrismHandoffDraft)=>void,
   save:()=>Promise<boolean|undefined>,notify:(s:string)=>void,blocked:boolean){
- const en=useInterfaceLanguage()==='en',t=(z:string,e:string)=>en?e:z
+
+ useInterfaceLanguage()
  const [slot]=useState(()=>asset?new DraftSlot(identity('viewer',asset.path,asset.name,asset.sizeBytes+'/'+asset.modifiedAt)):undefined)
  const [pending,ask]=useState<{after:Action}>()
  const [synced,mark]=useState(''),[ready,loaded]=useState(!slot)
@@ -27,10 +28,10 @@ export function useViewerDraft(asset:Asset|undefined,signature:string,restore:(d
        const draft=normalizeHandoffDraft(JSON.parse(raw))
        if(!draft||latest.current)throw Error()
        mark(JSON.stringify(draft));restore(draft)
-       notify(t('已恢复本地草稿','Local draft restored'))
+       notify(ui("已恢复本地草稿"))
      }
      loaded(true)
-   }).catch(()=>{if(alive){error(true);notify(t('草稿读取失败，未覆盖旧记录','Draft unavailable. Existing edits protected.'))}})
+   }).catch(()=>{if(alive){error(true);notify(ui("草稿读取失败，未覆盖旧记录"))}})
    return ()=>{alive=false;mounted.current=false}
  },[slot])
  async function flush(){
@@ -52,7 +53,7 @@ export function useViewerDraft(asset:Asset|undefined,signature:string,restore:(d
  },[dirty,blocked,signature,ready,writing,flushing,fault])
  async function proceed(after:Action,discard=false){
    if(leaving.current||writing)return
-   if(blocked){notify(t('请先完成或取消当前操作','Finish or cancel the current operation first'));return}
+   if(blocked){notify(ui("请先完成或取消当前操作"));return}
    leaving.current=true
    try{
      if(!discard){
@@ -81,8 +82,8 @@ export function useViewerDraft(asset:Asset|undefined,signature:string,restore:(d
  }
  async function reset(){
    if(!slot)return
-   try{await slot.save('');mark('');restore(undefined);error(false);notify(t('已恢复原图','Original restored'))}
-   catch{notify(t('请检查其他窗口中的修改','Check edits in other windows'))}
+   try{await slot.save('');mark('');restore(undefined);error(false);notify(ui("已恢复原图"))}
+   catch{notify(ui("请检查其他窗口中的修改"))}
  }
  useLayoutEffect(()=>{
    if(!pending)return

@@ -24,8 +24,8 @@ export function ViewerCaption({name,kind,canResize,showTopbar,immersive,pureScre
  closeStandaloneWindow,sendCut,togglePanel,photo,detach,frameDrag}:CaptionProps){
   const drag=useNativeViewerDrag()
   const nativeDrag=frameDrag??drag
-  const en=useInterfaceLanguage()==='en'
-  const caption=kind==='audio'?(en?'Music player':'音乐播放台'):name
+  const locale=useInterfaceLanguage()
+  const caption=kind==='audio'?(ui("音乐播放台")):name
   return (
       <header
         className={`cs-sv-topbar is-docked-topbar ${immersive ? 'immersive-bar' : ''} ${!immersive || showTopbar ? 'visible' : 'idle'}`}
@@ -47,7 +47,7 @@ export function ViewerCaption({name,kind,canResize,showTopbar,immersive,pureScre
         <div className="iv-leading">
           <span className="iv-brand"><BrandMark06 size={18} opticalSmall/></span>
           <strong className="cs-sv-filename" title={name}>{caption}</strong>
-          {photo&&<PhotoDetails {...photo} en={en}/>}
+          {photo&&<PhotoDetails {...photo} locale={locale==='en'?'en-GB':locale==='zh'?'zh-CN':locale}/>}
           {originalLoading&&<span className="cs-viewer-orig-badge" data-viewer-original-loading role="status">{ui('原图加载中')}</span>}
         </div>
         <div className="iv-utilities">
@@ -116,7 +116,7 @@ export function PictureActions({canQuickEdit,openBoard,toggleEdit,editing,handle
   </div>
 }
 
-function PhotoDetails({asset,pixels,en,fault}:NonNullable<CaptionProps['photo']>&{en:boolean}){
+function PhotoDetails({asset,pixels,locale,fault}:NonNullable<CaptionProps['photo']>&{locale:string}){
  const [shot,set]=useState('')
  useEffect(()=>{
    let active=true
@@ -128,12 +128,12 @@ function PhotoDetails({asset,pixels,en,fault}:NonNullable<CaptionProps['photo']>
  },[asset.path])
  const captured=normalizeEpochMs(asset.exifTakenAt??asset.takenAt)
  const date=captured??normalizeEpochMs(asset.modifiedAt)
- const label=shot||captured?(en?'Taken':'拍摄'):(en?'Modified':'修改')
- const stamp=shot||(date?new Date(date).toLocaleString(en?'en-GB':'zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'')
+ const label=shot||captured?(ui("拍摄")):(ui("修改"))
+ const stamp=shot||(date?new Date(date).toLocaleString(locale,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'')
  const size=pixels||(asset.width&&asset.height?asset.width+' × '+asset.height:'')
  const bytes=formatBytes(asset.sizeBytes)
  return <span className="iv-photo-info" title={[size,bytes,label+' '+stamp].join(' · ')}>
-   {fault&&<strong>{en?'Draft unavailable':'草稿未保存'}</strong>}
+   {fault&&<strong>{ui("草稿未保存")}</strong>}
    <span>{size}</span><span>{bytes}</span>{stamp&&<span>{label} {stamp}</span>}
  </span>
 }

@@ -1,3 +1,4 @@
+import { onSurfaceChange, surfaceAwake } from './surfaceActivity.ts'
 import {
   hasNativeThumbnailHost,
   lookupViewportThumbnail,
@@ -176,6 +177,22 @@ function reconcileActiveViewports(recheckGeometry: boolean) {
     for (const viewport of activeViewports) viewport.reconcile(recheckGeometry)
   })
 }
+
+// Suspend queued and in-flight viewport work only. Already decoded images are
+// unobserved and stay mounted so restoration does not require a gallery reload.
+onSurfaceChange(() => {
+  if (surfaceAwake()) {
+    reconcileActiveViewports(true)
+    return
+  }
+  if (resumeOverscan !== undefined) {
+    window.clearTimeout(resumeOverscan)
+    resumeOverscan = undefined
+  }
+  runThumbnailBatch(() => {
+    for (const viewport of activeViewports) for (const entry of viewport.watches.values()) entry.update(0)
+  })
+})
 
 setThumbnailLookupBatchRunner(work => {
   runThumbnailBatch(() => {
@@ -478,7 +495,7 @@ function watchViewport(target: Element, update: Update, initialTier?: ViewportTi
   const viewport = viewports.get(root) ?? createViewport(root)
   const entry: WatchEntry = {
     element: target,
-    update,
+    update: level => update(surfaceAwake() ? level : 0),
     tier: initialTier,
     observed: false,
     visibleHit: false,

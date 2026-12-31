@@ -19,9 +19,7 @@ public sealed partial class DesktopBridge
     private string? PickProject(JsonElement args,string kind,bool save)
     {
         var ext="."+kind;
-        var title=global::IRSnap.InterfaceLanguage.English
-            ? kind switch {"irart"=>"Sketchbook","irnote"=>"Note",_=>"Book"}
-            : kind switch {"irart"=>"画册","irnote"=>"笔记",_=>"书籍"};
+        var title=IRSnap.NativeStrings.Get(kind switch {"irart"=>"画册","irnote"=>"笔记",_=>"书籍"});
         if(args.TryGetProperty("testFile",out var file))
         {
             var name=file.GetString()??"";
@@ -45,14 +43,13 @@ public sealed partial class DesktopBridge
             dialog=new Microsoft.Win32.SaveFileDialog{FileName=(name.Length>0?name:title)+ext,OverwritePrompt=true};
         }
         else dialog=new Microsoft.Win32.OpenFileDialog{CheckFileExists=true};
-        dialog.Title=global::IRSnap.InterfaceLanguage.Text(
-            (save?"导出":"导入")+title+"工程", (save?"Export ":"Import ")+title+" project");
-        dialog.Filter=global::IRSnap.InterfaceLanguage.Text($"IR {title}工程 (*{ext})|*{ext}", $"IR {title} project (*{ext})|*{ext}");
+        dialog.Title=IRSnap.NativeStrings.Format(save?"导出{0}工程":"导入{0}工程",title);
+        dialog.Filter=IRSnap.NativeStrings.Format("IR {0}工程 (*{1})|*{1}",title,ext);
         dialog.DefaultExt=ext;
         dialog.AddExtension=true;
         if(dialog.ShowDialog(_window)!=true)return null;
         var chosen=Path.GetFullPath(dialog.FileName);
-        if(!Path.GetExtension(chosen).Equals(ext,StringComparison.OrdinalIgnoreCase))throw Bad(global::IRSnap.InterfaceLanguage.Text("请使用 ", "Use the ")+ext+global::IRSnap.InterfaceLanguage.Text(" 扩展名", " extension"));
+        if(!Path.GetExtension(chosen).Equals(ext,StringComparison.OrdinalIgnoreCase))throw Bad(IRSnap.NativeStrings.Format("请使用 {0} 扩展名",ext));
         return chosen;
     }
 

@@ -1,4 +1,5 @@
 import { trackOperation } from './utils/operationFeedback.ts'
+import { hostSurfaceHidden } from './utils/surfaceActivity.ts'
 
 export type BridgeResult<T> = { id: string; result?: T; error?: string }
 
@@ -6,6 +7,7 @@ type WebView = {
   postMessageWithAdditionalObjects?: (message: unknown, files: File[]) => void
   postMessage: (message: unknown) => void
   addEventListener: (name: 'message', handler: (event: MessageEvent) => void) => void
+  removeEventListener?: (name: 'message', handler: (event: MessageEvent) => void) => void
 }
 
 declare global {
@@ -107,10 +109,15 @@ globalThis.window?.chrome?.webview?.addEventListener('message', (event) => {
     fullscreen?: boolean
     isMaximized?: boolean
     active?: boolean
+    hidden?: boolean
     command?: SystemMediaCommand
     payload?: unknown
     action?: string
     args?: unknown
+  }
+  if (message.event === 'surfaceVisibility' && typeof message.hidden === 'boolean') {
+    hostSurfaceHidden(message.hidden)
+    return
   }
   if (message.event === 'folderProgress') {
     window.dispatchEvent(new CustomEvent('ir-folder-progress', { detail: message.payload }))

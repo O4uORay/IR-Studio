@@ -22,53 +22,86 @@ try {
    let listener
    const photo=id=>({id,name:'图像 '+id+'.jpg',path:'synthetic/'+id,bytes:128000,width:640,height:480,ai:id===1?'ComfyUI':'未发现',
      thumb:'/thumb/'+id,preview:'/hd/'+id})
+   const groups=Array.from({length:18},(_,index)=>{
+     const members=Array.from({length:index===0?35:2},(_,j)=>photo(1+index*100+j))
+     return {id:'g'+index,keep:members[0],kind:index===17?'visual':'exact',count:members.length,
+       bytes:128000*members.length,maxPixels:640*480,score:index===17?97:100,members}
+   })
+   window.calls=[]
+   const summary={count:51,revision:1,groups:groups.length,exact:17,visual:1,ignored:0,stats:{failed:0}}
+   const respond=(method,args={})=>{
+     window.calls.push(method)
+     const paged=rows=>rows.slice(args.offset,args.offset+args.limit)
+     const groupsInScope=groups.filter(g=>g.kind===args.kind&&(!args.groupId||g.id===args.groupId))
+     switch(method){
+       case 'dedupeRun':return summary
+       case 'dedupeGroups':return paged(groupsInScope).map(({members,...row})=>row)
+       case 'dedupeMembers':return paged(groups.find(g=>g.id===args.groupId).members)
+       case 'dedupeSelect':return groupsInScope.flatMap(g=>g.members.slice(1).map(p=>p.id))
+       case 'dedupeReview':return {items:paged(args.ids).map(photo),ticket:'fixture',bytes:128000*args.ids.length,count:args.ids.length}
+       case 'dedupeProgress':return {done:0,total:0}
+       case 'dedupeCancel':return true
+       default:throw Error(method)
+     }
+   }
    window.chrome.webview={addEventListener:(_,cb)=>listener=cb,postMessage:({id,method,args})=>{
-     const result=method==='dedupeRun'?{count:13,revision:1,groups:1,stats:{failed:0}}:method==='dedupePage'?
-       Array.from({length:args.offset?1:12},(_,i)=>({keep:photo(1),copy:photo(i+2+args.offset),score:99})):true
+     const result=respond(method,args)
      queueMicrotask(()=>listener({data:{id,result}}))
    }}
    await import('/src/styles.css')
-   
    const {Dedupe}=await import('/src/dedupe/Dedupe.tsx')
    const {applyAccentThemeToRoot}=await import('/src/utils/accentTheme.ts')
    window.accent=applyAccentThemeToRoot
-   const React=(await import('/tests/dedupeFixture.ts')).React
-   const dom=(await import('/tests/dedupeFixture.ts')).dom
-   dom.createRoot(document.querySelector('#root')).render(React.createElement(Dedupe,{seed:0,excluded:new Set(),close:()=>document.querySelector('dialog').close()}))
+   const {React,dom}=await import('/tests/dedupeFixture.ts')
+   const assets=new Map(groups.flatMap(g=>g.members.map(p=>[p.path,p])))
+   dom.createRoot(document.querySelector('#root')).render(React.createElement(Dedupe,{
+     seed:0,assets,excluded:new Set(),close:()=>document.querySelector('dialog').close()
+   }))
  })
- const button=name=>page.getByRole('button',{name}).first()
- await button('99% 对比').waitFor()
- assert.equal(await page.locator('img').count(),13)
- assert.equal(await page.locator('img[src^="/hd"]').count(),0)
+ const find=selector=>page.locator(selector)
+ const click=selector=>find(selector).click()
+ const expectCount=async(selector,count)=>page.waitForFunction(([s,n])=>document.querySelectorAll(s).length===n,[selector,count])
+ await expectCount('[data-dd-group]',16)
+ await expectCount('[data-dd-member]',32)
+ await expectCount('.dd-original-image',0)
  for(const theme of ['dark','light']){
    await page.evaluate(t=>{document.documentElement.dataset.theme=t;window.accent({mode:t==='light'?'solid':'gradient',primary:'#cb9952',secondary:'#be7362'},t)},theme)
-   assert.equal(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),true)
+   assert.ok(await find('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
    await page.screenshot({path:join(tmp,theme+'.png')})
  }
- await button('99% 对比').click()
- assert.equal(await page.locator('img[src^="/hd"]').count(),2)
- await button('并排').click()
- assert.equal(await page.locator('img').count(),1)
- await button('返回结果').click()
- await button('勾选本页可信副本').click()
- await button('下一页').click()
- await page.getByText('图像 14.jpg').waitFor()
- assert.equal(await page.locator('img').count(),2)
- await button('复核清单').click()
- await button('确认生成清单').click()
- assert.equal((await page.locator('textarea').inputValue()).split('\n').length,13)
- await button('返回结果').click()
- const inside=await page.locator('dialog h2').boundingBox()
+ await click('[data-dd-plus]')
+ await expectCount('.dd-original-image[data-ready=true]',2)
+ await click('.dd-candidates .dd-pages button:last-child')
+ await click('[data-dd-member="35"]')
+ await expectCount('[data-dd-asset="35"]',1)
+ assert.equal(await find('[data-dd-reset]').innerText(),'100%')
+ await click('[data-dd-pick-group]')
+ await page.waitForFunction(()=>document.querySelector('[data-dd-review]').textContent.includes('(34)'))
+ await click('.dd-rail .dd-pages button:last-child')
+ await expectCount('[data-dd-group]',1)
+ await click('[data-dd-pick-kind]')
+ await page.waitForFunction(()=>document.querySelector('[data-dd-review]').textContent.includes('(50)'))
+ await click('[data-dd-tab=visual]')
+ await click('[data-dd-mark="1702"]')
+ await click('[data-dd-review]')
+ await expectCount('.dd-review-items img',40)
+ await click('.dd-review footer .dd-pages button:last-child')
+ await expectCount('.dd-review-items img',11)
+ await click('.dd-review footer > button:first-child')
+ assert.equal((await find('textarea').inputValue()).split('\n').length,11)
+ await click('[data-dd-dismiss]')
+ assert.ok(!await page.evaluate(()=>window.calls.includes('dedupeTrash')))
+ const inside=await find('dialog h2').boundingBox()
  await page.mouse.move(inside.x+6,inside.y+6)
  await page.mouse.down()
  await page.mouse.move(2,2)
  await page.mouse.up()
- assert.equal(await button('继续查看').count(),0)
+ assert.equal(await find('[data-dd-dismiss]').count(),0)
  await page.mouse.click(2,2)
- await button('继续查看').click()
- await button('清空').click()
- await page.locator('input[type=range]').fill('97')
- await button('应用阈值').click()
- await page.getByText(/已应用 97%/).waitFor()
- console.log('DEDUPE_UI_OK')
+ await click('[data-dd-dismiss]')
+ await click('[data-dd-clear]')
+ await find('select').selectOption('strict')
+ await expectCount('[data-dd-group]',16)
+ assert.equal(await page.evaluate(()=>window.calls.filter(m=>m==='dedupeRun').length),2)
+ console.log('DEDUPE_UI_OK: 18 groups, 35 members, 51 reviews, no unconfirmed write')
 }finally{await browser?.close();await server.close()}

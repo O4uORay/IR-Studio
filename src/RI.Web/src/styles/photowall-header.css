@@ -1,0 +1,42 @@
+/* The native WebView keeps the first six pixels for the top resize edge. */
+.ir-pw-header {
+  position: absolute;
+  inset: 6px 18px auto;
+  z-index: var(--z-floating-bar);
+  display: grid;
+  grid-template-columns: minmax(48px, 1fr) minmax(0, max-content);
+  height: 44px;
+  align-items: center;
+  user-select: none;
+}
+
+.ir-pw-caption {
+  height: 100%;
+  cursor: default;
+  touch-action: none;
+}
+
+@media (max-width: 760px) {
+  .ir-pw-header { inset-inline: 8px }
+}
+
+/* The host already owns the wallpaper and its video decoder. Override the
+   gallery's independent filter and dark theme on that plane only. */
+.cs-shell.wall3d-mode .cs-custom-bg-layer[data-wall-soften] > :is(.cs-custom-bg-img, .cs-custom-bg-video) {
+  filter: none;
+  transition-property: background-image;
+}
+.cs-shell.wall3d-mode .cs-custom-bg-layer[data-wall-soften="true"] > :is(.cs-custom-bg-img, .cs-custom-bg-video) {
+  filter: blur(12px);
+}
+.cs-shell.wall3d-mode .cs-custom-bg-layer[data-wall-soften] > .cs-custom-bg-scrim { display: none }
+.cs-shell.wall3d-mode .cs-custom-bg-layer.active[data-wall-soften]::after { content: none }
+
+.ir-pw-scrim-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: var(--pw-stage-dim, .12);
+  background: radial-gradient(ellipse 70% 68% at 50% 50%, transparent 54%, rgba(8,10,16,.74) 100%);
+  pointer-events: none;
+}

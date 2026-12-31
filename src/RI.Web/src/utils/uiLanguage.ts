@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react'
-import { translations } from './irTranslations.ts'
+import { isUiLanguage, resolveUiLanguage, uiLanguages, type UiLanguage } from './i18n/languages.ts'
 
-export type UiLanguage = 'zh' | 'en'
-let current: UiLanguage = typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'zh'
+export type { UiLanguage } from './i18n/languages.ts'
+let current = resolveUiLanguage(typeof document !== 'undefined' ? document.documentElement.lang : undefined)
+let messages = uiLanguages[current].catalog()
 const subscribers = new Set<() => void>()
 function subscribe(callback: () => void) {
   subscribers.add(callback)
@@ -12,27 +13,33 @@ export function useInterfaceLanguage() {
   return useSyncExternalStore(subscribe, () => current, () => current)
 }
 
-
 // All IR WebViews share a private origin. Keep existing edits and playback alive.
 const channel = typeof window !== 'undefined' && typeof window.BroadcastChannel === 'function'
   ? new window.BroadcastChannel('ir.ui.language') : null
-function applyLanguage(next: unknown) {
-  if ((next !== 'zh' && next !== 'en') || next === current) return
+export function applyLanguage(next: unknown) {
+  if (!isUiLanguage(next) || next === current) return
   current = next
-  document.documentElement.lang = next === 'en' ? 'en' : 'zh-CN'
+  const language = uiLanguages[next]
+  messages = language.catalog()
+  if (typeof document !== 'undefined') document.documentElement.lang = language.htmlTag
   subscribers.forEach(update => update())
 }
 if (channel) channel.onmessage = e => applyLanguage(e.data)
 
 export function acceptHostLanguage(language: UiLanguage) {
+  if (!isUiLanguage(language)) return
   applyLanguage(language)
   channel?.postMessage(language)
 }
 export function tr(key: string, ...values: unknown[]): string {
-  const label = current === 'en' && Object.hasOwn(translations, key) ? translations[key] : key
+  const label = messages?.[key] ?? key
   if (!values.length) return label
   let i = 0
   return label.replace(/\{\}/g, () => String(values[i++]))
+}
+export function currentUiLanguage() { return current }
+export function uiDateLocale() {
+  return current === 'en' ? 'en-US' : current === 'ja' ? 'ja-JP' : current === 'zh-Hant' ? 'zh-TW' : 'zh-CN'
 }
 export function inEnglish() { return current === 'en' }
 

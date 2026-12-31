@@ -172,7 +172,7 @@ internal sealed class VideoMediaExportService
                 token.ThrowIfCancellationRequested();
                 throw new InvalidOperationException(string.IsNullOrWhiteSpace(err1)
                     ? global::IRSnap.InterfaceLanguage.Text("生成 GIF 调色板失败，请检查视频文件是否可读。", "Cannot create GIF palette. Check source.")
-                    : (global::IRSnap.InterfaceLanguage.English ? $"GIF palette failed · {TrimError(err1)}" : $"生成 GIF 调色板失败：{TrimError(err1)}"));
+                    : (global::IRSnap.NativeStrings.Format("生成 GIF 调色板失败：{0}", TrimError(err1))));
             }
 
             // Pass 2: render high-quality looping GIF using generated palette
@@ -194,7 +194,7 @@ internal sealed class VideoMediaExportService
                 token.ThrowIfCancellationRequested();
                 throw new InvalidOperationException(string.IsNullOrWhiteSpace(err2)
                     ? global::IRSnap.InterfaceLanguage.Text("导出 GIF 失败，请重试。", "GIF export failed. Retry.")
-                    : (global::IRSnap.InterfaceLanguage.English ? $"GIF export failed · {TrimError(err2)}" : $"导出 GIF 失败：{TrimError(err2)}"));
+                    : (global::IRSnap.NativeStrings.Format("导出 GIF 失败：{0}", TrimError(err2))));
             }
 
             File.Move(stagingGifPath, finalPath, overwrite: false);

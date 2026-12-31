@@ -95,6 +95,14 @@ internal partial class IslandWindow
         }else Topmost=spec.Top;
         Expand(HasAlert||held);
     }
+    internal void RefreshLanguage(){
+        RefreshLockLabels();
+        if (last is null) return;
+        using var document=JsonDocument.Parse(last);
+        last=null;
+        Render(document.RootElement);
+        Deck.RefreshLanguage();
+    }
     internal void Render(JsonElement data){
         var json=data.GetRawText();
         if(last==json&&!switching)return;
@@ -174,7 +182,7 @@ internal partial class IslandWindow
         if(expanded&&DatePage&&pageReady)Deck.Tick();
         var now=DateTimeOffset.Now;
         long timestamp=now.ToUnixTimeMilliseconds();
-        var locale=CultureInfo.GetCultureInfo(english?"en-US":"zh-CN");
+        var locale=CultureInfo.GetCultureInfo(IRSnap.InterfaceLanguage.CultureTag);
         string format=options.Hour12?"h:mm":"HH:mm";
         if(options.Seconds)format+=":ss";
         if(options.Hour12)format+=" tt";

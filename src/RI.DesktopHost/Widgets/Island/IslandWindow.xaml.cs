@@ -48,7 +48,7 @@ internal partial class IslandWindow:Window
     private int generation;
     private nint hwnd;
     private Point? down;
-    private string T(string zh,string en)=>english?en:zh;
+    private string T(string zh,string en)=>IRSnap.InterfaceLanguage.Text(zh,en);
     private static Brush Paint(string color)=>new SolidColorBrush((Color)System.Windows.Media.ColorConverter.ConvertFromString(color));
     private static Visibility ShowIf(bool yes)=>yes?Visibility.Visible:Visibility.Collapsed;
     private static string Get(JsonElement value,string key)=>value.ValueKind==JsonValueKind.Object&&value.TryGetProperty(key,out var v)&&v.ValueKind==JsonValueKind.String?v.GetString()??"":"";
@@ -198,7 +198,7 @@ internal partial class IslandWindow:Window
         ContentStack.BeginAnimation(OpacityProperty,null);
         if(changingState&&length!=TimeSpan.Zero)ContentStack.BeginAnimation(OpacityProperty,new DoubleAnimation(
             open?0:1,open?1:0,TimeSpan.FromMilliseconds(length.TotalMilliseconds*.75)){FillBehavior=FillBehavior.Stop});
-        if(IsVisible)UpdateLabel(DateTimeOffset.Now,CultureInfo.GetCultureInfo(english?"en-US":"zh-CN"));
+        if(IsVisible)UpdateLabel(DateTimeOffset.Now,CultureInfo.GetCultureInfo(IRSnap.InterfaceLanguage.CultureTag));
         ScheduleTick();
     }
     internal void Configure(WidgetSpec item){

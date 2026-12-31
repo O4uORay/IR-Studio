@@ -1,6 +1,6 @@
 import {useLayoutEffect,useRef,useState,useSyncExternalStore,type RefObject} from 'react'
 import {ZoomIn,ZoomOut} from 'lucide-react'
-import {useInterfaceLanguage} from '../../../utils/uiLanguage'
+import { tr as localLabel, useInterfaceLanguage} from '../../../utils/uiLanguage'
 import {position,project,zoomAt,type CutoutView,type XY} from '../../../utils/cutoutCamera'
 import './cutout-viewport.css'
 
@@ -77,17 +77,17 @@ export function CutoutZoom({camera}:{camera:ReturnType<typeof useCutoutViewport>
     discard.current=false
     edit(undefined)
   }
-  const buttons=[[-1,ZoomOut,en?'Zoom out':'缩小'],[1,ZoomIn,en?'Zoom in':'放大']] as const
+  const buttons=[[-1,ZoomOut,en?'Zoom out':localLabel('缩小')],[1,ZoomIn,en?'Zoom in':localLabel('放大')]] as const
   function control([direction,Icon,name]:typeof buttons[number]){
     return <button type="button" aria-label={name} title={name}
       disabled={direction<0?camera.scale<=.05:camera.scale>=32}
       onClick={()=>camera.step(direction<0?1/1.2:1.2)}><Icon size={15}/></button>
   }
-  return <div className="ir-cutout-zoom" role="group" aria-label={en?'Zoom':'缩放'}>
+  return <div className="ir-cutout-zoom" role="group" aria-label={en?'Zoom':localLabel('缩放')}>
     {control(buttons[0])}
-    <label title={en?'Enter zoom (5–3200%)':'输入缩放比例（5%–3200%）'}>
+    <label title={en?'Enter zoom (5–3200%)':localLabel('输入缩放比例（5%–3200%）')}>
       <input type="text" data-cutout-zoom inputMode="decimal" spellCheck={false} maxLength={8}
-        aria-label={en?'Zoom percent':'缩放百分比'} value={draft??percent}
+        aria-label={en?'Zoom percent':localLabel('缩放百分比')} value={draft??percent}
         onFocus={e=>e.currentTarget.select()} onChange={e=>edit(e.target.value)}
         onKeyDown={e=>{
           if(e.nativeEvent.isComposing)return
@@ -96,9 +96,9 @@ export function CutoutZoom({camera}:{camera:ReturnType<typeof useCutoutViewport>
           }
         }} onBlur={commit}/>%</label>
     {control(buttons[1])}
-    <button type="button" title={en?'Fit (Ctrl+0)':'适合窗口 (Ctrl+0)'} aria-pressed={camera.isFit}
-      data-cutout-fit onClick={camera.fit}>{en?'Fit':'适合'}</button>
-    <button type="button" title={en?'Actual size (Ctrl+1)':'实际大小 (Ctrl+1)'}
+    <button type="button" title={en?'Fit (Ctrl+0)':localLabel('适合窗口 (Ctrl+0)')} aria-pressed={camera.isFit}
+      data-cutout-fit onClick={camera.fit}>{en?'Fit':localLabel('适合')}</button>
+    <button type="button" title={en?'Actual size (Ctrl+1)':localLabel('实际大小 (Ctrl+1)')}
       aria-pressed={!camera.isFit&&camera.scale===1} data-cutout-actual onClick={camera.actual}>100%</button>
   </div>
 }

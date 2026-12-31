@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { surfaceAwake } from '../utils/surfaceActivity.ts'
 import type { GeminiSkinId, ThemeDecorIntensity } from './geminiSkins'
 import { ThemeEmptyScene } from './ThemeEmptyScene'
 
@@ -365,7 +366,7 @@ export const ThemeAtmosphereLayer = memo(function ThemeAtmosphereLayer({
       window.clearInterval(timer)
       timer = 0
       const hidden =
-        document.hidden ||
+        !surfaceAwake() || document.hidden ||
         !windowActive ||
         suspended ||
         reducedMotion ||

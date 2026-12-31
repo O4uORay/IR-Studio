@@ -197,9 +197,24 @@
   .ir-preferences .cs-settings-nav { padding: 12px 8px }
 }
 
-.ir-close-options { display:flex; flex-direction:column; align-items:flex-start; gap:8px; border:0; border-bottom:1px solid var(--island-border-subtle); margin:0; padding:8px 0 14px; min-inline-size:0 }
-.ir-close-options legend { font-weight:600; padding:0 }
-.ir-close-options label { display:flex; align-items:center; gap:8px; min-height:24px; cursor:pointer }
-.ir-close-options input { margin:0; accent-color:var(--accent); width:15px; height:15px }
-.ir-close-options .ir-close-detail { margin-inline-start:23px; color:var(--text-secondary) }
+.ir-close-options {
+  display:grid; gap:8px; min-inline-size:0; border:0; margin:0; padding:12px 0 18px;
+}
+.ir-close-options legend { color:var(--text-primary); font-size:max(15px, var(--text-md)); font-weight:600; padding:0 }
+.ir-close-options label {
+  display:flex; align-items:flex-start; gap:12px; padding:12px 14px; line-height:1.5;
+  cursor:pointer; border:1px solid var(--border-subtle); border-radius:12px;
+  background-color:var(--surface-input); overflow-wrap:anywhere;
+}
+.ir-close-options label:hover { background-color:var(--surface-hover) }
+.ir-close-options label:has(input:checked) {
+  background:var(--surface-active); border-color:color-mix(in srgb,var(--accent) 44%,var(--border-subtle));
+}
+.ir-close-options input { flex:none; margin:3px 0 0; accent-color:var(--accent); width:15px; height:15px }
+.ir-close-options strong { font-size:max(13px,var(--text-sm)); font-weight:600 }
+.ir-close-options small, .ir-close-options .ir-widget-residence {
+  display:block; color:var(--text-secondary); font-size:max(12px,var(--text-xs)); line-height:1.55; margin:2px 0 0;
+}
+.ir-close-options .ir-widget-residence { margin:4px 0 0 }
+.ir-close-options:disabled label { cursor:progress }
 :root[data-theme] .cs-custom-bg-layer.active[data-solid]::after { content:none }

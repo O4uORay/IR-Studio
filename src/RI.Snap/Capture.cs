@@ -78,7 +78,7 @@ internal static class Capture
             {
                 var img=await operation.WaitAsync(TimeSpan.FromMilliseconds(engine switch {
                     Engine.PrintWindow=>160,Engine.WGC=>260,Engine.DXGI=>150,_=>180}));
-                log.Add((global::IRSnap.InterfaceLanguage.English ? $"{engine} {timer.ElapsedMilliseconds-start} ms OK" : $"{engine} {timer.ElapsedMilliseconds-start} ms 成功"));
+                log.Add((global::IRSnap.NativeStrings.Format("{0} {1} ms 成功", engine, timer.ElapsedMilliseconds-start)));
                 Last=string.Join(" → ",log);
                 return img;
             }

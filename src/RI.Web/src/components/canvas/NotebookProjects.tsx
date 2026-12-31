@@ -18,7 +18,7 @@ type Scope='current'|'pick'|'category'|'all'
 const message=(error:unknown)=>error instanceof Error?error.message:String(error)
 function useText(){
   const en=useInterfaceLanguage()==='en'
-  return (cn:string,english:string)=>en?english:cn
+  return (cn:string,english:string)=>en?english:ui(cn)
 }
 
 // Native dialog keeps keyboard focus in the export choices. It is destroyed

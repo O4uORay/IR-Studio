@@ -144,10 +144,62 @@ export function formatScrollDateBubble(asset?: {
 type ViewportItem = { asset: { path: string }; box: { x: number; y: number; h: number } }
 
 export function indexViewportItems<T extends ViewportItem>(source: readonly T[]) {
-  const items = [...source].sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x)
+  // The normal masonry layout already has row/column order. Drag and resize
+  // previews can move cards between rows, so sort those only when needed.
+  const compare = (a: T, b: T) => a.box.y - b.box.y || a.box.x - b.box.x
+  const items = source.slice()
+  for (let i = 1; i < items.length; i++) {
+    if (compare(items[i - 1], items[i]) > 0) {
+      items.sort(compare)
+      break
+    }
+  }
+  const bottoms = new Array<number>(items.length)
+  const byPath = new Map<string, T>()
   let bottom = 0
-  const bottoms = items.map(item => bottom = Math.max(bottom, item.box.y + item.box.h))
-  return { items, bottoms, byPath: new Map(items.map(item => [item.asset.path, item])) }
+  for (let i = 0; i < items.length; i++) {
+    const { asset, box } = items[i]
+    bottom = Math.max(bottom, box.y + box.h)
+    bottoms[i] = bottom
+    byPath.set(asset.path, items[i])
+  }
+  return { items, bottoms, byPath }
+}
+
+type RubberItem = ViewportItem & { box: { w: number } }
+type Point = { left: number; top: number }
+
+// Bind to the committed layout for one gesture. The first selected path is
+// the primary asset, so the layout map's insertion order must be retained.
+export function createGalleryRubberSelection({ layout, index }: {
+  layout: { positions: ReadonlyMap<string, RubberItem['box']> }
+  index: { items: readonly RubberItem[]; bottoms: readonly number[] }
+}) {
+  let rank: Map<string, number> | undefined
+  return (rect: Point & { width: number; height: number }, stage: Point) => {
+    const right = rect.left + rect.width, bottom = rect.top + rect.height
+    const paths: string[] = []
+    // Include cards just touching the band. The scroll index normally skips
+    // an exact edge, so start one pixel earlier and test precise bounds below.
+    const start = firstViewportItem(index.bottoms, rect.top - stage.top - 1)
+    for (let i = start; i < index.items.length; i++) {
+      const { asset, box } = index.items[i]
+      const y = stage.top + box.y
+      if (y > bottom) break
+      const x = stage.left + box.x
+      if (x + box.w < rect.left || x > right || y + box.h < rect.top) continue
+      if (layout.positions.get(asset.path) === box) paths.push(asset.path)
+    }
+    if (paths.length > 1) {
+      if (!rank) {
+        rank = new Map()
+        for (const path of layout.positions.keys()) rank.set(path, rank.size)
+      }
+      const order = rank
+      paths.sort((a, b) => order.get(a)! - order.get(b)!)
+    }
+    return new Set(paths)
+  }
 }
 
 export function firstViewportItem(bottoms: readonly number[], threshold: number): number {

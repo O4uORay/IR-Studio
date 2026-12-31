@@ -653,8 +653,8 @@ function VinylMusicStageInner({
   const handleLyricClick = (timeSec: number) => {
     if (!canSeekLyric(timeSec, duration)) {
       onToast?.(Number.isFinite(duration) && duration > 0
-        ? (english ? 'This timestamp is outside the current track. Try matching lyrics again.' : '这句歌词的时间超出了当前曲目，请重新匹配歌词')
-        : (english ? 'Track duration is unavailable.' : '暂时无法读取曲目时长'))
+        ? (english?'This timestamp is outside the current track. Try matching lyrics again.':ui('这句歌词的时间超出了当前曲目，请重新匹配歌词'))
+        : (english?'Track duration is unavailable.':ui('暂时无法读取曲目时长')))
       return
     }
     userScrollPauseUntilRef.current = 0

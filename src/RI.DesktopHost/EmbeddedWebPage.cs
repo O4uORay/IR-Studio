@@ -22,10 +22,18 @@ internal sealed class EmbeddedWebPage
 
     // The HTML is already UTF-8. Leave room for the bootstrap and move
     // only the head, avoiding several full UTF-16 copies per WebView.
-    private static byte[] ReadDocument(bool viewer, string? script)
+    private static byte[] ReadDocument(bool viewer, string? pagePath, string? script)
     {
         var assembly = typeof(EmbeddedWebPage).Assembly;
-        using var page = (viewer ? assembly.GetManifestResourceStream("IR.DesktopHost.Web.viewer.html") : null)
+        // Only the native window constructor selects an embedded document.
+        // A resource request cannot use an arbitrary path to read the assembly.
+        var entry = viewer ? "viewer" : pagePath switch
+        {
+            "/prism.html" => "prism",
+            "/cut.html" => "cut",
+            _ => null
+        };
+        using var page = (entry == null ? null : assembly.GetManifestResourceStream($"IR.DesktopHost.Web.{entry}.html"))
             ?? assembly.GetManifestResourceStream("IR.DesktopHost.Web.index.html")
             ?? throw new InvalidDataException(IRSnap.InterfaceLanguage.Text("应用程序集缺失内联网页资源。", "Embedded page missing."));
         var injection = script is null ? "" : "<script>" + script + "</script>";
@@ -47,7 +55,7 @@ internal sealed class EmbeddedWebPage
     {
         _web = web;
         _address = Origin + (pagePath ?? (viewer ? "/viewer.html" : "/index.html"));
-        _content = ReadDocument(viewer, script);
+        _content = ReadDocument(viewer, pagePath, script);
         _langOffset = _content.AsSpan().IndexOf("lang=\"zh-CN\""u8);
         web.AddWebResourceRequestedFilter(Origin + "/*", CoreWebView2WebResourceContext.All,
             CoreWebView2WebResourceRequestSourceKinds.All);
@@ -100,14 +108,13 @@ internal sealed class EmbeddedWebPage
                 return;
             }
         }
-        // Serve only the three bundled faces, on demand, to our private origin.
-        // Keeping font data out of the HTML avoids three large strings in each window.
+        // Serve only the two bundled faces, on demand, to our private origin.
+        // Keeping font data out of the HTML avoids large font strings in each window.
         if (request.Method == "GET" && e.ResourceContext == CoreWebView2WebResourceContext.Font)
         {
             var face = request.Uri switch
             {
                 Origin + "/fonts/SourceHanSans-VF.ttf" => "SourceHanSans-VF.ttf",
-                Origin + "/fonts/SourceHanSansSC-VF.ttf" => "SourceHanSansSC-VF.ttf",
                 Origin + "/fonts/SourceHanSerif-VF.otf" => "SourceHanSerif-VF.otf",
                 _ => null
             };
@@ -134,10 +141,18 @@ internal sealed class EmbeddedWebPage
         }
         // Read at navigation time so a reloaded, pre-warmed window inherits the latest setting.
         var content = _content;
-        if (IRSnap.InterfaceLanguage.English && _langOffset >= 0)
+        var tag = IRSnap.InterfaceLanguage.HtmlTag;
+        if (tag != "zh-CN" && _langOffset >= 0)
         {
-            content = (byte[])_content.Clone();
-            "lang=\"en\"   "u8.CopyTo(content.AsSpan(_langOffset));
+            // The original lang attribute is five ASCII bytes. zh-Hant needs
+            // two more, so copy the suffix to its new position without
+            // decoding the embedded bundle or overwriting the next attribute.
+            const int originalLength = 5;
+            var start = _langOffset + "lang=\""u8.Length;
+            content = GC.AllocateUninitializedArray<byte>(checked(_content.Length + tag.Length - originalLength));
+            _content.AsSpan(0, start).CopyTo(content);
+            Encoding.ASCII.GetBytes(tag, content.AsSpan(start, tag.Length));
+            _content.AsSpan(start + originalLength).CopyTo(content.AsSpan(start + tag.Length));
         }
         e.Response = _web.Environment.CreateWebResourceResponse(
             new MemoryStream(content, writable: false), 200, "OK", HasViewer ? Headers + " " + Processor : Headers);

@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 import {Check, Copy, KeyRound, LoaderCircle, MessageCircle, MousePointer2, RotateCcw, ShieldCheck, Unplug, X} from 'lucide-react'
-import {useInterfaceLanguage} from '../utils/uiLanguage'
+import { tr as localLabel, useInterfaceLanguage} from '../utils/uiLanguage'
 import {AccountControls,providerName} from './AccountControls'
 import {account,copyConnection, getSettings, rotateToken, saveSettings, testChat, useAssistant, type Settings} from './gateway'
 
@@ -9,7 +9,7 @@ type Patch=Parameters<typeof saveSettings>[0]
 
 export function AssistantSettings({onOpen}:{onOpen:()=>void}){
   const en=useInterfaceLanguage()==='en'
-  const tr=(zh:string,english:string)=>en?english:zh
+  const tr=(zh:string,english:string)=>en?english:localLabel(zh)
   const {settings,busy,signingIn}=useAssistant()
   const [job,setJob]=useState('')
   const [status,setStatus]=useState(''),[error,fail]=useState('')

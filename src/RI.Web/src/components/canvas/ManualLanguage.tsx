@@ -1,30 +1,63 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Languages } from 'lucide-react'
 import { useInterfaceLanguage, type UiLanguage } from '../../utils/uiLanguage'
-import { translations } from '../../utils/irTranslations'
-import { chapters, manualParts } from '../../utils/irOfficialManualContent'
+import { isUiLanguage, uiLanguages, uiLanguageOptions } from '../../utils/i18n/languages'
+import ja from '../../utils/i18n/guide/ja'
+import traditional from '../../utils/i18n/guide/zh-Hant'
+import { chapters, manualParts, previousCloseChapters } from '../../utils/irOfficialManualContent'
 import { official, type Book, type Block } from '../../utils/notebookBookshelfModel'
 
 const parts = new Map(manualParts.map(x=>[x.id,x]))
 const previous=chapters.flatMap(([title,caption,...body])=>['# '+title,caption,...body])
 const key='ir.guide.language.v1'
 
-export function projectManual(blocks:Block[]) {
+export function projectManual(blocks:Block[], language:UiLanguage = 'en') {
+  const translated = language === 'ja' ? ja : language === 'zh-Hant' ? traditional : undefined
   return blocks.map((b,i)=>{
     const part=parts.get(b.id)
     const text=b.kind==='text'?b.text:b.caption
-    const legacy = text===previous[i] && !b.id.startsWith('ir-guide-')
-    const english=part?.zh===text?part.en:legacy?
-      (text.startsWith('# ')?'# '+(translations[text.slice(2)]??text.slice(2)):translations[text]):undefined
-    if(!english)return b
-    return b.kind==='text'?{...b,text:english}:{...b,caption:english}
+    let next:string | undefined
+    if (part && part.zh === text) {
+      next = translated?.[part.id] ?? (language==='en' ? part.en : part.zh)
+    } else if (language==='en' && previousCloseChapters.get(b.id)?.zh===text) {
+      next=previousCloseChapters.get(b.id)?.en
+    } else if (text===previous[i] && !b.id.startsWith('ir-guide-')) {
+      const lookup = uiLanguages[language].catalog()
+      next = text.startsWith('# ') ? '# '+(lookup?.[text.slice(2)]??text.slice(2)) : lookup?.[text]
+    }
+    if (!next || next === text) return b
+    return b.kind==='text'?{...b,text:next}:{...b,caption:next}
   })
 }
+
+// A 1.0.0 copy has the same stable IDs and diagrams as the current edition.
+// Only change the reading view of a complete match. Edits keep the stored text.
+export function readCloseUpdate(book:Pick<Book,'blocks'|'artwork'|'toc'>):Block[] {
+  const {blocks}=book
+  if (blocks.length!==manualParts.length || book.artwork?.length || book.toc?.length) return blocks
+  // Published 1.0 and the early 1.2 build have different tray instructions.
+  // Recognize a whole edition at once, never a mixture of edited paragraphs.
+  const matchesEdition = (legacyTray:boolean) => blocks.every((block,index)=>{
+    const part=manualParts[index]
+    if (block.id!==part.id || block.sheet) return false
+    if (block.kind==='text') {
+      const changedTray = part.id==='ir-guide-audio-body' || part.id==='ir-guide-island-body'
+      const expected = changedTray && !legacyTray ? part.zh : previousCloseChapters.get(part.id)?.zh ?? part.zh
+      return part.diagram===undefined && block.text===expected
+    }
+    return 'diagram' in block.source && block.source.diagram===part.diagram && block.width===2 &&
+      block.percent===undefined && !block.rotation && block.caption===part.zh
+  })
+  if (!matchesEdition(true) && !matchesEdition(false)) return blocks
+  return blocks.map((block,index)=>block.kind==='text' && previousCloseChapters.has(block.id)
+    ? {...block,text:manualParts[index].zh} : block)
+}
+
 // Only an exact, untouched copy of the previous edition can show the new
 // reading text automatically. No translation or migration is written to disk.
 const priorEdition='53b8dd1160b32ff3d64a78298af8a3bb176ee3dd19b1c38682e109cdb4fd3a0b'
-export function useReadingBlocks(book:Book,guide:boolean,english:boolean) {
-  const {blocks}=book
+export function useReadingBlocks(book:Book,guide:boolean,language:UiLanguage) {
+  const {blocks,artwork,toc}=book
   const [matched,recognize]=useState<Block[]>()
   const candidate=guide&&blocks.length===44&&!book.artwork?.length&&!book.toc?.length&&
     blocks.every(b=>b.id.startsWith('ir-guide-')&&!b.sheet&&
@@ -42,14 +75,14 @@ export function useReadingBlocks(book:Book,guide:boolean,english:boolean) {
     return ()=>{active=false}
   },[candidate,blocks])
   return useMemo(()=>{
-    const source=candidate&&matched===blocks?official().blocks:blocks
-    return english?projectManual(source):source
-  },[candidate,matched,blocks,english])
+    const source=candidate&&matched===blocks?official().blocks:guide?readCloseUpdate({blocks,artwork,toc}):blocks
+    return guide?projectManual(source,language):source
+  },[candidate,matched,blocks,language,guide,artwork,toc])
 }
 
 export function useManualLocale(locale:UiLanguage) {
   const [override,setOverride]=useState<UiLanguage|undefined>(()=>{
-    try{const saved=localStorage.getItem(key);return saved==='zh'||saved==='en'?saved:undefined}catch{return undefined}
+    try{const saved=localStorage.getItem(key);return isUiLanguage(saved)?saved:undefined}catch{return undefined}
   })
   function select(next:UiLanguage){
     // Choosing the interface language restores automatic language tracking.
@@ -61,9 +94,14 @@ export function useManualLocale(locale:UiLanguage) {
 }
 export function ManualLanguage({value,onChange}:{value:UiLanguage;onChange:(lang:UiLanguage)=>void}){
   const locale=useInterfaceLanguage()
-  const label=locale==='en'?'Switch guide language':'切换说明书语言'
-  return <button type="button" aria-label={label} title={label} data-guide-language={value}
-    onClick={()=>onChange(value==='zh'?'en':'zh')}>
-    <Languages size={15}/>{value==='zh'?'English':'中文'}
-  </button>
+  const label = {zh:'切换说明书语言',en:'Switch guide language','zh-Hant':'切換說明書語言',ja:'ガイドの言語を切り替え'}[locale]
+  return <label data-guide-language={value} title={label} className="bk-guide-language">
+    <Languages size={15} aria-hidden="true"/>
+    <select aria-label={label} value={value} onChange={event=>{
+      const next=event.currentTarget.value
+      if(isUiLanguage(next))onChange(next)
+    }}>
+      {uiLanguageOptions.map(({code,name})=><option key={code} value={code}>{name}</option>)}
+    </select>
+  </label>
 }

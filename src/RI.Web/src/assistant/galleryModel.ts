@@ -157,15 +157,15 @@ function planAlbums(s:GalleryState,items:Asset[],action:string,value:string,audi
       after=added.albums
       count=added.addedCount
     }
-    title=inEnglish()?(targets.length?'Add to album “':'Create album “')+value+'”':(targets.length?'加入':'新建')+'分类相册「'+value+'」'
-    summary=inEnglish()?count+' new, '+(items.length-count)+' existing':'新增 '+count+' 项，已存在 '+(items.length-count)+' 项'
+    title=inEnglish()?(targets.length?'Add to album “':'Create album “')+value+'”':targets.length?ui('加入分类相册「{}」',value):ui('新建分类相册「{}」',value)
+    summary=inEnglish()?count+' new, '+(items.length-count)+' existing':ui('新增 {} 项，已存在 {} 项',count,items.length-count)
   }else{
     check(items.every(a=>a.kind==='audio'),ui('音乐整理仅适用于音频素材'))
     const root=changeMusicMembership(after,items,'add')
     after=root.albums
     count=root.changedCount
     title=ui('归入音乐')
-    summary=inEnglish()?count+' new tracks, '+(items.length-count)+' existing':'新增 '+count+' 首，已存在 '+(items.length-count)+' 首'
+    summary=inEnglish()?count+' new tracks, '+(items.length-count)+' existing':ui('新增 {} 首，已存在 {} 首',count,items.length-count)
     if(action!=='music'){
       const type=action==='artist'?'artist':'album'
       const groups=new Map<string,{name:string;ids:number[]}>()
@@ -193,9 +193,9 @@ function planAlbums(s:GalleryState,items:Asset[],action:string,value:string,audi
         after=added.albums
         count+=added.addedCount
       }
-      title=inEnglish()?(value?'Add to '+type+' “'+value+'”':'Group by '+type):value?'归入'+(type==='artist'?'歌手':'专辑')+'「'+value+'」':'按'+(type==='artist'?'歌手':'专辑')+'分组'
-      summary=inEnglish()?count+' links added, '+root.changedCount+' tracks added to music.':'新增 '+count+' 条分组关联，其中 '+root.changedCount+' 首同时归入音乐。'+
-        [...groups.values()].slice(0,4).map(g=>clean(g.name)+' × '+g.ids.length).join('、')+(groups.size>4?' 等 '+groups.size+' 组':'')
+      title=inEnglish()?(value?'Add to '+type+' “'+value+'”':'Group by '+type):value?(type==='artist'?ui('归入歌手「{}」',value):ui('归入专辑「{}」',value)):(type==='artist'?ui('按歌手分组'):ui('按专辑分组'))
+      summary=inEnglish()?count+' links added, '+root.changedCount+' tracks added to music.':ui('新增 {} 条分组关联，其中 {} 首同时归入音乐。',count,root.changedCount)+
+        [...groups.values()].slice(0,4).map(g=>clean(g.name)+' × '+g.ids.length).join('、')+(groups.size>4?ui(' 等 {} 组',groups.size):'')
     }
   }
   check(count>0,ui('素材已在目标分类中，无需重复添加'))
@@ -215,7 +215,7 @@ async function plan(s:GalleryState,items:Asset[],args:Args,ports:Ports):Promise<
       edits=updateAssetNote(edits,a.id,next)
     }
     return {patch:{kind:'note',before:s.notes,after:{...s.notes,...edits}},title:ui('追加灵感随记'),
-      count:items.length,summary:inEnglish()?'Append “'+value+'” to '+items.length+' items and keep existing notes':items.length+' 项，保留原文并追加「'+value+'」'}
+      count:items.length,summary:inEnglish()?'Append “'+value+'” to '+items.length+' items and keep existing notes':ui('{} 项，保留原文并追加「{}」',items.length,value)}
   }
   if(action==='tag'){
     const extra=terms(value)
@@ -236,7 +236,7 @@ async function plan(s:GalleryState,items:Asset[],args:Args,ports:Ports):Promise<
     const count=Object.keys(before).length
     check(count>0,ui('所选素材已有这些标签，无需重复添加'))
     return {patch:{kind:'tag',before,after},title:ui('追加标签'),
-      count,summary:inEnglish()?'Add “'+extra.join(', ')+'” to '+count+' items and keep existing tags':count+' 项新增「'+extra.join('、')+'」，保留已有标签'}
+      count,summary:inEnglish()?'Add “'+extra.join(', ')+'” to '+count+' items and keep existing tags':ui('{} 项新增「{}」，保留已有标签',count,extra.join('、'))}
   }
   let audio=s.audio
   if((action==='artist'||action==='musicAlbum')&&!value){
@@ -363,7 +363,7 @@ export function createGalleryTools(current:()=>GalleryState,ports:Ports){
       await ports.save(d.patch,verify)
       history=undo?undefined:{...d,patch:flip(d.patch)}
       if(!undo)drop(id)
-      return {summary:inEnglish()?(undo?'Undone · ':'Applied · ')+d.title+' · '+d.count+' items':(undo?'已撤销 · ':'已应用 · ')+d.title+' · '+d.count+' 项'}
+      return {summary:inEnglish()?(undo?'Undone · ':'Applied · ')+d.title+' · '+d.count+' items':undo?ui('已撤销 · {} · {} 项',d.title,d.count):ui('已应用 · {} · {} 项',d.title,d.count)}
     }finally{
       busy=false
       invalidate()
