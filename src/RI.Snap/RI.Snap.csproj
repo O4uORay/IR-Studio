@@ -12,7 +12,7 @@
     <AssemblyName Condition="'$(SnapLab)' == 'true'">IR Snap</AssemblyName>
     <ApplicationIcon Condition="'$(SnapLab)' == 'true'">../RI.DesktopHost/Assets/Starlight.ico</ApplicationIcon>
     <RootNamespace>IRSnap</RootNamespace>
-    <Version>1.2.1</Version>
+    <Version>1.2.2</Version>
     <DefineConstants Condition="'$(SnapLab)' == 'true'">$(DefineConstants);LAB</DefineConstants>
     <DefineConstants Condition="'$(IRPreviewChannel)' == 'true' And '$(IREnablePreviewGlobalHotkeys)' != 'true'">$(DefineConstants);IR_DISABLE_GLOBAL_HOTKEYS</DefineConstants>
   </PropertyGroup>

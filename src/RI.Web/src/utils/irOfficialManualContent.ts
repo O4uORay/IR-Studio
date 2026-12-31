@@ -18,6 +18,10 @@ type Pair = readonly [zh:string, en:string]
 type Section = readonly [key:string, heading:Pair, paragraphs:readonly Pair[], image?:number, caption?:Pair]
 const closeNote: Pair = ["在「偏好设置 → 常规 → 关闭主窗口时」选择完全退出、最小化到系统托盘，或仅播放音乐时驻留托盘。「音乐与托盘」中也有「前往常规设置」入口。若只想这一次退出，右键单击 Windows 通知区域的 IR 图标，选择「完全退出」。","In Preferences → General → When closing IR, choose whether to quit, minimize to the system tray or stay in the tray only while music is playing. You can also reach this setting from Music & tray → Go to General. To quit just this once, right-click the IR icon in the Windows notification area and select Quit IR."]
 const widgetNote: Pair = ["启用「关闭主窗口后保留组件，IR 留在托盘」后，只要有可见组件，即使没有播放音乐，IR 也会留在托盘。若希望关闭时一并退出组件，请在「偏好设置 → 常规」选择「完全退出 IR Studio」。从旧版升级后若该项已经选中，可再选一次确认。这不会清除组件布局或修改组件的保留偏好。","If you keep desktop widgets open when closing the main window, IR stays in the tray while any widget is visible, even without music playing. To close the widgets with IR, select Quit IR Studio completely in Preferences → General. If it was already selected before upgrading, select it again to confirm. IR keeps your widget layout and preferences."]
+const editorThemeNotes: readonly Pair[] = [
+  ["画廊可以保持浅色，剪辑时仍用深色时间线。IR Cut 和 IR Prism 分别记住自己的界面外观。两个编辑器默认使用深色，升级时保留之前为 Prism 选过的明暗模式。", "Keep the gallery light and the timeline dark. IR Cut and IR Prism now remember their themes separately. Both default to dark mode. If you already chose a theme in Prism, it carries over when you upgrade."],
+  ["点编辑器左上角的名称，打开「界面外观」，选择「跟随 IR Studio」「浅色」或「深色」。右上角的太阳或月亮可直接切换为固定的浅色或深色。", "Click the editor name in the upper left and open Appearance. Choose Follow IR Studio, Light or Dark. The sun or moon in the upper right switches to a fixed light or dark theme."],
+]
 export const guideSections: readonly Section[] = [
   ['start',["开始使用 IR Studio","First steps in IR Studio"],[
     ["第一次使用，建议先拿几张照片和一段带声音的短视频试试。把它们的副本放在同一个文件夹里，稍后可以用来练习整理、调色和剪辑。","For a first try, make a folder with copies of a few photos and a short video with sound. You can use these copies to practice organizing, adjusting color and editing a sequence."],
@@ -221,6 +225,7 @@ export const guideSections: readonly Section[] = [
     ["模型给出的整理草稿需要在 IR 中核对并确认。先检查会影响哪些项目，再应用建议。只有需要外部客户端连接时才启用 MCP 服务。完成后可禁用服务和相关权限。","Review proposed organization changes in IR. Check all affected items before confirming. Enable the MCP server only when an external client needs it, then disable the server and any unnecessary permissions when done."]
   ]],
   ['look',["外观和快捷键设置","Appearance and keyboard preferences"],[
+    ...editorThemeNotes,
     ["按 Ctrl+, 打开偏好设置。在「外观与字体」调整主题、背景、字体和动效。查看器还可单独设定外观。想统一明暗时，检查查看器是否跟随 IR。","Press Ctrl+, for Preferences. Change the theme, background, fonts and motion in Appearance. The viewer has its own appearance options. Check whether it follows IR if the tones differ."],
     ["在图库中用 Ctrl+K 搜索，空格打开选中项，Tab 切换沉浸模式。[ 和 ] 分别控制左右抽屉，反斜杠键同时开关两侧。Ctrl+Shift+N 切换笔记本。","In the gallery, Ctrl+K searches, Space opens the selection and Tab toggles immersive mode. [ and ] toggle the left and right drawers. Backslash toggles both. Ctrl+Shift+N toggles Notebook."],
     ["在「快捷键」中按操作名查找，选择对应编辑器或页面。点击录制控件再按新组合，处理冲突后复测。有导出选项时可先备份当前方案。快捷键没反应时，先退出输入框和弹窗，确认当前工具与焦点。","Search Shortcuts by action and choose the relevant editor or page. Use the recording control, press the new combination and resolve conflicts before testing. Export the existing scheme where available. If a key does nothing, leave text fields and dialogs and check the active tool and focus."]
@@ -261,11 +266,12 @@ const previousStartText: Pair = ["按 Ctrl+F 搜索当前文字，Enter 跳到�
 const previousSetupText: Pair = ["便携版请把整个压缩包解到有写入权限的文件夹，再运行 IR.exe。保留同级 Models、Licenses、独立资料目录和隐藏标记。单独移动程序会丢失必要资源。从其他版本启动时，空白素材库可能只是打开了另一份资料。","For a portable copy, extract the entire archive to a folder you can write to and run IR.exe there. Keep Models, Licenses, the separate data folder and the hidden marker together. Moving only the executable can leave required resources behind. A blank library after switching copies may mean you opened a different data folder."]
 export const previousCloseChapters = new Map<string, {zh:string; en:string}>()
 for (const [id, , lines] of guideSections) {
-  if (!['audio','island','start','setup','comfy'].includes(id)) continue
+  if (!['audio','island','start','setup','comfy','look'].includes(id)) continue
   const previous = lines.filter(line => line !== widgetNote).map(line => line === closeNote ? previousCloseNote : line)
   // Match untouched guide copies saved by 1.0.0 without changing user edits.
   if (id==='start') previous[previous.length-1]=previousStartText
   if (id==='setup') previous[1]=previousSetupText
+  if (id==='look') previous.splice(0, editorThemeNotes.length)
   if (id==='comfy') previous.splice(0, previous.length-1, previousComfyIntro)
   previousCloseChapters.set('ir-guide-' + id + '-body', {
     zh: previous.map(line => line[0]).join('\n'),

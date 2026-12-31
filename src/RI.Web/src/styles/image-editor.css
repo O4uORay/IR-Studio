@@ -3402,7 +3402,9 @@
    Accent: Restrained Cool Silver-Blue (#5B95FF dark / #2B6CE6 light, <3% area)
    ============================================================================ */
 
+.ir-prism-standalone-welcome[data-prism-theme="dark"],
 .ir-image-editor.ir-prism-editor[data-prism-theme="dark"] {
+  color-scheme: dark;
   --prism-canvas: #111215;
   --prism-panel: #17191d;
   --prism-control: #2b2b2b;
@@ -3436,7 +3438,9 @@
   --ir-accent-ink: var(--prism-accent-ink);
 }
 
+.ir-prism-standalone-welcome[data-prism-theme="light"],
 .ir-image-editor.ir-prism-editor[data-prism-theme="light"] {
+  color-scheme: light;
   --prism-canvas: #f0f1f3;
   --prism-panel: #F5F5F5;
   --prism-control: #FFFFFF;
@@ -4637,12 +4641,8 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  background: #161616;
-  color: #e6e6e6;
-  --accent: #5B95FF;
-  --prism-accent: #5B95FF;
-  --prism-panel-bg: #1E1E1E;
-  --prism-border: rgba(255, 255, 255, 0.08);
+  background: var(--prism-canvas);
+  color: var(--prism-text);
   user-select: none;
 }
 
@@ -4652,8 +4652,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #1E1E1E;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--prism-panel);
+  border-bottom: 1px solid var(--prism-border);
 }
 
 .prism-welcome-topbar h1 {
@@ -4685,8 +4685,8 @@
   width: min(420px, 92vw);
   padding: 30px 26px;
   border-radius: 8px;
-  background: #1E1E1E;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--prism-panel);
+  border: 1px solid var(--prism-border);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -4698,25 +4698,25 @@
   width: 64px;
   height: 64px;
   border-radius: 14px;
-  background: #232323;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--prism-control);
+  border: 1px solid var(--prism-border);
   display: grid;
   place-items: center;
-  color: #e6e6e6;
+  color: var(--prism-text);
 }
 
 .prism-welcome-card h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-  color: #e6e6e6;
+  color: var(--prism-text);
 }
 
 .prism-welcome-card p {
   margin: 0;
   font-size: 12.5px;
   line-height: 1.6;
-  color: #8c8c8c;
+  color: var(--prism-text-muted);
 }
 
 .prism-welcome-actions {
@@ -4730,8 +4730,8 @@
   padding: 0 16px;
   border-radius: 6px;
   border: 1px solid rgba(91, 149, 255, 0.5);
-  background: #5B95FF;
-  color: #ffffff;
+  background: var(--prism-accent);
+  color: var(--prism-accent-ink);
   font-size: 12.5px;
   font-weight: 600;
   display: inline-flex;

@@ -2,7 +2,7 @@
 
 [简体中文](USER-GUIDE.zh-CN.md) · **English** · [繁體中文](USER-GUIDE.zh-Hant.md) · [日本語](USER-GUIDE.ja.md)
 
-> **IR Studio 1.2.1** · Windows x64 · 简体中文 / English / 繁體中文 / 日本語
+> **IR Studio 1.2.2** · Windows x64 · 简体中文 / English / 繁體中文 / 日本語
 
 [What’s new](#new-12)
 
@@ -51,7 +51,7 @@
 - [Backups, migration and cache](#storage)
   - [Update or change locations](#updates)
 - [Troubleshooting and feedback](#help)
-- [What’s new in 1.2.1](#new-12)
+- [Editor appearance in 1.2.2](#new-12)
 
 <a id="start"></a>
 
@@ -173,6 +173,8 @@ In Playback tools → Clip, send a single frame to Prism. To continue editing, s
 
 Right-click a picture in the gallery and choose IR Prism, or press E while viewing an image. Crops, color changes and layers can carry over. Check Layers on the left and the target above the effect chain before applying adjustments.
 
+Prism starts in dark mode unless you chose a light or dark theme in an earlier version. Open IR Prism → Appearance in the upper left and choose Follow IR Studio, Light or Dark. The sun and moon buttons in the upper right switch to a fixed light or dark theme.
+
 Ctrl+S saves editable settings in a local project. Open the same source to continue. To move the project, open the IR Prism menu at the upper left and export a complete project with the original. An .irprism package can include the source image, hidden layers and LUTs. Review it before sharing.
 
 For a finished image, choose Export and give the PNG a new name. Open the result to check size, transparent edges and text. A flattened image cannot restore the original layers.
@@ -220,6 +222,8 @@ Export PNG for transparency and avoid adding an opaque background. Keep the proj
 ## IR Cut · Make your first edit
 
 Start with a copy of a video that has sound and lasts at least ten seconds. Right-click the gallery card and select Cut, or click Cut in the player caption. In Cut, press Ctrl+I or use the library in Project. Skip insertion if the timeline already has your clip.
+
+Cut starts in dark mode. To keep a dark timeline while browsing a light gallery, choose IR Cut → Appearance → Dark in the upper left. Click the sun in the upper right to switch to Light or the moon to switch to Dark. Choose Follow IR Studio in the menu to match the main window again. The media picker opened from Cut uses the same theme as Cut.
 
 1. Project lists available media. The timeline below controls playback order. Drag the video onto an empty track, or place the playhead at the start and click a project item to insert it. Click the time ruler to seek and press Space to preview.
 
@@ -373,6 +377,8 @@ In Preferences → General → When closing IR, choose whether to quit, minimize
 
 Choose Preferences → Capture & pin → Capture now. Select a window or drag out a rectangle. Add arrows, text or numbers before saving, copying or pinning the result. Esc leaves the current capture action.
 
+IR Snap picks up the main window’s current theme when it starts with IR Studio or reconnects. When running on its own, Snap follows the system theme.
+
 Use the clipboard pin command for an image you have already copied. In the gallery, right-click a picture to pin it to the desktop. Send a capture to IR Prism to continue with layers. Some blur and mosaic edits become part of the background, so check them first.
 
 If a shortcut fails, try Capture now to distinguish a capture problem from a key conflict. Check your assigned keys and other capture utilities. Before sharing, cover sensitive areas with opaque shapes, export a flattened image and reopen it for inspection.
@@ -514,9 +520,17 @@ If a problem persists, note your version, steps, expected result and what happen
 <a id="preview-12"></a>
 <a id="new-12"></a>
 
-## What’s new in 1.2.1
+## Editor appearance in 1.2.2
 
 > New features and upgrade guide
+
+Keep the gallery light and the timeline dark. IR Cut and IR Prism now remember their themes separately. Both default to dark mode. If you already chose a theme in Prism, it carries over when you upgrade.
+
+Click the editor name in the upper left and open Appearance. Choose Follow IR Studio, Light or Dark. The sun or moon in the upper right switches to a fixed light or dark theme.
+
+The media picker opened from Cut follows Cut’s theme. IR Snap now picks up the main window’s theme when it first connects or reconnects.
+
+**Highlights from 1.2.1**
 
 A white cat with a violet tail now marks the Windows app. The inspector and gallery move together. Scroll through notes and lyrics without moving the gallery.
 
@@ -552,7 +566,7 @@ Enable the AI assistant and MCP or desktop widgets and the Island separately. Ch
 
 ### Upgrade and uninstall
 
-To upgrade from 1.0.0 or 1.2.0, back up your data and originals, exit IR completely, then run Setup at the existing install location. No uninstall is needed. For Portable, keep the old folder and extract the entire new archive into another writable folder.
+To upgrade from 1.0.0, 1.2.0 or 1.2.1, back up your data and originals, exit IR completely, then run Setup at the existing install location. No uninstall is needed. For Portable, keep the old folder and extract the entire new archive into another writable folder.
 
 Download updates from GitHub for this release. Uninstall keeps data by default. Full removal permanently deletes the entire installation folder. Move personal files out first. External data and cache folders are removed only if explicitly selected.
 

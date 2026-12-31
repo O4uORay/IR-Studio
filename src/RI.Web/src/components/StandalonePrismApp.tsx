@@ -1,3 +1,5 @@
+import { EditorThemeChoices, EditorThemeToggle } from './canvas/EditorThemeControls'
+import { useEditorTheme } from './canvas/useEditorTheme'
 import { tr as localLabel, tr, useInterfaceLanguage, inEnglish } from '../utils/uiLanguage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FolderOpen, Maximize2, Minimize2, Minus, X } from 'lucide-react'
@@ -162,8 +164,17 @@ export function StandalonePrismApp() {
     )
   }
 
+  return <PrismWelcome isMaximized={isMaximized} welcomeError={welcomeError} handlePickLocalFile={handlePickLocalFile}/>
+}
+
+function PrismWelcome({ isMaximized, welcomeError, handlePickLocalFile }: {
+  isMaximized: boolean
+  welcomeError: string
+  handlePickLocalFile: () => void
+}) {
+  const appearance = useEditorTheme('prism')
   return (
-    <div className="ir-prism-standalone-welcome" data-prism-theme="dark">
+    <div className="ir-prism-standalone-welcome" data-prism-theme={appearance.tone}>
       <header
         className="prism-topbar prism-welcome-topbar"
         onMouseDown={e => {
@@ -186,6 +197,7 @@ export function StandalonePrismApp() {
           </div>
         </div>
         <div className="prism-win-controls">
+          <EditorThemeToggle theme={appearance}/>
           <button type="button" className="prism-tbtn is-icon" title={tr('最小化')} onClick={() => void invoke('windowMinimize').catch(() => {})}>
             <Minus size={14} />
           </button>
@@ -219,6 +231,7 @@ export function StandalonePrismApp() {
               <span>{tr('打开本地图片…')}</span>
             </button>
           </div>
+          <EditorThemeChoices theme={appearance}/>
           {welcomeError && <p className="prism-welcome-error" role="alert">{welcomeError}</p>}
         </div>
       </main>

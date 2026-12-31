@@ -7,11 +7,11 @@
   把相片、影片和音樂整理在一起，隨手記下靈感，接著動手創作。
 </p>
 
-<p align="center"><strong>穩定版 1.2.1</strong> · Windows x64 · 免費使用 · 原始碼公開可查閱 · 简体中文 / English / 繁體中文 / 日本語</p>
+<p align="center"><strong>穩定版 1.2.2</strong> · Windows x64 · 免費使用 · 原始碼公開可查閱 · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Setup-1.2.1-x64.exe"><strong>安裝版 (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Portable-1.2.1-x64.zip"><strong>免安裝版 (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.2/IR-Studio-Setup-1.2.2-x64.exe"><strong>安裝版 (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.2/IR-Studio-Portable-1.2.2-x64.zip"><strong>免安裝版 (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=zh-Hant">互動官網</a> ·
   <a href="docs/USER-GUIDE.zh-Hant.md">使用手冊</a> ·
   <a href="#new-12">查看新功能</a>
@@ -22,7 +22,13 @@
 <a id="preview-12"></a>
 <a id="new-12"></a>
 
-## 1.2.1 新功能
+## 1.2.2 編輯器外觀
+
+圖庫可以維持淺色，剪輯時照樣使用深色時間軸。IR Cut 和 IR Prism 會分別記住各自的外觀。兩個編輯器預設使用深色，升級時會保留你先前在 Prism 選用的明暗模式。
+
+點選編輯器左上角的名稱，開啟「介面外觀」，選擇「跟隨 IR Studio」、「淺色」或「深色」。右上角的太陽或月亮圖示可直接切換至固定的淺色或深色。 [編輯器外觀與升級說明](docs/USER-GUIDE.zh-Hant.md#new-12)
+
+### 回顧 1.2.1
 
 Windows 版換上了星尾小白貓圖示。開啟右側檢視器時，圖庫會同步移動。捲動長便箋或歌詞時，圖庫會留在原位。
 
@@ -128,7 +134,7 @@ _部分畫面沿用舊版簡體中文介面。_
 
 ## 安裝與使用
 
-支援 Windows 10 版本 2004 以上的 x64 系統。Windows 程式尚未加上數位簽章，開啟時系統可能會顯示未知的發行者。請從[正式發布頁](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.1)下載，並核對 SHA256SUMS.txt。
+支援 Windows 10 版本 2004 以上的 x64 系統。Windows 程式尚未加上數位簽章，開啟時系統可能會顯示未知的發行者。請從[正式發布頁](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.2)下載，並核對 SHA256SUMS.txt。
 
 - **安裝版** · 解除安裝時預設保留資料。完全移除會永久刪除整個安裝資料夾，請先移出個人檔案。
 - **免安裝版** · 完整解壓縮到可寫入的資料夾，保留 IR.Portable.ini 和所有隨附檔案，再執行 IR.exe。首次啟動並同意元件條款後，會在同一層的 Data 資料夾建立素材庫。

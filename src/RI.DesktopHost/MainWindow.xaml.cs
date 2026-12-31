@@ -342,6 +342,7 @@ public partial class MainWindow : Window
 
         ApplyFrameTheme(mode, rgb);
         foreach(var viewer in LiveViewers)viewer.PostAppearance(mode,args);
+        _bridge?.SetEditorFrame(mode, args);
         return true;
     }
 

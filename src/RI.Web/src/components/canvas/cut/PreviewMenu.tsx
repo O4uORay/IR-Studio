@@ -1,3 +1,5 @@
+import { EditorThemeChoices } from '../EditorThemeControls'
+import type { EditorTheme } from '../useEditorTheme'
 import { tr as ui } from '../../../utils/uiLanguage.ts'
 import {useEffect,useLayoutEffect,useState} from 'react'
 import { ChevronDown, Clapperboard, SlidersHorizontal, Trash2 } from 'lucide-react'
@@ -63,8 +65,8 @@ export function usePreview(api:CutProps,blocked:boolean,rate:number){
   return {cache,stats,scale,setScale,job,count,from,status,configure,
     start:()=>{hold(true);start({from,count})},stop:()=>{hold(true);start(undefined)}}
 }
-type Props={preview:ReturnType<typeof usePreview>;seq:CutProps['seq'];settings:()=>void;pause:()=>void;notice:CutProps['notice']}
-export default function PreviewMenu({preview,seq,settings,pause,notice}:Props){
+type Props={theme:EditorTheme;preview:ReturnType<typeof usePreview>;seq:CutProps['seq'];settings:()=>void;pause:()=>void;notice:CutProps['notice']}
+export default function PreviewMenu({theme,preview,seq,settings,pause,notice}:Props){
   const {cache,stats,scale,setScale,job,count,from,start,stop,configure}=preview
   const opt=cache.auto
   const [open,show]=useState(false),[disk,setDisk]=useState<ProxyStatus>()
@@ -89,6 +91,7 @@ export default function PreviewMenu({preview,seq,settings,pause,notice}:Props){
       onClick={()=>{if(!open)pause();show(!open)}}><Clapperboard/>IR Cut<ChevronDown/></button>
     {open&&<section aria-label={ui("预览与性能")}>
       <button type="button" onClick={()=>{show(false);settings()}}><SlidersHorizontal/>{ui("工程与序列设置")}</button>
+      <EditorThemeChoices theme={theme} dismiss={()=>show(false)}/>
       <hr/>
       <label>{ui("预览分辨率")}<select value={scale} onChange={e=>setScale(+e.target.value)}>
         <option value={1}>{ui("完整")}</option><option value={.5}>1/2</option><option value={.25}>1/4</option>

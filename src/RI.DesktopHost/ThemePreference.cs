@@ -101,6 +101,8 @@ public sealed partial class DesktopBridge
     internal void LoadAppearance(StartupSettings snapshot)
     {
         _startupSettings = snapshot.Fields;
+        if (snapshot.Fields.IsCompletedSuccessfully)
+            _editorPreferences = EditorAppearance.FromSettings(snapshot.Fields.Result);
         _savedMode = snapshot.Mode;
         _appearance = snapshot.Appearance;
         if (_savedMode != null || snapshot.Skin != null || snapshot.Splash is not null || ThemePreference.HasHint)

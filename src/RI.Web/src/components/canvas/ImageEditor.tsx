@@ -1,3 +1,5 @@
+import { EditorThemeChoices, EditorThemeToggle } from './EditorThemeControls'
+import { useEditorTheme } from './useEditorTheme'
 import {DraftShelf} from '../../drafts/DraftShelf'
 import {DraftSlot,identity} from '../../drafts/store'
 import {CreativeBoard} from '../../creative/CreativeBoard'
@@ -49,7 +51,6 @@ import {
   Maximize2,
   Minimize2,
   Minus,
-  Moon,
   PanelLeft,
   PanelRight,
   Redo2,
@@ -57,7 +58,6 @@ import {
   RotateCw,
   Save,
   Sparkles,
-  Sun,
   Undo2,
   ZoomIn,
   ZoomOut
@@ -303,21 +303,8 @@ export default function ImageEditor({
   const [userPresets, setUserPresets] = useState<EditorPreset[]>([])
   const [lutRegistry, setLutRegistry] = useState<Map<string, ParsedCubeLut>>(() => new Map())
 
-  // IR Prism Independent Neutral Theme (strict R=G=B dark default / light optional, decoupled from main app 5 skins)
-  const [prismTheme, setPrismTheme] = useState<'dark' | 'light'>(() => {
-    try {
-      return localStorage.getItem('ir-prism-theme-v1') === 'light' ? 'light' : 'dark'
-    } catch {
-      return 'dark'
-    }
-  })
-  const togglePrismTheme = useCallback(() => {
-    setPrismTheme(prev => {
-      const next = prev === 'dark' ? 'light' : 'dark'
-      try { localStorage.setItem('ir-prism-theme-v1', next) } catch {}
-      return next
-    })
-  }, [])
+  const appearance = useEditorTheme('prism')
+  const prismTheme = appearance.tone
   const [brandMenuOpen, setBrandMenuOpen] = useState(false)
   const [splitHandleAwake, setSplitHandleAwake] = useState(false)
   const [holdCompareY, setHoldCompareY] = useState(false)
@@ -1665,8 +1652,10 @@ export default function ImageEditor({
     const inInput = target.isContentEditable || !!target.closest('input,textarea,select,[role=textbox]')
 
     if(manageDrafts)return
+    if (target.closest('button') && event.code === 'Space') return
     if (event.key === 'Escape') {
       event.preventDefault()
+      if (brandMenuOpen) { setBrandMenuOpen(false); return }
       if (!busy && closeTarget) cancelClosing()
       else if (!busy && namingExport) cancelExport()
       else if (!busy && cropDraft) cancelCropMode()
@@ -1892,6 +1881,7 @@ export default function ImageEditor({
                   <strong>{asset.name}</strong>
                   <span>{outDimensions ? `${outDimensions.width} × ${outDimensions.height} px · sRGB` : tr('读取中…')}</span>
                 </div>
+                <EditorThemeChoices theme={appearance} dismiss={() => setBrandMenuOpen(false)}/>
                 {standaloneWindow&&!returnSession&&<>
                   <button role="menuitem" className="prism-menu-item" data-prism-drafts onClick={()=>{setBrandMenuOpen(false);setManageDrafts(true)}}>{ui('本地草稿')}</button>
                   <button role="menuitem" className="prism-menu-item" data-open-package onClick={()=>{setBrandMenuOpen(false);void invoke('choosePrismBundle').catch(failLayer)}}>{ui('打开 Prism 工程…')}</button>
@@ -2121,16 +2111,7 @@ export default function ImageEditor({
             >
               <PanelRight size={14} />
             </button>
-            <button
-              type="button"
-              className="prism-tbtn is-icon"
-              data-prism-theme-toggle="true"
-              aria-label={prismTheme === 'dark' ? tr('切换至浅色中性灰模式') : tr('切换至深色中性灰模式')}
-              title={prismTheme === 'dark' ? tr('切换至日间中性灰模式') : tr('切换至深色中性灰模式')}
-              onClick={togglePrismTheme}
-            >
-              {prismTheme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
+            <EditorThemeToggle theme={appearance}/>
             {!standaloneWindow && (
               <button
                 type="button"

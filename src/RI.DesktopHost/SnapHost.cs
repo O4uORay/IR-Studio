@@ -66,7 +66,9 @@ public sealed partial class DesktopBridge
         {
             if(request.Action=="stop"||(request.Action=="attach"&&!spawnIfMissing))return;
             var start=new ProcessStartInfo(SnapExe){UseShellExecute=false,WorkingDirectory=AppContext.BaseDirectory};
-            start.ArgumentList.Add("--snap");start.ArgumentList.Add("--attach");start.ArgumentList.Add("");start.ArgumentList.Add(Environment.ProcessId.ToString());
+            // Seed the helper before its first UI. Older helpers ignore attach's optional path.
+            start.ArgumentList.Add("--snap");start.ArgumentList.Add("--attach");
+            start.ArgumentList.Add(CurrentSnapTheme);start.ArgumentList.Add(Environment.ProcessId.ToString());
             using var child=Process.Start(start)??throw new IOException(global::IRSnap.InterfaceLanguage.Text("无法启动 IR Snap", "Couldn’t start IR Snap"));
             spawned=true;
         }
@@ -77,7 +79,14 @@ public sealed partial class DesktopBridge
             Exception? last=null;
             for(int i=0;i<attempts;i++)
             {
-                try{await SnapLink.Send(false,request);return;}
+                try
+                {
+                    await SnapLink.Send(false,request);
+                    // Re-read after startup, including when rejoining an already resident
+                    // helper. The optional theme sync must never retry a capture or pin.
+                    if(spawned || request.Action=="attach") await SendSnapThemeAsync();
+                    return;
+                }
                 catch(Exception ex) when (ex is TimeoutException or IOException)
                 {
                     last=ex;
@@ -129,13 +138,18 @@ public sealed partial class DesktopBridge
         return Forge.AddFiles([_snapPath]);
     }
 
-    internal async void SyncSnapTheme(string mode)
+    private static string CurrentSnapTheme => IRSnap.SnapVisualTokens.IsDark ? "dark" : "light";
+
+    internal void SyncSnapTheme(string mode)
     {
-        bool dark = string.Equals(mode, "dark", StringComparison.OrdinalIgnoreCase);
-        IRSnap.SnapVisualTokens.IsDark = dark;
-        if (!SnapLink.Running(false)) return;
-        try { await SnapLink.Send(false, new Request("syncTheme", dark ? "dark" : "light", Environment.ProcessId)); }
-        catch { }
+        IRSnap.SnapVisualTokens.IsDark = string.Equals(mode, "dark", StringComparison.OrdinalIgnoreCase);
+        if (SnapLink.Running(false)) _ = SendSnapThemeAsync();
+    }
+
+    private static async Task SendSnapThemeAsync()
+    {
+        try { await SnapLink.Send(false, new Request("syncTheme", CurrentSnapTheme, Environment.ProcessId)); }
+        catch (Exception ex) { App.Trace("Snap theme sync: " + ex.GetType().Name); }
     }
 
     private static object BuildSnapConfigDto(IRSnap.Options opts, int pinCount, bool hotkeyActive, int hotkeyRegisteredCount, string? hotkeyError)

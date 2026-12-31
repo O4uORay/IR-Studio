@@ -1,3 +1,4 @@
+import { bootEditorTone } from './themes/editorBoot'
 import { displayMode, resolveTone } from './themes/appearance'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
@@ -32,8 +33,9 @@ const initialSkin = root.skin ? sanitizeGeminiSkin(root.skin) : readCachedGemini
 applyGeminiSkinToRoot(initialSkin)
 applyThemeDecorToRoot(readCachedThemeDecor())
 const initialSkinMeta = getGeminiSkinMeta(initialSkin)
-const initialTheme = resolveTone(displayMode(root.mode ?? root.theme), initialSkinMeta.polarity,
+const applicationTheme = resolveTone(displayMode(root.mode ?? root.theme), initialSkinMeta.polarity,
   window.matchMedia('(prefers-color-scheme: dark)').matches)
+const initialTheme = bootEditorTone(applicationTheme)
 document.documentElement.dataset.theme = initialTheme
 applyMellowSurfaceToRoot(readCachedMellowConfig(), initialTheme)
 const cachedAccent = readCachedAccentTheme()

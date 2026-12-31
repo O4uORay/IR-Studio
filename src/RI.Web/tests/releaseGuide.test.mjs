@@ -93,7 +93,19 @@ test('Only untouched copies of the 1.0.0 guide receive the new close instruction
     assert.equal(JSON.stringify(changed),snapshot)
   }
   assert.equal(readCloseUpdate(current),current.blocks)
-  const v120=structuredClone(current)
+  const v121=structuredClone(current)
+  const look=v121.blocks.find(b=>b.id==='ir-guide-look-body')
+  look.text=previousCloseChapters.get(look.id).zh
+  const snapshot121=JSON.stringify(v121)
+  assert.deepEqual(readCloseUpdate(v121),current.blocks)
+  assert.equal(JSON.stringify(v121),snapshot121)
+  for(const lang of ['zh','en','zh-Hant','ja']) {
+    const text=projectManual(readCloseUpdate(v121),lang).find(b=>b.id===look.id).text
+    assert.ok(text.includes('IR Cut') && text.includes('IR Prism'),lang)
+  }
+  const v120=structuredClone(v121)
+  look.text+=' Personal note'
+  assert.equal(readCloseUpdate(v121),v121.blocks)
   const comfy=v120.blocks.find(b=>b.id==='ir-guide-comfy-body')
   comfy.text=previousCloseChapters.get(comfy.id).zh
   const snapshot120=JSON.stringify(v120)

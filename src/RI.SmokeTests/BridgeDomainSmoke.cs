@@ -44,6 +44,8 @@ internal static class BridgeDomainSmoke
         Check(Invoke("dedupeProgress") is not null, "idle dedupe");
         WallEffectsSmoke.AssertPersistence(bridge);
         PickerViewSmoke.AssertPersistence(bridge);
+        EditorAppearanceSmoke.AssertPersistence(bridge);
+        SnapAppearanceSmoke.Verify();
         bridge.StopBackgroundWork();
         bridge.StopBackgroundWork();
         Console.WriteLine("BRIDGE_DOMAINS=PASS");

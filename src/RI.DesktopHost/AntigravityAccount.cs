@@ -164,7 +164,7 @@ internal sealed class AntigravityAccount(string root) : IIrAccount, ILocalClient
                 _=process.StandardError.BaseStream.CopyToAsync(Stream.Null,token);
                 var wire=new AntigravityWire(process.StandardOutput,process.StandardInput);
                 var ready=await wire.CallAsync("initialize",new {protocolVersion=1,
-                    clientInfo=new{name="ir-studio",version="1.2.1"},
+                    clientInfo=new{name="ir-studio",version="1.2.2"},
                     clientCapabilities=new{fs=new{readTextFile=false,writeTextFile=false},terminal=false}},token);
                 if(ready.GetProperty("protocolVersion").GetInt32()!=1)throw new InvalidOperationException(global::IRSnap.InterfaceLanguage.Text("Google 组件版本不兼容", "Incompatible Google component version."));
                 return await action(wire,ready,token);

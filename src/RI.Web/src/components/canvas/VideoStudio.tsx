@@ -1,3 +1,5 @@
+import { EditorThemeToggle } from './EditorThemeControls'
+import { useEditorTheme } from './useEditorTheme'
 import { tr as ui } from '../../utils/uiLanguage.ts'
 import {missingFamilies} from '../../utils/fontLibrary'
 import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react'
@@ -48,6 +50,7 @@ const modes=[['横屏 · 1080p',1920,1080],['竖屏 · 1080p',1080,1920],['方�
 function storedHeight(){try{return Number(localStorage.getItem('ir.cut.height'))||Math.max(285,Math.round(window.innerHeight*.37))}catch{return 300}}
 
 export default function VideoStudio({standalone=false,initialAsset,onClose}:Props){
+  const appearance = useEditorTheme('cut')
   useInterfaceLanguage()
   const [drafts,list]=useState(false)
   const archive=useRef<DraftSlot|undefined>(undefined)
@@ -597,13 +600,13 @@ export default function VideoStudio({standalone=false,initialAsset,onClose}:Prop
       ()=>resize(height))
   }
 
-  return <main className="ir-cut" data-theme={document.documentElement.dataset.theme} onDragOver={e=>e.preventDefault()} onDrop={e=>{
+  return <main className="ir-cut" data-theme={appearance.tone} onDragOver={e=>e.preventDefault()} onDrop={e=>{
     e.preventDefault();e.stopPropagation();if(!modal)drop(e.dataTransfer)
   }}>
     <CutBoundary area="workspace" {...recoveryActions}>
     <div className="cut-shell" inert={modal} style={{gridTemplateRows:'38px 34px minmax(0,1fr) 5px 28px '+openedHeight+'px'}}>
       <header className="cut-header">
-        <PreviewMenu preview={preview} seq={seq} settings={settingsDialog} pause={()=>run(false)} notice={notice}/>
+        <PreviewMenu theme={appearance} preview={preview} seq={seq} settings={settingsDialog} pause={()=>run(false)} notice={notice}/>
         <button data-cut-drafts title={ui("本地草稿")} aria-label={ui('本地草稿')} onClick={()=>{run(false);list(true);offer(false)}}><Archive/>{archivedNotice&&ui('本地草稿')}</button>
         <button title={ui("新建工程")} onClick={()=>request(beginNew)}><FilePlus2/></button>
         <button title={ui("打开工程  Ctrl O")} onClick={()=>request(()=>void open())}><FolderOpen/></button>
@@ -615,6 +618,7 @@ export default function VideoStudio({standalone=false,initialAsset,onClose}:Prop
         <div className="cut-drag" onMouseDown={e=>{if(standalone&&e.button===0&&e.detail===1)void startWindowDrag()}} onDoubleClick={()=>void invoke('windowMaximize')}>
           <span title={file}>{p.name}{session.dirty?' •':''}</span>
         </div>
+        <EditorThemeToggle theme={appearance}/>
         <button title={ui("素材面板")} aria-pressed={bin} onClick={()=>change({bin:!bin})}><PanelLeft/></button>
         <button title={ui("属性面板")} aria-pressed={panel} onClick={()=>change({panel:!panel})}><PanelRight/></button>
         <FrameTools api={api} stop={()=>run(false)}/>

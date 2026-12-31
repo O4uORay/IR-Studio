@@ -1,5 +1,9 @@
 export default function shared(): Record<string, string> {
   return {
+    "跟随 IR Studio": "跟隨 IR Studio",
+    "界面外观": "介面外觀",
+    "切换至浅色界面": "切換至淺色介面",
+    "切换至深色界面": "切換至深色介面",
     "草稿未保存": "草稿尚未儲存",
     "已恢复本地草稿": "已還原本機草稿",
     "旧草稿仍保留": "舊草稿仍保留",

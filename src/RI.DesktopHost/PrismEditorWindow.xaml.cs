@@ -51,6 +51,7 @@ public partial class PrismEditorWindow : Window
         Icon = anchor.Icon;
         _environment = environment;
         _bridge = bridge;
+        ApplyKnownEditorBacking();
         _notifyMain = notifyMain;
         _fullscreen = new(this);
         _fullscreen.Changed += PostWindowPresentation;
@@ -184,8 +185,17 @@ public partial class PrismEditorWindow : Window
             _core.ContainsFullScreenElementChanged += OnDomFullscreenChanged;
             _core.NavigationCompleted += OnNavigationCompleted;
 
+            // Reopening immediately after a theme click must use the last accepted write.
+            var pending = _bridge.AppearanceFlush;
+            if (!pending.IsCompleted)
+            {
+                try { await pending; }
+                catch (Exception) { /* The original caller receives the storage error. */ }
+                if (_closed) return;
+            }
+            ApplyKnownEditorBacking();
             var mode = _picker ? "cut-library" : _cut ? "cut" : "prism";
-            _page = new EmbeddedWebPage(_core, $"window.__IR_WINDOW_MODE__='{mode}';", pagePath: "/" + mode + ".html");
+            _page = new EmbeddedWebPage(_core, EditorBootstrap(mode), pagePath: "/" + mode + ".html");
             _page.Navigate();
         }
         catch (Exception ex)
@@ -248,6 +258,7 @@ public partial class PrismEditorWindow : Window
     {
         if (_browserGone) return;
         _cutInterrupted = false;
+        PostAppearance();
         CutRecovery.Visibility = Visibility.Collapsed;
         PrismWebView.Visibility = Visibility.Visible;
         QueueViewportSync();
@@ -260,7 +271,8 @@ public partial class PrismEditorWindow : Window
         _closeRequested = false;
         try
         {
-            _page.Navigate();
+            ApplyKnownEditorBacking();
+            _page.ReloadCut(EditorBootstrap("cut"));
             PrismWebView.Visibility = Visibility.Visible;
             CutRecovery.Visibility = Visibility.Collapsed;
         }
@@ -332,6 +344,7 @@ public partial class PrismEditorWindow : Window
         _webReady = true;
         _cutInterrupted = false;
         _ready.TrySetResult(true);
+        PostAppearance();
         PostWindowPresentation();
         if (_pendingPayload is { } queued && _core is not null)
         {
@@ -484,6 +497,8 @@ public partial class PrismEditorWindow : Window
                 "cutLibraryConfirm" when _picker => ConfirmLibrary(args),
                 "cutDrop" when _cut => e.AdditionalObjects.OfType<CoreWebView2File>().Select(file => file.Path).ToArray(),
                 "cutDiagnostic" when _cut => RecordCutDiagnostic(args),
+                "syncEditorFrame" => SyncEditorFrame(args),
+                "saveUiSettings" => await SaveEditorSettings(args),
                 "prismReady" => HandleReady(),
                 "prismSetDirty" => HandleSetDirty(args),
                 "prismConfirmClose" => HandleConfirmClose(args),

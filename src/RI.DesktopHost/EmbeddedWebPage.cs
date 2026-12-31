@@ -11,8 +11,8 @@ internal sealed class EmbeddedWebPage
     private readonly CoreWebView2 _web;
     private readonly string _address;
     private bool HasViewer => _address == Origin + "/viewer.html" || _address == Origin + "/index.html";
-    private readonly byte[] _content;
-    private readonly int _langOffset;
+    private byte[] _content;
+    private int _langOffset;
     private const string Processor = Origin + "/video-output.js";
     private const string Headers =
         "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\n" +
@@ -69,6 +69,16 @@ internal sealed class EmbeddedWebPage
     }
 
     internal void Navigate() => _web.Navigate(_address);
+
+    // Only the recovery command re-enters an existing Cut document. Reuse
+    // the resource handlers, but never replay the original appearance hint.
+    internal void ReloadCut(string bootstrap)
+    {
+        if (_address != Origin + "/cut.html") throw new InvalidOperationException();
+        _content = ReadDocument(false, "/cut.html", bootstrap);
+        _langOffset = _content.AsSpan().IndexOf("lang=\"zh-CN\""u8);
+        Navigate();
+    }
 
     internal bool Accepts(CoreWebView2WebMessageReceivedEventArgs e) =>
         e.Source == _address && _web.Source == _address;

@@ -57,6 +57,12 @@ internal static class SnapVisualTokens
         set => _themeOverride = value;
     }
 
+    // An older Studio passes an empty attach path. Leave the current tone alone.
+    internal static void ApplyStudioTheme(string? mode)
+    {
+        if (mode is "light" or "dark") IsDark = mode == "dark";
+    }
+
     internal static void ResetThemeToSystem() => _themeOverride = null;
 
     internal static readonly SnapPalette Light = new(

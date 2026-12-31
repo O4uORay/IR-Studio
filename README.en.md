@@ -7,11 +7,11 @@
   Organize photos, videos and music. Write, draw and edit where you keep your collection.
 </p>
 
-<p align="center"><strong>Stable 1.2.1</strong> · Windows x64 · Free · Source-available · 简体中文 / English / 繁體中文 / 日本語</p>
+<p align="center"><strong>Stable 1.2.2</strong> · Windows x64 · Free · Source-available · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Setup-1.2.1-x64.exe"><strong>Installer (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Portable-1.2.1-x64.zip"><strong>Portable (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.2/IR-Studio-Setup-1.2.2-x64.exe"><strong>Installer (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.2/IR-Studio-Portable-1.2.2-x64.zip"><strong>Portable (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=en">Interactive site</a> ·
   <a href="docs/USER-GUIDE.en.md">User guide</a> ·
   <a href="#new-12">What’s new</a>
@@ -22,7 +22,13 @@
 <a id="preview-12"></a>
 <a id="new-12"></a>
 
-## What’s new in 1.2.1
+## Editor appearance in 1.2.2
+
+Keep the gallery light and the timeline dark. IR Cut and IR Prism now remember their themes separately. Both default to dark mode. If you already chose a theme in Prism, it carries over when you upgrade.
+
+Click the editor name in the upper left and open Appearance. Choose Follow IR Studio, Light or Dark. The sun or moon in the upper right switches to a fixed light or dark theme. [Editor themes and upgrades](docs/USER-GUIDE.en.md#new-12)
+
+### Highlights from 1.2.1
 
 A white cat with a violet tail now marks the Windows app. The inspector and gallery move together. Scroll through notes and lyrics without moving the gallery.
 
@@ -128,7 +134,7 @@ Manage local tracks and the play queue, or switch between the mini player and tu
 
 ## Installation and usage
 
-Requires Windows 10 version 2004 or newer on x64. Windows binaries are unsigned and may trigger an unknown publisher warning. Download from the [release page](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.1) and check SHA256SUMS.txt.
+Requires Windows 10 version 2004 or newer on x64. Windows binaries are unsigned and may trigger an unknown publisher warning. Download from the [release page](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.2) and check SHA256SUMS.txt.
 
 - **Setup** · Uninstall keeps data by default. Full removal permanently deletes the entire installation folder. Move personal files out first.
 - **Portable** · Extract all files to a writable folder, keep `IR.Portable.ini` and run `IR.exe`. After you accept the component terms, the first launch creates the library in `Data`.

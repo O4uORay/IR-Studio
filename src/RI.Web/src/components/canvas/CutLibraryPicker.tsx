@@ -1,3 +1,4 @@
+import { useEditorTheme } from './useEditorTheme'
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownUp, AudioLines, Check, Clock3, ChevronRight, Disc3, Eye, EyeOff, Film, Folder, FolderOpen, Smartphone, ListFilter, FolderHeart, Heart, Image as Pic, Images, Maximize2, Minus, Search, X } from 'lucide-react'
 import { getAudioMetadataBatch, invoke, onLibraryIndexChanged, onPrismPayload, prismReady, prismSetTitle, startWindowDrag } from '../../bridge'
@@ -31,6 +32,7 @@ function Preview({item,failed}:{item:Asset;failed:string}){
 /** The picker shares the host's library, thumbnail quality logic and live metadata.
  * Selection is local to this visit. Only ordered IDs leave on confirmation. */
 export default function CutLibraryPicker(){
+  useEditorTheme(window.__IR_EDITOR_OWNER__ ?? 'cut')
   const english=useInterfaceLanguage()==='en'
   const t=(zh:string,en:string)=>english?en:localLabel(zh)
   const [source,setSource]=useState<SourceData>()

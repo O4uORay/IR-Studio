@@ -1611,7 +1611,7 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
     const title = getComputedStyle(root).getPropertyValue('--surface-titlebar').trim()
     // Mellow's CSS title bar is transparent. WPF and WebView need an opaque backing.
     const background = /^#[0-9a-f]{6}$/i.test(title) ? title : theme === 'light' ? '#F6F2FB' : '#1C1F33'
-    void invoke('syncWindowFrame', { theme, background, skin: geminiSkin }).catch(() => {})
+    void invoke('syncWindowFrame', { theme, background, skin: geminiSkin, mode }).catch(() => {})
   }, [theme, geminiSkin, mode])
 
   // Track window normal/maximized state for full-bleed 8-way Win32 edge resize (zero 8px frame inset)

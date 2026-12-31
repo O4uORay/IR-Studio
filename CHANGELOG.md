@@ -1,5 +1,13 @@
 # 更新记录 / Changelog
 
+## v1.2.2 · 2027-01-01
+
+- IR Cut 和 IR Prism 分别记住界面外观，默认深色。升级时沿用之前为 Prism 选择的明暗模式。
+- 在左上角的编辑器菜单中选择跟随 IR Studio、浅色或深色。右上角的太阳或月亮可直接切换到固定的浅色或深色。
+- 从 Cut 打开的素材选择器与 Cut 保持一致。修复 IR Snap 首次连接或重新连接时可能与主窗口明暗不一致的问题。
+
+IR Cut and IR Prism now save their themes separately. Both default to dark mode and Prism keeps your previous choice. Choose Follow IR Studio, Light or Dark in the editor menu, or use the sun or moon to set a fixed theme. Cut’s media picker follows Cut. IR Snap picks up the main window’s theme when it first connects or reconnects.
+
 ## v1.2.1 · 2026-12-31
 
 - Windows 程序、托盘、安装和卸载图标统一为星尾小白猫，保留原有开场动画。

@@ -61,6 +61,7 @@ internal sealed class Shell:ApplicationContext
     internal Shell(Request first)
     {
         studioHelper=first.Action=="attach" && first.Owner>0;
+        if(studioHelper)SnapVisualTokens.ApplyStudioTheme(first.Path);
         keys=new Bindings(hub.Handle);
         string? failure=null;
         try{Options.Current=Options.Load();}
@@ -219,6 +220,7 @@ internal sealed class Shell:ApplicationContext
             if(owner==pid&&!exiting)
             {
                 owner=0;
+                SnapVisualTokens.ResetThemeToSystem();
                 quitWhenIdle=studioHelper||Options.Current.ExitWithIR||!Options.Current.Resident;
                 // Keep live pins and pending writes safe, without flashing a tray
                 // icon when the last window closes.
@@ -391,7 +393,7 @@ internal sealed class Shell:ApplicationContext
                     using(var frame=Image.FromStream(stream))AddPin(new Bitmap(frame));
                     return;
                 case "syncTheme":
-                    SnapVisualTokens.IsDark=string.Equals(request.Path,"dark",StringComparison.OrdinalIgnoreCase);
+                    if(owner>0 && owner==request.Owner)SnapVisualTokens.ApplyStudioTheme(request.Path);
                     return;
                 case "capture":case "full":case "delay":case "repeat":case "silent":case "game":case "region":break;
                 default:return;

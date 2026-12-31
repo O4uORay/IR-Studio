@@ -319,9 +319,11 @@ public sealed partial class DesktopBridge
                 var cloned = args.Clone();
                 if (cloned.ValueKind == JsonValueKind.Object &&
                     (cloned.TryGetProperty("geminiSkinV1", out _) || cloned.TryGetProperty("mellowConfigV1", out _) ||
-                    cloned.TryGetProperty("accentThemeV1", out _) || cloned.TryGetProperty("motion", out _)))
+                    cloned.TryGetProperty("accentThemeV1", out _) || cloned.TryGetProperty("motion", out _) ||
+                    cloned.TryGetProperty(EditorAppearance.Section, out _)))
                     await QueueAppearance(null, cloned);
                 else await SaveUiSettingsAsync(cloned);
+                if (cloned.TryGetProperty(EditorAppearance.Section, out _)) _window?.PostEditorAppearance();
                 return true;
             }
             case "pickBackgroundMedia": return PickBackgroundMedia();
@@ -1211,9 +1213,12 @@ public sealed partial class DesktopBridge
         var validated = new List<(string Name, JsonElement Value)>();
         foreach (var section in patch.EnumerateObject())
         {
-            if (section.Name is not ("background" or "layout" or "folders" or "privacy" or "cardSizes" or "sidebar" or "typography" or "audioCovers" or "mediaDims" or "motion" or "bentoLayoutsV2" or "focalPoints" or "assetNotes" or "imageCharactersV1" or "cardFitModes" or "phoneAlbumOrderV1" or "categoryAlbumsV1" or "mediaCategoryTreeV1" or "mediaPlayer" or "videoPlayback" or "viewerPreferences" or "cardDisplay" or "notebookV1" or "bookshelfV1" or "bookPositionsV1" or "bookSoundV1" or "bookInkV1" or "hotkeysV1" or "accentThemeV1" or "geminiSkinV1" or "mellowConfigV1" or "addFlowV1" or "pickerViewV1" or "wallEffectsV1" or "wallControlsV1")
+            if (section.Name is not ("background" or "layout" or "folders" or "privacy" or "cardSizes" or "sidebar" or "typography" or "audioCovers" or "mediaDims" or "motion" or "bentoLayoutsV2" or "focalPoints" or "assetNotes" or "imageCharactersV1" or "cardFitModes" or "phoneAlbumOrderV1" or "categoryAlbumsV1" or "mediaCategoryTreeV1" or "mediaPlayer" or "videoPlayback" or "viewerPreferences" or "cardDisplay" or "notebookV1" or "bookshelfV1" or "bookPositionsV1" or "bookSoundV1" or "bookInkV1" or "hotkeysV1" or "accentThemeV1" or "geminiSkinV1" or "mellowConfigV1" or "addFlowV1" or "pickerViewV1" or "wallEffectsV1" or "wallControlsV1" or EditorAppearance.Section)
                 || section.Value.ValueKind != JsonValueKind.Object)
                 throw new ArgumentException(global::IRSnap.InterfaceLanguage.Text("未知或无效的界面设置分组。", "Unknown or invalid settings section."));
+            if (section.Name == EditorAppearance.Section &&
+                (!EditorAppearance.ValidPatch(section.Value) || validated.Any(v => v.Name == EditorAppearance.Section)))
+                throw new ArgumentException(global::IRSnap.InterfaceLanguage.Text("无效的编辑器外观。", "Invalid editor appearance."));
             if (section.Name == "pickerViewV1" && (!section.Value.TryGetProperty("mode", out var pickerMode) ||
                 pickerMode.ValueKind != JsonValueKind.String || pickerMode.GetString() is not ("list" or "grid") ||
                 section.Value.EnumerateObject().Count() != 1))
@@ -1254,7 +1259,7 @@ public sealed partial class DesktopBridge
                     {
                         settings.TryGetValue(name, out var original);
                         // These groups contain preferences, so retain properties older or newer builds own.
-                        if (name is "layout" or "folders" or "background" or "privacy" or "sidebar" or "typography" or "motion" or "mediaPlayer" or "videoPlayback" or "viewerPreferences" or "cardDisplay" or "wallEffectsV1"
+                        if (name is "layout" or "folders" or "background" or "privacy" or "sidebar" or "typography" or "motion" or "mediaPlayer" or "videoPlayback" or "viewerPreferences" or "cardDisplay" or "wallEffectsV1" or EditorAppearance.Section
                             && settings.TryGetValue(name, out var previous) && previous.ValueKind == JsonValueKind.Object)
                         {
                             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
@@ -1274,6 +1279,7 @@ public sealed partial class DesktopBridge
                     }
                 }
                 if (changed) _settings.Set(UiSettingsKey, JsonSerializer.Serialize(settings));
+                _editorPreferences = EditorAppearance.FromSettings(settings);
             }
             finally
             {

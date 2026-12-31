@@ -9,7 +9,7 @@
 .cut-preview-menu small,.cut-preview-menu span{font-size:11px;line-height:1.55;color:var(--cut-muted)}
 .cut-preview-menu select{background:var(--cut-well);color:var(--cut-text);border:1px solid var(--cut-line);border-radius:4px;padding:4px 7px;min-width:112px}
 .cut-preview-menu progress{width:100%;height:6px;accent-color:#44bd87}
-.ir-cut .cut-header .cut-preview-menu section button{background:var(--cut-well);padding:6px 10px}
+.ir-cut .cut-header .cut-preview-menu section button:where(:not([data-editor-theme-mode])){background:var(--cut-well);padding:6px 10px}
 .ir-cut .cut-header .cut-preview-menu section button:hover:not(:disabled){background:var(--cut-hover)}
 .ir-cut .cut-header .cut-preview-menu [data-cut-fill]{color:var(--cut-accent)}
 

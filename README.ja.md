@@ -7,11 +7,11 @@
   写真、動画、音楽を一か所で管理。気づいたことをメモし、集めた素材で作品を作れます。
 </p>
 
-<p align="center"><strong>安定版 1.2.1</strong> · Windows x64 · 無料で利用可能 · ソースコード公開 · 简体中文 / English / 繁體中文 / 日本語</p>
+<p align="center"><strong>安定版 1.2.2</strong> · Windows x64 · 無料で利用可能 · ソースコード公開 · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Setup-1.2.1-x64.exe"><strong>インストーラー版 (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Portable-1.2.1-x64.zip"><strong>ポータブル版 (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.2/IR-Studio-Setup-1.2.2-x64.exe"><strong>インストーラー版 (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.2/IR-Studio-Portable-1.2.2-x64.zip"><strong>ポータブル版 (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=ja">公式サイト</a> ·
   <a href="docs/USER-GUIDE.ja.md">ユーザーガイド</a> ·
   <a href="#new-12">新機能を見る</a>
@@ -22,7 +22,13 @@
 <a id="preview-12"></a>
 <a id="new-12"></a>
 
-## 1.2.1 の新機能
+## 1.2.2 の変更点 · エディターの外観
+
+ギャラリーは明るく、タイムラインは暗く。IR Cut と IR Prism で外観を個別に設定し、次回も同じ設定で使えます。初期設定はどちらもダークです。旧版の Prism で選んだ設定は引き継がれます。
+
+左上のエディター名から「外観」を開き、「IR Studio に合わせる」「ライト」「ダーク」のいずれかを選びます。右上の太陽や月のアイコンを押すと、ライトまたはダークに固定されます。 [エディターの外観と更新手順](docs/USER-GUIDE.ja.md#new-12)
+
+### 1.2.1 の主な変更点
 
 Windows 版のアイコンが紫のしっぽの白猫に変わりました。右側のインスペクターとギャラリーが一緒に動きます。メモや歌詞をスクロールしても、ギャラリーの位置は変わりません。
 
@@ -128,7 +134,7 @@ _一部の画像は旧バージョンの英語画面です。_
 
 ## インストールと使い方
 
-Windows 10 バージョン 2004 以降の x64 環境に対応しています。Windows 版はコード署名を行っていないため、発行元が不明と表示される場合があります。[公式リリース](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.1)からダウンロードし、SHA256SUMS.txt で照合してください。
+Windows 10 バージョン 2004 以降の x64 環境に対応しています。Windows 版はコード署名を行っていないため、発行元が不明と表示される場合があります。[公式リリース](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.2)からダウンロードし、SHA256SUMS.txt で照合してください。
 
 - **インストーラー版** · 通常のアンインストールではデータを残します。完全に削除するとインストール先の全ファイルが消去されるため、個人ファイルは事前に移動してください。
 - **ポータブル版** · 書き込み可能なフォルダーにすべて展開します。IR.Portable.ini と付属ファイルを残し、IR.exe を起動します。初回起動時にコンポーネントの利用条件に同意すると、同じ場所の Data フォルダーにライブラリが作成されます。

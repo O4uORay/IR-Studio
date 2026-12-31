@@ -1,0 +1,57 @@
+.ir-editor-tones {
+  --tone-muted: var(--cut-muted, var(--prism-text-muted));
+  --tone-active: var(--cut-accent, var(--prism-accent));
+  --tone-line: var(--cut-line, var(--prism-border));
+  display: grid;
+  grid-template-columns: minmax(max-content, 1.85fr) 1fr 1fr;
+  gap: 3px;
+  margin: 0;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--tone-line);
+  border-radius: 7px;
+  color: inherit;
+}
+.ir-editor-tones legend {
+  font: inherit;
+  font-size: 11px;
+  padding-inline: 5px;
+  color: var(--tone-muted);
+}
+:is(.ir-cut, .prism-brand-menu, .prism-welcome-card) .ir-editor-tones > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 4px 7px;
+  min-height: 26px;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+:is(.ir-cut, .prism-brand-menu, .prism-welcome-card) .ir-editor-tones > button:hover {
+  background: var(--cut-hover, var(--prism-control-hover));
+}
+:is(.ir-cut, .prism-brand-menu, .prism-welcome-card) .ir-editor-tones > button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tone-active) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-active) 36%, transparent);
+  color: var(--tone-active);
+  font-weight: 600;
+}
+.ir-editor-tones > button:focus-visible {
+  outline: 1px solid var(--tone-active);
+  outline-offset: -1px;
+}
+.prism-brand-menu:has(.ir-editor-tones) {
+  width: min(294px, 92vw);
+  max-height: calc(100vh - 60px);
+  overflow: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.prism-brand-menu .ir-editor-tones { margin: 3px 7px 5px; }
+.prism-welcome-card .ir-editor-tones { width: min(100%, 282px); }
