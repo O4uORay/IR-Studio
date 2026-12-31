@@ -16,7 +16,7 @@ import { SketchbookView } from './SketchbookView'
 import { useBackdropDismissal } from '../../hooks/useBackdropDismissal'
 import {computeCardTilt,formatCardTiltTransform} from '../../utils/cardTilt3d'
 import {nearestSlot} from '../../utils/notebookGrid'
-import {isSketchbook,move,newBook,newSketchbook,removeBook,saveBook,type Book,type Photo,type Shelf} from '../../utils/notebookBookshelfModel'
+import {guideSubtitle,isSketchbook,move,newBook,newSketchbook,removeBook,saveBook,type Book,type Photo,type Shelf} from '../../utils/notebookBookshelfModel'
 import {deleteSketchbookData} from '../../utils/sketchbookStore'
 import {useShelf,useShelfActive,writeShelf} from '../../utils/bookshelfStore'
 import {toHdMediaUrl,toRawMediaUrl} from '../../utils/colorAndMedia'
@@ -43,7 +43,7 @@ function Binding({book,url}:{book:Book;url:BookMedia['url']}) {
       onError={e=>{if(raw&&e.currentTarget.src!==raw)e.currentTarget.src=raw}}/>}
     <small>{sketch?ui("IR　/　画 册"):ui("IR　/　文 库")}</small><strong>{book.id==='ir-official-manual-book' && book.title==='IR Studio 产品说明书'?<>IR Studio<br/>{ui("产品说明书")}</>:book.title||ui("未命名")}</strong>
     {!image&&<div className="bk-art"><i/><i/></div>}
-    <span>{(book.id==='ir-official-manual-book' && book.subtitle==='使用指南  ·  V1.0' ? ui(book.subtitle) : book.subtitle)||(sketch?ui("空白画纸"):ui("私人藏书"))}</span>
+    <span>{guideSubtitle(book,ui("使用指南"))||(sketch?ui("空白画纸"):ui("私人藏书"))}</span>
   </div>
 }
 

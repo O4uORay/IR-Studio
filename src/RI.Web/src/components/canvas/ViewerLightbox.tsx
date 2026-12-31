@@ -32,6 +32,7 @@ import { VIDEO_SPEED_OPTIONS } from '../../utils/videoPlaybackMemory'
 import { isViewerDragControl, useNativeViewerDrag, useViewerWindowPresentation } from '../../hooks/useViewerWindowPresentation'
 import { releaseVideoElementDecoder, useVideoPlayerSession } from '../../hooks/useVideoPlayerSession'
 import { ComfyParamsPanel } from './InspectorDrawer'
+import { hasComfyInfo } from '../../utils/comfyVisibility'
 import { VideoEpisodeDrawer,markWatched } from './VideoEpisodeDrawer'
 import { VideoGifClipBar } from './VideoGifClipBar'
 import {
@@ -181,7 +182,8 @@ export function ViewerLightbox({
   const frameMaximized = vidFullscreen || pureScreen || isMaximized
   const isMounted = !!viewer
   const active = viewer
-  const activeAnalysis = analysis
+  const activeAnalysis = active?.comfyAnalysis === undefined ? analysis : active.comfyAnalysis ?? undefined
+  const showParams = active?.kind === 'image' && hasComfyInfo(active, activeAnalysis)
   const rawUrl = active?.kind === 'video' ? toVideoPlaybackUrl(active.previewUrl ?? active.thumbUrl)
     : toRawMediaUrl(active?.previewUrl ?? active?.thumbUrl)
   const isImage = active?.kind === 'image'
@@ -234,9 +236,9 @@ export function ViewerLightbox({
   const dockedSidePanelWidth = useMemo(() => {
     if (immersive) return 0
     if (isVideo && episodeDrawerOpen && episodeQueue.length > 0) return 296
-    if (isImage && paramsOpen) return 330
+    if (showParams && paramsOpen) return 330
     return 0
-  }, [episodeDrawerOpen, episodeQueue.length, isImage, isVideo, paramsOpen, immersive])
+  }, [episodeDrawerOpen, episodeQueue.length, showParams, isVideo, paramsOpen, immersive])
 
   const framePlacement = useMemo(
     () => computeViewerFramePlacement({
@@ -983,7 +985,7 @@ export function ViewerLightbox({
                     <span>IR Prism</span>
                   </button>
                 )}
-                {isImage && (
+                {showParams && (
                   <button
                     type="button"
                     className={`cs-viewer-btn ${paramsOpen ? 'active' : ''}`}
@@ -1795,7 +1797,7 @@ export function ViewerLightbox({
               )}
 
               {/* Right External Docked Image Params Panel (strictly outside image viewport) */}
-              {isImage && paramsOpen && (
+              {showParams && paramsOpen && (
                 <aside
                   className="cs-viewer-drawer is-docked-panel open"
                   aria-label={ui("参数速览")}
@@ -1813,6 +1815,7 @@ export function ViewerLightbox({
                   <div className="cs-inspector-scroll">
                     <ComfyParamsPanel
                       detail={active}
+                      hideWhenEmpty
                       analysis={activeAnalysis}
                       analysisLoading={analysisLoading}
                       analysisError={analysisError}

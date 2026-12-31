@@ -7,11 +7,11 @@
   写真、動画、音楽を一か所で管理。気づいたことをメモし、集めた素材で作品を作れます。
 </p>
 
-<p align="center"><strong>安定版 1.2.0</strong> · Windows x64 · 無料で利用可能 · ソースコード公開 · 简体中文 / English / 繁體中文 / 日本語</p>
+<p align="center"><strong>安定版 1.2.1</strong> · Windows x64 · 無料で利用可能 · ソースコード公開 · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Setup-1.2.0-x64.exe"><strong>インストーラー版 (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Portable-1.2.0-x64.zip"><strong>ポータブル版 (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Setup-1.2.1-x64.exe"><strong>インストーラー版 (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Portable-1.2.1-x64.zip"><strong>ポータブル版 (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=ja">公式サイト</a> ·
   <a href="docs/USER-GUIDE.ja.md">ユーザーガイド</a> ·
   <a href="#new-12">新機能を見る</a>
@@ -22,11 +22,11 @@
 <a id="preview-12"></a>
 <a id="new-12"></a>
 
-## 1.2.0 の新機能
+## 1.2.1 の新機能
 
-ファイルとフォルダーをまとめて選び、取り込み中も閲覧を続けられます。マウスの中ボタンでよく使う操作を呼び出したり、写真ウォールで細部を拡大したり、似た画像を並べて比較したりできます。
+Windows 版のアイコンが紫のしっぽの白猫に変わりました。右側のインスペクターとギャラリーが一緒に動きます。メモや歌詞をスクロールしても、ギャラリーの位置は変わりません。
 
-表示言語に日本語と繁体字中国語が加わりました。更新前にデータをバックアップし、IR を終了してからインストーラーを実行してください。 [新機能と更新の手順](docs/USER-GUIDE.ja.md#new-12)
+本棚で IR Studio ユーザーガイドを開き、言語を選ぶか、目次から ComfyUI の章に移動してください。未編集の旧版ガイドには新しい説明が表示されます。編集した本や書き込んだ内容はそのまま残ります。 [本棚とインスペクター](docs/USER-GUIDE.ja.md#new-12)
 
 _一部の画像は旧バージョンの英語画面です。_
 
@@ -42,6 +42,10 @@ _一部の画像は旧バージョンの英語画面です。_
 </table>
 
 2 本の映像はどちらも YouTube でご覧いただけます（各 50 秒）。製品デモにはアニメーションによる演出が含まれます。
+
+## ComfyUI の生成情報を確認
+
+画像、動画、音声に埋め込まれた ComfyUI の生成情報を端末上で読み取り、右側のインスペクターに表示します。 [操作方法を見る](docs/USER-GUIDE.ja.md#comfy)
 
 ## 素材を整理して探す
 
@@ -124,7 +128,7 @@ _一部の画像は旧バージョンの英語画面です。_
 
 ## インストールと使い方
 
-Windows 10 バージョン 2004 以降の x64 環境に対応しています。Windows 版はコード署名を行っていないため、発行元が不明と表示される場合があります。[公式リリース](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.0)からダウンロードし、SHA256SUMS.txt で照合してください。
+Windows 10 バージョン 2004 以降の x64 環境に対応しています。Windows 版はコード署名を行っていないため、発行元が不明と表示される場合があります。[公式リリース](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.1)からダウンロードし、SHA256SUMS.txt で照合してください。
 
 - **インストーラー版** · 通常のアンインストールではデータを残します。完全に削除するとインストール先の全ファイルが消去されるため、個人ファイルは事前に移動してください。
 - **ポータブル版** · 書き込み可能なフォルダーにすべて展開します。IR.Portable.ini と付属ファイルを残し、IR.exe を起動します。初回起動時にコンポーネントの利用条件に同意すると、同じ場所の Data フォルダーにライブラリが作成されます。

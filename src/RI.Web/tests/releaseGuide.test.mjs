@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { manualParts, previousCloseChapters } from '../src/utils/irOfficialManualContent.ts'
-import { official, loadShelf, restore } from '../src/utils/notebookBookshelfModel.ts'
+import { official, loadShelf, restore, guideSubtitle } from '../src/utils/notebookBookshelfModel.ts'
 
 test('Shipped book has stable targets, bilingual text and no personal image references',()=>{
   const a=official(), b=official()
@@ -93,6 +93,21 @@ test('Only untouched copies of the 1.0.0 guide receive the new close instruction
     assert.equal(JSON.stringify(changed),snapshot)
   }
   assert.equal(readCloseUpdate(current),current.blocks)
+  const v120=structuredClone(current)
+  const comfy=v120.blocks.find(b=>b.id==='ir-guide-comfy-body')
+  comfy.text=previousCloseChapters.get(comfy.id).zh
+  const snapshot120=JSON.stringify(v120)
+  assert.deepEqual(readCloseUpdate(v120),current.blocks)
+  assert.equal(JSON.stringify(v120),snapshot120)
+  for (const locale of ['zh','en','zh-Hant','ja']) {
+    const text=projectManual(readCloseUpdate(v120),locale).find(b=>b.id===comfy.id).text
+    const guide=readFileSync(new URL('../../../docs/USER-GUIDE.'+(locale==='zh'?'zh-CN':locale)+'.md',import.meta.url),'utf8')
+    for(const paragraph of text.split('\n').slice(0,3))assert.ok(guide.includes(paragraph))
+    assert.ok(text.includes({'zh':'反查','zh-Hant':'反查',en:'Find',ja:'関連素材を検索'}[locale]))
+    for (const word of ['PNG','LoRA','Seed','Steps','CFG']) assert.ok(text.toLowerCase().includes(word.toLowerCase()),locale+word)
+  }
+  comfy.text+=' My handwritten tip'
+  assert.equal(readCloseUpdate(v120),v120.blocks)
   const chapter=(blocks,id)=>blocks.find(b=>b.id==='ir-guide-'+id+'-body').text
   assert.match(chapter(read,'audio'),/偏好设置 → 常规 → 关闭主窗口时/)
   assert.match(chapter(projectManual(read),'audio'),/Preferences → General → When closing IR/)
@@ -127,4 +142,16 @@ test('Both additional guides cover all 88 official block ids without falling bac
       assert.equal(labels[id].split('{}').length,zh.split('{}').length,id)
     }
   }
+})
+
+test('manual covers follow the app version without rewriting saved or personal subtitles',()=>{
+  const {version}=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))
+  const book=official()
+  const old={...book,subtitle:'使用指南  ·  V1.0'}
+  for(const label of ['使用指南','User guide','使い方ガイド']){
+    for(const item of [book,old]) assert.equal(guideSubtitle(item,label),label+' · V'+version)
+  }
+  assert.equal(old.subtitle,'使用指南  ·  V1.0')
+  assert.equal(guideSubtitle({...old,subtitle:'My cover'},'User guide'),'My cover')
+  assert.equal(guideSubtitle({...old,id:'my-book'},'User guide'),old.subtitle)
 })

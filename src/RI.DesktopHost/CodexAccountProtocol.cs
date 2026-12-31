@@ -75,7 +75,7 @@ internal sealed class CodexAccountProtocol(TextReader reader, TextWriter writer)
 
     internal async Task StartAsync(CancellationToken ct)
     {
-        await RpcAsync("initialize", new { clientInfo = new { name = "ir_studio", title = "IR Studio", version = "1.2.0" },
+        await RpcAsync("initialize", new { clientInfo = new { name = "ir_studio", title = "IR Studio", version = "1.2.1" },
             capabilities = new { experimentalApi = true } }, ct).ConfigureAwait(false);
         await SendAsync(new { jsonrpc = "2.0", method = "initialized", @params = new { } }, ct).ConfigureAwait(false);
     }

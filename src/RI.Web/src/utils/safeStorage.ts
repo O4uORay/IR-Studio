@@ -113,6 +113,14 @@ async function readHostUiSettings(): Promise<HostUiSettings | null> {
   }
 }
 
+// A view-only update must not replace an unsent (or failed) full layout.
+// This mirrors the desktop host's shallow merge within the layout group.
+function mergePendingSettings(previous: HostUiSettings | undefined, patch: HostUiSettings): HostUiSettings {
+  const next = { ...previous, ...patch }
+  if (previous?.layout && patch.layout) next.layout = { ...previous.layout, ...patch.layout }
+  return next
+}
+
 /** Sends pending settings in response order, including when the user closes immediately. */
 export function flushHostUiSettings(): Promise<void> {
   if (pendingSaveTimer !== null) window.clearTimeout(pendingSaveTimer)
@@ -123,7 +131,7 @@ export function flushHostUiSettings(): Promise<void> {
   saveInFlight = saveInFlight.catch(() => {}).then(async () => {
     pendingRead = null
     // Merge at dispatch time so a queued update always wins over an earlier failed save.
-    const payload = { ...retryPatch, ...patch }
+    const payload = mergePendingSettings(retryPatch, patch)
     retryPatch = undefined
     try {
       await invoke('saveUiSettings', payload as Record<string, unknown>)
@@ -137,7 +145,7 @@ export function flushHostUiSettings(): Promise<void> {
 
 export function saveHostUiSettings(patch: HostUiSettings): void {
   if (hostSettingsSupported === false && !patch.geminiSkinV1) return
-  pendingPatch = { ...pendingPatch, ...patch }
+  pendingPatch = mergePendingSettings(pendingPatch, patch)
   if (pendingSaveTimer !== null) window.clearTimeout(pendingSaveTimer)
   pendingSaveTimer = window.setTimeout(() => {
     void flushHostUiSettings().catch(error => console.error('保存界面设置失败', error))

@@ -17,7 +17,7 @@ $dotnet=Get-Command dotnet -CommandType Application|Select-Object -First 1
 $csc=Join-Path (Split-Path $dotnet.Source) ("sdk/"+(dotnet --version)+"/Roslyn/bincore/csc.dll")
 if(!(Test-Path $csc)){throw 'SDK compiler missing.'}
 $refs=@('mscorlib','System','System.Core','System.Net.Http','System.IO.Compression','System.Web.Extensions','System.Web','System.Xaml','System.Xml','System.Windows.Forms','Microsoft.CSharp','System.Drawing','WPF\PresentationCore','WPF\PresentationFramework','WPF\WindowsBase')
-$argsList=@('/noconfig','/nostdlib+','/nologo','/warnaserror+','/deterministic+','/optimize+','/debug-','/langversion:latest','/utf8output','/codepage:65001','/platform:anycpu','/target:winexe',"/win32icon:$root/src/RI.DesktopHost/Assets/C-Crystal.ico","/win32manifest:$PSScriptRoot/setup.manifest","/resource:$PSScriptRoot/Mellow.png,IR.Mellow")
+$argsList=@('/noconfig','/nostdlib+','/nologo','/warnaserror+','/deterministic+','/optimize+','/debug-','/langversion:latest','/utf8output','/codepage:65001','/platform:anycpu','/target:winexe',"/win32icon:$root/src/RI.DesktopHost/Assets/Starlight.ico","/win32manifest:$PSScriptRoot/setup.manifest","/resource:$PSScriptRoot/Mellow.png,IR.Mellow")
 foreach($ref in $refs){$argsList+="/reference:$net\$ref.dll"}
 $generated="$Output/Version.cs"
 $version=[Version]($ver.Split('-')[0])
@@ -56,5 +56,5 @@ $target=if($TestSource){"$Output/Test.exe"}else{"$Output/IR-Studio-Setup-$ver-x6
 if($LASTEXITCODE){throw 'Setup compilation failed.'}
 Get-FileHash -LiteralPath $target | Format-List Path,Hash
 
-& "$root/scripts/Assert-RayIcon.ps1" -Executable $target -CrystalIcon
-& "$root/scripts/Assert-RayIcon.ps1" -Executable $manager -CrystalIcon
+& "$root/scripts/Assert-StudioIcon.ps1" -Executable $target
+& "$root/scripts/Assert-StudioIcon.ps1" -Executable $manager

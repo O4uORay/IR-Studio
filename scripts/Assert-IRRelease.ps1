@@ -89,7 +89,7 @@ $embeddedHashes['IR.Media.OutputProcessor.js'] = (Get-FileHash -Algorithm SHA256
 $resourceLists = @{
     'IR.dll' = @('IR.WindowsComponents','IR.g.resources','IR.Media.OutputProcessor.js','IR.Media.json','IR.Fonts.OFL.txt','IR.DesktopHost.Web.index.html','IR.DesktopHost.Web.viewer.html','IR.DesktopHost.Web.prism.html','IR.DesktopHost.Web.cut.html',
                   'IR.DesktopHost.IR-Sync.apk','IR.DesktopHost.Models.u2netp.onnx')
-    'RI.Snap.dll' = @('Ray.ico')
+    'RI.Snap.dll' = @('Studio.ico')
     'RI.OptionalTypography.dll' = @('IR.Fonts.SourceHanSerif-VF.otf')
     'RI.Infrastructure.dll' = @('ThirdParty.SkiaSharp.LICENSE.txt','ThirdParty.SkiaSharp.NativeAssets.NOTICES.txt')
     'RI.Core.dll' = @()
@@ -104,9 +104,8 @@ foreach ($entry in $guide.GetEnumerator()) {
     $resourceLists['IR.dll'] += $resourceName
     $embeddedHashes[$resourceName] = $entry.Value
 }
-$script:previewIcon = $false
 $agreementCard = 'distribution/startupagreementwindow.baml'
-$wpfResources = @($agreementCard,'assets/ray.ico','assets/fonts/sourcehansans-vf.ttf','mainwindow.baml','widgets/widgetwindow.baml','widgets/widgetpanel.baml','widgets/island/islandwindow.baml',
+$wpfResources = @($agreementCard,'assets/studio.ico','assets/fonts/sourcehansans-vf.ttf','mainwindow.baml','widgets/widgetwindow.baml','widgets/widgetpanel.baml','widgets/island/islandwindow.baml',
     'mediaviewerwindow.baml','prismeditorwindow.baml','splashwindow.baml')
 
 function Test-IRAssemblyResources([IO.BinaryReader]$Bundle, $Entry) {
@@ -141,7 +140,6 @@ function Test-IRAssemblyResources([IO.BinaryReader]$Bundle, $Entry) {
                     $channel[$name] = [Convert]::ToHexString($body.GetILBytes())
                 }
                 # Release IL must return false for preview and true for mandatory binding.
-                $script:previewIcon = $channel['get_IsPreviewChannelBuild'] -eq '172A'
                 if ($RequireOfficial -and ($channel['get_IsPreviewChannelBuild'] -ne '162A' -or $channel['get_RequiresBinding'] -ne '172A')) {
                     throw 'Official package requires the production channel and mandatory storage binding.'
                 }
@@ -190,7 +188,6 @@ function Test-IRAssemblyResources([IO.BinaryReader]$Bundle, $Entry) {
                         $keys = $resources.GetEnumerator()
                         while ($keys.MoveNext()) {
                             if ($keys.Key -ceq $agreementCard) { $cardFound = $true }
-                            if ($script:previewIcon -and $keys.Key -ceq 'assets/preview.ico') { continue }
                             if ($keys.Key -notin $wpfResources) { throw "Unexpected WPF resource: $($keys.Key)" }
                         }
                         if (!$cardFound) { throw 'Missing startup agreement card' }
@@ -275,4 +272,4 @@ try {
     } finally { $reader.Dispose() }
 } finally { $fs.Dispose() }
 
-& "$PSScriptRoot/Assert-RayIcon.ps1" -Executable (Join-Path $Directory "IR.exe") -PreviewIcon:$script:previewIcon
+& "$PSScriptRoot/Assert-StudioIcon.ps1" -Executable (Join-Path $Directory "IR.exe")

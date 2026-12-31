@@ -7,26 +7,44 @@ using RI.Core.Entities;
 
 namespace RI.Infrastructure.Imaging;
 
-/// <summary>璇诲彇 ComfyUI / A1111 甯歌 PNG 鏂囨湰鍧楋紱鍙鍘熸枃浠讹紝涓嶅洖鍐欍€?/summary>
-public sealed class ComfyMetadataParser
+/// <summary>Reads embedded PNG text only. Never writes to the original file.</summary>
+public sealed partial class ComfyMetadataParser
 {
+    private const int MaxChunkBytes = 128 * 1024 * 1024;
+
     public StudioMetadata Parse(string path, long imageId = 0)
     {
-        var result = new StudioMetadata { ImageId = imageId, Path = path, ParsedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
-        if (!string.Equals(System.IO.Path.GetExtension(path), ".png", StringComparison.OrdinalIgnoreCase)) { result.ParseStatus = "unsupported"; return result; }
+        if (!string.Equals(System.IO.Path.GetExtension(path), ".png", StringComparison.OrdinalIgnoreCase))
+            return NewMetadata(path, imageId, "unsupported");
         try
         {
             var chunks = ReadPngTextChunks(path);
-            result.RawJson = chunks.GetValueOrDefault("prompt") ?? chunks.GetValueOrDefault("parameters");
-            result.WorkflowJson = chunks.GetValueOrDefault("workflow");
-            if (!string.IsNullOrWhiteSpace(result.RawJson))
-            {
-                if (LooksLikeJson(result.RawJson)) ParseJson(result.RawJson, result); else ParseParameters(result.RawJson, result);
-            }
-            if (!string.IsNullOrWhiteSpace(result.WorkflowJson) && !LooksLikeJson(result.WorkflowJson)) result.WorkflowJson = null;
-            result.ParseStatus = HasAnyValue(result) ? "success" : "no_metadata";
+            return ParseEmbedded(path, imageId, chunks.GetValueOrDefault("prompt") ?? chunks.GetValueOrDefault("parameters"),
+                chunks.GetValueOrDefault("workflow"));
         }
-        catch (Exception ex) { result.ParseStatus = "failed"; result.ParseError = ex.Message; }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            var failed = NewMetadata(path, imageId, "failed");
+            failed.ParseError = ex.Message;
+            return failed;
+        }
+    }
+
+    private static StudioMetadata NewMetadata(string path, long imageId, string status) =>
+        new() { ImageId = imageId, Path = path, ParsedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), ParseStatus = status };
+
+    public static StudioMetadata ParseEmbedded(string path, long imageId, string? prompt, string? workflow)
+    {
+        var result = NewMetadata(path, imageId, "no_metadata");
+        if (!string.IsNullOrWhiteSpace(prompt))
+        {
+            result.RawJson = prompt;
+            if (LooksLikeJson(prompt)) ParseJson(prompt, result);
+            else ParseParameters(prompt, result);
+        }
+        if (!string.IsNullOrWhiteSpace(workflow) && LooksLikeJson(workflow)) result.WorkflowJson = workflow;
+        if (result.ParseError is not null) result.ParseStatus = "failed";
+        else if (HasAnyValue(result)) result.ParseStatus = "success";
         return result;
     }
 
@@ -35,55 +53,76 @@ public sealed class ComfyMetadataParser
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         Span<byte> signature = stackalloc byte[8];
-        if (stream.Read(signature) != 8 || !signature.SequenceEqual(new byte[] { 137,80,78,71,13,10,26,10 })) throw new InvalidDataException("涓嶆槸鏈夋晥 PNG 鏂囦欢");
+        stream.ReadExactly(signature);
+        if (!signature.SequenceEqual(new byte[] { 137,80,78,71,13,10,26,10 })) throw new InvalidDataException("Invalid PNG signature.");
         Span<byte> header = stackalloc byte[8];
-        while (stream.Read(header) == 8)
+        // IDAT may be split across many chunks, and metadata may follow the image.
+        // FileStream can seek past EOF, so validate the payload and CRC before moving.
+        while (true)
         {
-            var length = BinaryPrimitives.ReadInt32BigEndian(header[..4]);
-            if (length < 0 || length > 128 * 1024 * 1024) throw new InvalidDataException("PNG chunk 闀垮害鏃犳晥");
-            var type = Encoding.ASCII.GetString(header[4..]);
+            stream.ReadExactly(header);
+            int length = BinaryPrimitives.ReadInt32BigEndian(header[..4]);
+            if (length < 0 || length > MaxChunkBytes) throw new InvalidDataException("Invalid PNG chunk length.");
+            if (stream.Length - stream.Position < length + 4L) throw new EndOfStreamException("Truncated PNG chunk.");
+            var type = header[4..];
+            if (type.SequenceEqual("IEND"u8))
+            {
+                if (length != 0) throw new InvalidDataException("Invalid IEND length.");
+                return result;
+            }
+            if (!type.SequenceEqual("tEXt"u8) && !type.SequenceEqual("iTXt"u8) && !type.SequenceEqual("zTXt"u8))
+            {
+                stream.Seek(length + 4L, SeekOrigin.Current);
+                continue;
+            }
             var data = new byte[length];
-            if (stream.Read(data, 0, length) != length) throw new EndOfStreamException();
-            stream.Position += 4; // CRC
-            if (type == "tEXt")
+            stream.ReadExactly(data);
+            stream.Seek(4, SeekOrigin.Current);
+            int first = Array.IndexOf(data, (byte)0);
+            if (first < 1 || first > 79) continue;
+            string key = Encoding.Latin1.GetString(data, 0, first);
+            if (!key.Equals("prompt", StringComparison.OrdinalIgnoreCase) &&
+                !key.Equals("parameters", StringComparison.OrdinalIgnoreCase) &&
+                !key.Equals("workflow", StringComparison.OrdinalIgnoreCase)) continue;
+            int cursor = first + 1;
+            if (type.SequenceEqual("tEXt"u8))
+                result[key] = Encoding.Latin1.GetString(data, cursor, length - cursor);
+            else if (type.SequenceEqual("zTXt"u8))
             {
-                var zero = Array.IndexOf(data, (byte)0);
-                if (zero > 0) result[Encoding.Latin1.GetString(data, 0, zero)] = Encoding.Latin1.GetString(data, zero + 1, data.Length - zero - 1);
+                if (cursor >= length || data[cursor++] != 0) throw new InvalidDataException("Invalid zTXt method.");
+                result[key] = InflateText(data, cursor, Encoding.Latin1);
             }
-            else if (type == "zTXt")
+            else
             {
-                var zero = Array.IndexOf(data, (byte)0);
-                if (zero > 0 && zero + 2 <= data.Length)
+                if (length - cursor < 4 || data[cursor] > 1 || data[cursor+1] != 0)
+                    throw new InvalidDataException("Invalid iTXt header.");
+                bool compressed = data[cursor] == 1;
+                cursor += 2;
+                for (int i = 0; i < 2; i++) // language and translated keyword
                 {
-                    using var compressed = new MemoryStream(data, zero + 2, data.Length - zero - 2);
-                    using var z = new DeflateStream(compressed, CompressionMode.Decompress);
-                    using var output = new MemoryStream(); z.CopyTo(output);
-                    result[Encoding.Latin1.GetString(data, 0, zero)] = Encoding.UTF8.GetString(output.ToArray());
+                    int end = Array.IndexOf(data, (byte)0, cursor);
+                    if (end < 0) throw new InvalidDataException("Invalid iTXt field.");
+                    cursor = end + 1;
                 }
+                result[key] = compressed ? InflateText(data, cursor, Encoding.UTF8) : Encoding.UTF8.GetString(data, cursor, length - cursor);
             }
-            else if (type == "iTXt")
-            {
-                var first = Array.IndexOf(data, (byte)0);
-                if (first > 0 && first + 2 < data.Length)
-                {
-                    var key = Encoding.UTF8.GetString(data, 0, first);
-                    var compressionFlag = data[first + 1];
-                    var cursor = first + 3;
-                    var languageEnd = Array.IndexOf(data, (byte)0, cursor); if (languageEnd < 0) continue;
-                    cursor = languageEnd + 1;
-                    var translatedEnd = Array.IndexOf(data, (byte)0, cursor); if (translatedEnd < 0) continue;
-                    cursor = translatedEnd + 1;
-                    var valueBytes = data[cursor..];
-                    if (compressionFlag == 1)
-                    {
-                        using var compressed = new MemoryStream(valueBytes); using var z = new DeflateStream(compressed, CompressionMode.Decompress); using var output = new MemoryStream(); z.CopyTo(output); valueBytes = output.ToArray();
-                    }
-                    result[key] = Encoding.UTF8.GetString(valueBytes);
-                }
-            }
-            if (type == "IEND") break;
         }
-        return result;
+    }
+
+    private static string InflateText(byte[] data, int offset, Encoding encoding)
+    {
+        if (data.Length - offset < 6) throw new InvalidDataException("Truncated compressed PNG text.");
+        using var input = new MemoryStream(data, offset, data.Length - offset);
+        using var zlib = new ZLibStream(input, CompressionMode.Decompress);
+        using var output = new MemoryStream();
+        Span<byte> buffer = stackalloc byte[8192];
+        int n;
+        while ((n = zlib.Read(buffer)) != 0)
+        {
+            if (output.Length + n > MaxChunkBytes) throw new InvalidDataException("PNG text too large.");
+            output.Write(buffer[..n]);
+        }
+        return encoding.GetString(output.GetBuffer(), 0, (int)output.Length);
     }
 
     private static bool LooksLikeJson(string value) { var t = value.TrimStart(); return t.StartsWith("{") || t.StartsWith("["); }

@@ -40,22 +40,3 @@ export const drawerGate=createDrawerGate(task=>{
   const frame=window.requestAnimationFrame(task)
   return ()=>window.cancelAnimationFrame(frame)
 })
-
-// A normal 60 Hz frame is ~17 ms. If a whole 50 ms slice is missed during
-// the first reveal, the panel is more useful at its destination than stuck
-// halfway. Only the shell's transform transition may be fast-forwarded.
-export function guardFirstReveal(now:()=>number, schedule:(tick:()=>void)=>()=>void, finish:()=>boolean) {
-  let previous=now()
-  let cancel=()=>{}
-  let live=true
-  function tick(){
-    if(!live)return
-    const current=now()
-    const missed=current-previous>=50
-    previous=current
-    if(missed && finish())return
-    cancel=schedule(tick)
-  }
-  cancel=schedule(tick)
-  return ()=>{live=false;cancel()}
-}

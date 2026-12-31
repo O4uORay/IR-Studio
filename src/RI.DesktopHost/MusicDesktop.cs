@@ -202,7 +202,7 @@ internal sealed class MusicDesktop : IDisposable
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { App.Trace("音乐偏好读取失败 " + e.GetType().Name); }
         writer = new MusicOptionsWriter(file, Options);
         save.Tick += async (_, _) => await FlushLyricsAsync();
-        using var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/IR;component/Assets/Ray.ico")).Stream;
+        using var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/IR;component/Assets/Studio.ico")).Stream;
         glyph = new Drawing.Icon(resource,32,32);
         icon = new Forms.NotifyIcon { Icon = glyph, Text = "IR Studio" };
         ShowWhenReady();

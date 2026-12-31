@@ -68,10 +68,6 @@ public partial class MainWindow : Window
     internal MainWindow(Task<DesktopBridge.StartupSettings> settings, StartupCard? card, string theme)
     {
         InitializeComponent();
-#if IR_PREVIEW_CHANNEL
-        // Bind the preview taskbar and owner windows to the same multi-size ICO as the executable.
-        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/IR;component/Assets/Preview.ico"));
-#endif
         _initialSettings = settings;
         _fullscreen = new(this);
         _fullscreen.Changed += PostWindowPresentation;

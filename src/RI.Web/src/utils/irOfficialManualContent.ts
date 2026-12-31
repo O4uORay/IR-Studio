@@ -210,7 +210,9 @@ export const guideSections: readonly Section[] = [
     ["连接中断后先核对已完成的文件，重新扫描并检查待传清单。确认独立备份无误前，不要删除手机原件。","After a disconnection, inspect completed files, scan again and review pending items. Keep the originals on the phone until you have verified an independent backup."]
   ]],
   ['comfy',["生成信息与 ComfyUI 工作区","Generation details and ComfyUI"],[
-    ["选择一张保留了生成数据的图片，在右侧检视器查看 ComfyUI 生成信息。按需复制正向、负向提示词，或用 LoRA 名称反查相关图片。缺少参数时请检查原图，转码、截图或网站压缩都可能丢失这部分数据。","Select an image with generation metadata and open the inspector’s ComfyUI information. Copy prompts or use a LoRA name to find related images. If details are missing, check the original. Conversion, screen capture and online compression can strip metadata."],
+    ["在图库中单击图片、视频或音频。IR 只在本机读取所选文件里的 ComfyUI 生成信息，例如原始 PNG 中的节点数据，或视频和音频标签里保留的工作流。能识别时，右侧检视器会显示相应字段。", "Select an image, video or audio file in your library. IR reads ComfyUI generation data locally, such as nodes in an original PNG or a workflow stored in media tags. The inspector on the right shows the fields it can identify."],
+    ["复制正向或负向提示词，或用「双拼」一次复制两段。对照模型、LoRA、Seed、Steps、CFG、采样器与调度器。点击 LoRA 名称旁的「反查」，可在图库中查找使用同一 LoRA 的图片。", "Copy either prompt or copy both together. Compare the model, LoRAs, seed, steps, CFG, sampler and scheduler when present. Click Find beside a LoRA name to see other images in your library that use it."],
+    ["没有这一栏时，先确认素材是保留生成信息的原文件。截图、压缩、转码或导出设置可能移除这些数据。普通标题、作者和音频封面不会被当成生成信息。部分格式和自定义节点无法识别。", "If the section is missing, check the original file. Screenshots, compression, conversion and export options may strip metadata. Ordinary titles, artists and album art do not count as generation data. Some formats and custom nodes are unsupported."],
     ["在「ComfyUI 工作区」管理提示词、工作流 JSON、LoRA 与基础模型。保存工作流前检查它包含的节点、路径和文字。导出或分享前移除私人信息。目标环境仍需提供对应的模型和节点。","Use the ComfyUI workspace to organize prompts, workflow JSON, LoRAs and base models. Inspect nodes, paths and text before saving a workflow. Remove private information before sharing. The destination environment still needs the corresponding models and nodes."]
   ]],
   ['ai',["AI 助手与外部连接","AI assistant and external connections"],[
@@ -251,18 +253,20 @@ export const manualParts = guideSections.flatMap(([key,title,lines,diagram,capti
   return parts.map(item=>({...item,id:'ir-guide-'+item.id}))
 })
 
-// Only these two paragraphs changed in the close-settings update. Keep the
-// original bilingual chapter text available for readers of saved copies.
+// Keep the published paragraphs for matching unedited copies, including
+// the previous 1.2.0 guide. Never run a search-and-replace on user text.
+const previousComfyIntro: Pair = ["选择一张保留了生成数据的图片，在右侧检视器查看 ComfyUI 生成信息。按需复制正向、负向提示词，或用 LoRA 名称反查相关图片。缺少参数时请检查原图，转码、截图或网站压缩都可能丢失这部分数据。", "Select an image with generation metadata and open the inspector’s ComfyUI information. Copy prompts or use a LoRA name to find related images. If details are missing, check the original. Conversion, screen capture and online compression can strip metadata."]
 const previousCloseNote: Pair = ["在「偏好设置 → 音乐与托盘」检查关闭主窗口后的行为。需要完全退出时，查看 Windows 通知区域中的 IR 菜单。","Check Preferences → Music & tray for what happens when the main window closes. To exit fully, check the IR menu in the Windows notification area."]
 const previousStartText: Pair = ["按 Ctrl+F 搜索当前文字，Enter 跳到下一处，Shift+Enter 回到上一处。可搜索「波纹删除」「草稿」或「没有声音」。阅读时点击顶栏的语言按钮即可切换中英文。","Press Ctrl+F to find text. Enter moves to the next match and Shift+Enter to the previous one. Try “ripple delete”, “drafts” or “no sound”. Use the language button at the top of the reader to switch between English and Chinese."]
 const previousSetupText: Pair = ["便携版请把整个压缩包解到有写入权限的文件夹，再运行 IR.exe。保留同级 Models、Licenses、独立资料目录和隐藏标记。单独移动程序会丢失必要资源。从其他版本启动时，空白素材库可能只是打开了另一份资料。","For a portable copy, extract the entire archive to a folder you can write to and run IR.exe there. Keep Models, Licenses, the separate data folder and the hidden marker together. Moving only the executable can leave required resources behind. A blank library after switching copies may mean you opened a different data folder."]
 export const previousCloseChapters = new Map<string, {zh:string; en:string}>()
 for (const [id, , lines] of guideSections) {
-  if (!['audio','island','start','setup'].includes(id)) continue
+  if (!['audio','island','start','setup','comfy'].includes(id)) continue
   const previous = lines.filter(line => line !== widgetNote).map(line => line === closeNote ? previousCloseNote : line)
   // Match untouched guide copies saved by 1.0.0 without changing user edits.
   if (id==='start') previous[previous.length-1]=previousStartText
   if (id==='setup') previous[1]=previousSetupText
+  if (id==='comfy') previous.splice(0, previous.length-1, previousComfyIntro)
   previousCloseChapters.set('ir-guide-' + id + '-body', {
     zh: previous.map(line => line[0]).join('\n'),
     en: previous.map(line => line[1]).join('\n'),

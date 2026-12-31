@@ -113,15 +113,37 @@ public sealed class StudioRepository
         return new StudioMetadata { ImageId=r.GetInt64(0), Path=r.GetString(1), Prompt=GetString(r,2), NegativePrompt=GetString(r,3), WorkflowJson=GetString(r,4), Model=GetString(r,5), Loras=GetString(r,6), Vae=GetString(r,7), Sampler=GetString(r,8), Scheduler=GetString(r,9), Denoise=GetString(r,10), Seed=GetString(r,11), Steps=GetString(r,12), Cfg=GetString(r,13), Width=GetString(r,14), Height=GetString(r,15), RawJson=GetString(r,16), ParseStatus=GetString(r,17), ParseError=GetString(r,18), ParsedAt=r.GetInt64(19) };
     }
 
-    public void SaveMetadata(StudioMetadata metadata)
+    // The image row commits before metadata extraction. Compare the revision stored
+    // by the parser, not the image row, so an interrupted update can recover.
+    public bool HasCurrentPngMetadata(string path, long imageId, long modifiedAt, long sizeBytes)
+    {
+        using var c = DatabaseFactory.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = """
+            SELECT 1 FROM image_metadata
+            WHERE path=$p AND image_id=$i AND source_mtime=$mtime AND source_size=$size
+              AND parse_status IN ('success', 'no_metadata') AND parse_error IS NULL;
+            """;
+        cmd.Parameters.AddWithValue("$p", Path.GetFullPath(path));
+        cmd.Parameters.AddWithValue("$i", imageId);
+        cmd.Parameters.AddWithValue("$mtime", modifiedAt);
+        cmd.Parameters.AddWithValue("$size", sizeBytes);
+        return cmd.ExecuteScalar() is not null;
+    }
+
+    public void SaveMetadata(StudioMetadata metadata, long? sourceModifiedAt = null, long? sourceSize = null)
     {
         using var c = DatabaseFactory.Open(); using var cmd = c.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO image_metadata(image_id,path,prompt,negative_prompt,workflow_json,model,loras,vae,sampler,scheduler,denoise,seed,steps,cfg,width,height,raw_json,parse_status,parse_error,parsed_at)
-            VALUES($i,$p,$pr,$np,$w,$m,$l,$vae,$s,$sch,$den,$se,$st,$cfg,$width,$height,$raw,$ps,$pe,$t)
-            ON CONFLICT(path) DO UPDATE SET image_id=excluded.image_id,prompt=excluded.prompt,negative_prompt=excluded.negative_prompt,workflow_json=excluded.workflow_json,model=excluded.model,loras=excluded.loras,vae=excluded.vae,sampler=excluded.sampler,scheduler=excluded.scheduler,denoise=excluded.denoise,seed=excluded.seed,steps=excluded.steps,cfg=excluded.cfg,width=excluded.width,height=excluded.height,raw_json=excluded.raw_json,parse_status=excluded.parse_status,parse_error=excluded.parse_error,parsed_at=excluded.parsed_at;
+            INSERT INTO image_metadata(image_id,path,prompt,negative_prompt,workflow_json,model,loras,vae,sampler,scheduler,denoise,seed,steps,cfg,width,height,raw_json,parse_status,parse_error,parsed_at,source_mtime,source_size)
+            VALUES($i,$p,$pr,$np,$w,$m,$l,$vae,$s,$sch,$den,$se,$st,$cfg,$width,$height,$raw,$ps,$pe,$t,$mtime,$size)
+            ON CONFLICT(path) DO UPDATE SET image_id=excluded.image_id,prompt=excluded.prompt,negative_prompt=excluded.negative_prompt,workflow_json=excluded.workflow_json,model=excluded.model,loras=excluded.loras,vae=excluded.vae,sampler=excluded.sampler,scheduler=excluded.scheduler,denoise=excluded.denoise,seed=excluded.seed,steps=excluded.steps,cfg=excluded.cfg,width=excluded.width,height=excluded.height,raw_json=excluded.raw_json,parse_status=excluded.parse_status,parse_error=excluded.parse_error,parsed_at=excluded.parsed_at,
+                source_mtime=excluded.source_mtime,source_size=excluded.source_size;
             """;
-        cmd.Parameters.AddWithValue("$i", metadata.ImageId); cmd.Parameters.AddWithValue("$p", Path.GetFullPath(metadata.Path)); cmd.Parameters.AddWithValue("$pr", (object?)metadata.Prompt ?? DBNull.Value); cmd.Parameters.AddWithValue("$np", (object?)metadata.NegativePrompt ?? DBNull.Value); cmd.Parameters.AddWithValue("$w", (object?)metadata.WorkflowJson ?? DBNull.Value); cmd.Parameters.AddWithValue("$m", (object?)metadata.Model ?? DBNull.Value); cmd.Parameters.AddWithValue("$l", (object?)metadata.Loras ?? DBNull.Value); cmd.Parameters.AddWithValue("$vae", (object?)metadata.Vae ?? DBNull.Value); cmd.Parameters.AddWithValue("$s", (object?)metadata.Sampler ?? DBNull.Value); cmd.Parameters.AddWithValue("$sch", (object?)metadata.Scheduler ?? DBNull.Value); cmd.Parameters.AddWithValue("$den", (object?)metadata.Denoise ?? DBNull.Value); cmd.Parameters.AddWithValue("$se", (object?)metadata.Seed ?? DBNull.Value); cmd.Parameters.AddWithValue("$st", (object?)metadata.Steps ?? DBNull.Value); cmd.Parameters.AddWithValue("$cfg", (object?)metadata.Cfg ?? DBNull.Value); cmd.Parameters.AddWithValue("$width", (object?)metadata.Width ?? DBNull.Value); cmd.Parameters.AddWithValue("$height", (object?)metadata.Height ?? DBNull.Value); cmd.Parameters.AddWithValue("$raw", (object?)metadata.RawJson ?? DBNull.Value); cmd.Parameters.AddWithValue("$ps", (object?)metadata.ParseStatus ?? DBNull.Value); cmd.Parameters.AddWithValue("$pe", (object?)metadata.ParseError ?? DBNull.Value); cmd.Parameters.AddWithValue("$t", metadata.ParsedAt); cmd.ExecuteNonQuery();
+        cmd.Parameters.AddWithValue("$i", metadata.ImageId); cmd.Parameters.AddWithValue("$p", Path.GetFullPath(metadata.Path)); cmd.Parameters.AddWithValue("$pr", (object?)metadata.Prompt ?? DBNull.Value); cmd.Parameters.AddWithValue("$np", (object?)metadata.NegativePrompt ?? DBNull.Value); cmd.Parameters.AddWithValue("$w", (object?)metadata.WorkflowJson ?? DBNull.Value); cmd.Parameters.AddWithValue("$m", (object?)metadata.Model ?? DBNull.Value); cmd.Parameters.AddWithValue("$l", (object?)metadata.Loras ?? DBNull.Value); cmd.Parameters.AddWithValue("$vae", (object?)metadata.Vae ?? DBNull.Value); cmd.Parameters.AddWithValue("$s", (object?)metadata.Sampler ?? DBNull.Value); cmd.Parameters.AddWithValue("$sch", (object?)metadata.Scheduler ?? DBNull.Value); cmd.Parameters.AddWithValue("$den", (object?)metadata.Denoise ?? DBNull.Value); cmd.Parameters.AddWithValue("$se", (object?)metadata.Seed ?? DBNull.Value); cmd.Parameters.AddWithValue("$st", (object?)metadata.Steps ?? DBNull.Value); cmd.Parameters.AddWithValue("$cfg", (object?)metadata.Cfg ?? DBNull.Value); cmd.Parameters.AddWithValue("$width", (object?)metadata.Width ?? DBNull.Value); cmd.Parameters.AddWithValue("$height", (object?)metadata.Height ?? DBNull.Value); cmd.Parameters.AddWithValue("$raw", (object?)metadata.RawJson ?? DBNull.Value); cmd.Parameters.AddWithValue("$ps", (object?)metadata.ParseStatus ?? DBNull.Value); cmd.Parameters.AddWithValue("$pe", (object?)metadata.ParseError ?? DBNull.Value); cmd.Parameters.AddWithValue("$t", metadata.ParsedAt);
+        cmd.Parameters.AddWithValue("$mtime", (object?)sourceModifiedAt ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$size", (object?)sourceSize ?? DBNull.Value);
+        cmd.ExecuteNonQuery();
     }
     public IReadOnlyList<(long Id, string Path)> GetMetadataPathsNeedingReparse()
     {

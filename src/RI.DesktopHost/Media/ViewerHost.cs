@@ -25,8 +25,7 @@ public partial class MainWindow
         var menu=new Forms.ContextMenuStrip();
         menu.Items.Add(Text("打开 IR Studio","Open IR Studio"),null,(_,_)=>RestoreStudio());
         menu.Items.Add(Text("退出","Exit"),null,(_,_)=>Close());
-        // Quick-view and main notification icons keep the original tray artwork.
-        using var resource=System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/IR;component/Assets/Ray.ico")).Stream;
+        using var resource=System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/IR;component/Assets/Studio.ico")).Stream;
         var glyph=new System.Drawing.Icon(resource,32,32);
         _quickTray=new Forms.NotifyIcon{Icon=glyph,Text="IR Studio",ContextMenuStrip=menu,Visible=true};
         _quickTray.DoubleClick+=(_,_)=>RestoreStudio();

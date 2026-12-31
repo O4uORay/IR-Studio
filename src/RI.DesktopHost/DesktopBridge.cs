@@ -857,8 +857,8 @@ public sealed partial class DesktopBridge
     private object GetAsset(string path)
     {
         var (item, hidden) = ResolveGalleryAsset(path);
-        var meta = _studio.GetMetadata(path);
-        var hasAi = HasAi(meta);
+        var (meta, comfyAnalysis) = ReadComfyDetails(item);
+        var hasAi = meta != null;
         var time = GalleryAssetTimes.GetOrCalibrate(item.Id, item.Path, item.ModifiedAt, item.SizeBytes);
         var itemKind = Kind(item.Extension);
         var audioMeta = itemKind == "audio" ? ReadEffectiveAudioMetadata(item) : null;
@@ -871,14 +871,14 @@ public sealed partial class DesktopBridge
             color = _library.GetAssetColor(item.Id), tags = _studio.GetTags(path), prompt = meta?.Prompt, negativePrompt = meta?.NegativePrompt, workflowJson = meta?.WorkflowJson,
             model = meta?.Model, loras = meta?.Loras, vae = meta?.Vae, sampler = meta?.Sampler, scheduler = meta?.Scheduler,
             denoise = meta?.Denoise, seed = meta?.Seed, steps = meta?.Steps, cfg = meta?.Cfg, aiWidth = meta?.Width, aiHeight = meta?.Height,
-            parseStatus = meta?.ParseStatus
+            parseStatus = meta?.ParseStatus, comfyAnalysis
         };
     }
 
     private ComfyWorkflowAnalysisDto GetComfyAnalysis(string path)
     {
-        var rawJson = _studio.GetMetadata(path)?.RawJson;
-        return ComfyWorkflowAnalysisDto.From(_comfyAnalyzer.Analyze(rawJson));
+        var (item, _) = ResolveGalleryAsset(path);
+        return ReadComfyDetails(item).Analysis ?? ComfyWorkflowAnalysisDto.From(_comfyAnalyzer.Analyze(null));
     }
 
     private object MapAsset(ImageItem item, bool hidden, bool hasAi, GalleryAssetTime? time, string? phoneAlbumKey,
@@ -1016,10 +1016,17 @@ public sealed partial class DesktopBridge
         return new ImageItem { Path = file.Path, FileName = file.Name, Extension = file.Extension, SizeBytes = file.SizeBytes, ModifiedAt = file.ModifiedAt, Width = width, Height = height, FolderId = folderId, IndexedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() };
     }
 
-    private bool FinishIndex(ScannedFile file, long id)
+    private bool FinishIndex(ScannedFile file, long id, bool unchanged = false)
     {
         var ok = Kind(file.Extension) != "image" || _thumbnails.GetOrCreateThumbnail(file.Path, 420) != null;
-        if (file.Extension.Equals(".png", StringComparison.OrdinalIgnoreCase)) _studio.SaveMetadata(_metadata.Parse(file.Path, id));
+        if (!file.Extension.Equals(".png", StringComparison.OrdinalIgnoreCase)) return ok;
+        if (unchanged && _studio.HasCurrentPngMetadata(file.Path, id, file.ModifiedAt, file.SizeBytes)) return ok;
+
+        var parsed = _metadata.Parse(file.Path, id);
+        var current = new FileInfo(file.Path);
+        if (!current.Exists || current.Length != file.SizeBytes || current.LastWriteTimeUtc.Ticks != file.ModifiedAt)
+            return false; // Do not checkpoint metadata under a stale file revision.
+        _studio.SaveMetadata(parsed, file.ModifiedAt, file.SizeBytes);
         return ok;
     }
 
@@ -1104,7 +1111,9 @@ public sealed partial class DesktopBridge
 
     private void SaveSelectedWorkflow(string path)
     {
-        var meta = _studio.GetMetadata(path); if (string.IsNullOrWhiteSpace(meta?.WorkflowJson)) throw new InvalidOperationException(global::IRSnap.InterfaceLanguage.Text("这项素材没有可保存的工作流", "No workflow available"));
+        var (item, _) = ResolveGalleryAsset(path);
+        var meta = ReadComfyDetails(item).Metadata;
+        if (string.IsNullOrWhiteSpace(meta?.WorkflowJson)) throw new InvalidOperationException(global::IRSnap.InterfaceLanguage.Text("这项素材没有可保存的工作流", "No workflow available"));
         _studio.SaveWorkflow(Path.GetFileNameWithoutExtension(path), meta.WorkflowJson, true);
     }
 
@@ -2205,7 +2214,6 @@ public sealed partial class DesktopBridge
         catch { return (null, null); }
     }
 
-    private static bool HasAi(StudioMetadata? meta) => meta is not null && (meta.ParseStatus == "success" || !string.IsNullOrWhiteSpace(meta.Prompt) || !string.IsNullOrWhiteSpace(meta.WorkflowJson) || !string.IsNullOrWhiteSpace(meta.Model) || !string.IsNullOrWhiteSpace(meta.Seed));
     private static string Kind(string extension) => extension.ToLowerInvariant() switch { ".mp4" or ".mov" or ".webm" or ".mkv" or ".avi" or ".m4v" or ".3gp" => "video", ".mp3" or ".wav" or ".flac" or ".m4a" or ".ogg" => "audio", _ => "image" };
     internal static string MediaUrl(string path, int? thumb = null, long? version = null)
     {

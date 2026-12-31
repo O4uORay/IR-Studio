@@ -209,6 +209,8 @@ internal sealed partial class PhotoWallSmoke
         var height=cmd.Parameters.AddWithValue("$height",0);
         var index=cmd.Parameters.AddWithValue("$index",0L);
         cmd.Parameters.AddWithValue("$folder",folder.Id);
+        var tagged=Environment.GetEnvironmentVariable("IR_GALLERY_MOTION_QA")=="1"
+            ?Environment.GetEnvironmentVariable("IR_COMFY_QA_FIXTURES"):null;
         int links=0, sounds=0;
         for(var i=0;i<Count;i++)
         {
@@ -216,6 +218,15 @@ internal sealed partial class PhotoWallSmoke
             if (!GalleryGapsQa && i%17==3) { file=audio; sounds++; }
             // Only the two immediate neighbours in the synthetic set change for functional video tests.
             if (clip!=null && (i==1 || i==Count-2)) { file=clip; w=480; h=270; }
+            if(tagged!=null && i is 2 or 3)
+            {
+                string fixture=i==2?"tagged.mp4":"tagged.flac";
+                string local=Path.Combine(source,fixture);
+                File.Copy(Path.Combine(tagged,fixture),local);
+                File.SetLastWriteTimeUtc(local,fixtureTime);
+                file=new FileInfo(local);
+                w=160;h=96;
+            }
             var name=$"wall-{i:D5}{file.Extension}";
             var path=Path.Combine(assets,name);
             if (CreateHardLinkW(path,file.FullName,0)) links++;
@@ -231,7 +242,7 @@ internal sealed partial class PhotoWallSmoke
         using var check=db.CreateCommand();
         check.CommandText="SELECT COUNT(DISTINCT path) FROM images";
         if ((long)check.ExecuteScalar()! != Count) throw new InvalidDataException("Fixture count mismatch");
-        Log("seed",new {count=Count,sounds,links,templates=templates.Count,videoFixtures=clip==null?0:2,wallpaper="white diagonal lines over blue and amber"});
+        Log("seed",new {count=Count,sounds,links,templates=templates.Count,videoFixtures=(clip==null?0:2)+(tagged!=null?1:0),wallpaper="white diagonal lines over blue and amber"});
     }
 
     private async Task<JsonElement> Js(string expression, int timeoutMs = 8000)
@@ -992,6 +1003,7 @@ internal sealed partial class PhotoWallSmoke
                 "real workbench gallery and wallpaper",50000);
             if(ReleaseQa){await VerifyUpdateCard(host);return;}
             if(NativeLanguageQa){await VerifyNativeLanguage(host);return;}
+            if(Environment.GetEnvironmentVariable("IR_GALLERY_MOTION_QA")=="1"){await VerifyGalleryMotion();return;}
             if(GalleryGapsQa){await VerifyGalleryGaps(host);return;}
             if(ReviewQa){await VerifyReview(host);return;}
             if(OptionsQa){await VerifyOptions(host);return;}

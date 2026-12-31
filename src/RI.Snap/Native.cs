@@ -4,7 +4,7 @@ namespace IRSnap;
 
 internal static class Native
 {
-    internal static readonly Icon Icon = new(typeof(Native).Assembly.GetManifestResourceStream("Ray.ico")!);
+    internal static readonly Icon Icon = new(typeof(Native).Assembly.GetManifestResourceStream("Studio.ico")!);
     public const int HotKey = 0x312;
     [DllImport("user32", SetLastError=true)] internal static extern bool RegisterHotKey(nint hwnd, int id, uint flags, uint key);
     [DllImport("user32")] internal static extern bool UnregisterHotKey(nint hwnd, int id);

@@ -63,6 +63,8 @@ import { useNativeViewerDrag, useViewerWindowPresentation } from '../hooks/useVi
 import { releaseVideoElementDecoder, useVideoPlayerSession } from '../hooks/useVideoPlayerSession'
 import { FrostedTooltipLayer } from './canvas/FrostedTooltipLayer'
 import { ComfyParamsPanel } from './canvas/InspectorDrawer'
+import { hasComfyInfo } from '../utils/comfyVisibility'
+import { resolveComfyAnalysis } from '../utils/assetComfy'
 import { VideoEpisodeDrawer,markWatched } from './canvas/VideoEpisodeDrawer'
 import { VideoGifClipBar } from './canvas/VideoGifClipBar'
 import {
@@ -242,8 +244,10 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
   // Merge only for the mounted item so a late result cannot change the session.
   useEffect(()=>{
     if(!embedded)return
-    setPayload(prev=>prev&&prev.asset!==initial.asset&&prev.asset.path===initial.asset.path
-      ?{...prev,asset:initial.asset,analysis:initial.analysis??prev.analysis}:prev)
+    const analysis = initial.asset.comfyAnalysis === undefined ? initial.analysis : initial.asset.comfyAnalysis ?? undefined
+    setPayload(prev=>prev&&prev.asset.path===initial.asset.path &&
+      (prev.asset!==initial.asset || prev.analysis!==analysis)
+      ? {...prev,asset:initial.asset,analysis} : prev)
   },[initial.asset,initial.analysis,!!embedded])
   const [paramsOpen, setParamsOpen] = useState(false)
   const [hudVisible, setHudVisible] = useState(true)
@@ -322,6 +326,9 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
   const immersive = vidFullscreen || pureScreen
   const nativeDrag = useNativeViewerDrag()
   const isImage = asset?.kind === 'image'
+  const analysis = asset?.comfyAnalysis === undefined ? payload?.analysis : asset.comfyAnalysis
+  const showParams = isImage && !!asset && hasComfyInfo(asset, analysis)
+  const paramsVisible = showParams && paramsOpen
   const isVideo = asset?.kind === 'video'
   const isAudio = asset?.kind === 'audio'
   const rawUrl = asset?.kind === 'video' ? toVideoPlaybackUrl(asset.previewUrl ?? asset.thumbUrl)
@@ -507,7 +514,7 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
 
   const episodeQueue = isVideo ? (payload?.episodeQueue ?? []) : []
   const episodeDrawerOpen=drawerRequested&&episodeQueue.length>1
-  const embeddedFrame=useEmbeddedFrame(base,immersive?0:episodeDrawerOpen?296:paramsOpen?330:0,
+  const embeddedFrame=useEmbeddedFrame(base,immersive?0:episodeDrawerOpen?296:paramsVisible?330:0,
     immersive||isMaximized,vidFullscreen,()=>{if(pureScreen)togglePure();if(isMaximized)toggleMaximize()})
   const toggleSeries=()=>{
     setEpisodeDrawerHoverOnly(false)
@@ -576,13 +583,15 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
   }, [flushAndReleaseBeforeSwitch, release])
 
   useEffect(() => {
-    if (!initial.asset.hasAi || initial.analysis) return
+    // The embedded viewer receives hydrated details from the workbench.
+    if (embedded || !initial.asset.hasAi || initial.asset.comfyAnalysis !== undefined || initial.analysis) return
     let live = true
-    void invoke<ComfyWorkflowAnalysis>('getComfyAnalysis', { path: initial.asset.path }).then(analysis => {
-      if (live) setPayload(prev => prev && { ...prev, analysis })
-    }).catch(() => {})
+    void resolveComfyAnalysis(initial.asset, path => invoke<ComfyWorkflowAnalysis>('getComfyAnalysis', { path }))
+      .then(analysis => {
+        if (live && analysis) setPayload(prev => prev?.asset.path === initial.asset.path ? { ...prev, analysis } : prev)
+      }).catch(() => {})
     return () => { live = false }
-  }, [initial])
+  }, [initial.asset, initial.analysis, !!embedded])
 
   // Reset per-asset state on switch
   useEffect(() => {
@@ -902,7 +911,7 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
   const floating=!board&&(look.look.layout==='floating'||immersive)
   useImageFit(imageRef,isImage,quickEdit.previewWidth,quickEdit.previewHeight,asset?.path)
   if (!asset) return null
-  const showTopbar = !!viewerMenu||!floating||(!immersive&&!look.look.autoHide)||!!tool||draft.pending||quickEdit.open||hudVisible || hudPinnedHover || isAudio || paramsOpen || (isVideo && ((!vidPlaying && !immersive) || videoSession.gifModeOpen || speedMenuOpen || subtitlePopoverOpen || settingsPopoverOpen || episodeDrawerOpen || draggingSeek || Boolean(draggingAbHandle)))
+  const showTopbar = !!viewerMenu||!floating||(!immersive&&!look.look.autoHide)||!!tool||draft.pending||quickEdit.open||hudVisible || hudPinnedHover || isAudio || paramsVisible || (isVideo && ((!vidPlaying && !immersive) || videoSession.gifModeOpen || speedMenuOpen || subtitlePopoverOpen || settingsPopoverOpen || episodeDrawerOpen || draggingSeek || Boolean(draggingAbHandle)))
   const vidProgress = vidDuration > 0 ? clamp(vidTime / vidDuration, 0, 1) : 0
   const pinViewer=()=>void viewerToggleTopmost().then(v=>{setTopmost(v);showToast(v?ui('已置顶'):ui('已取消置顶'))})
   const setViewerBackground=()=>{if(embedded)embedded.background();else void sendViewerAction('setBackground',{asset});showToast(ui('已设为软件背景'))}
@@ -1583,7 +1592,7 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
         )}
 
         {/* Translucent Generation Params Drawer (below full-width topbar, NEVER squeezes topbar buttons) */}
-        {isImage && paramsOpen && (
+        {paramsVisible && (
           <aside className="cs-sv-params">
             <div className="cs-inspector-head">
               <span className="cs-inspector-head-title">
@@ -1595,7 +1604,8 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
             <div className="cs-inspector-scroll">
               <ComfyParamsPanel
                 detail={asset}
-                analysis={payload?.analysis}
+                analysis={analysis ?? undefined}
+                hideWhenEmpty
                 onCopy={(val, label) => void invoke('copyText', { text: val }).then(() => showToast(ui("已复制 {}", label)))}
                 onFilterLora={lora => embedded?draft.request(()=>embedded.filter(lora)):void sendViewerAction('filterLora', { lora })}
               />
@@ -1692,7 +1702,7 @@ function StandaloneViewerInner({ initial, release, hotkeys, topmost, setTopmost,
           {isImage&&<button onClick={()=>{panel(undefined);void handleCopyImage()}}><Copy size={15}/>{ui('复制图片')}</button>}
           {isImage&&<button onClick={()=>{panel(undefined);toggleActualSize()}}><ZoomIn size={15}/>{imageZoomed?ui('适应窗口'):ui('1:1 原尺寸')}</button>}
           {canQuickEdit&&<button onClick={()=>{panel(undefined);handleOpenInPrism()}}><Sparkles size={15}/>IR Prism</button>}
-          {isImage&&!initial.external&&<button onClick={()=>{panel(undefined);handleToggleParams()}}><Sparkles size={15}/>{ui('生成参数')}</button>}
+          {showParams&&!initial.external&&<button onClick={()=>{panel(undefined);handleToggleParams()}}><Sparkles size={15}/>{ui('生成参数')}</button>}
           {!isAudio&&!initial.external&&<button onClick={setViewerBackground}><ImageIcon size={15}/>{ui('设为软件背景')}</button>}
           {!embedded&&<button onClick={pinViewer}>{topmost?<PinOff size={15}/>:<Pin size={15}/>}{topmost?ui('取消置顶'):ui('窗口置顶')}</button>}
           <button onClick={()=>{panel(undefined);toggleFullscreen()}}><Maximize2 size={15}/>{vidFullscreen?ui('退出真全屏'):ui('真全屏')}</button>

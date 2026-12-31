@@ -2,7 +2,7 @@
 
 [简体中文](USER-GUIDE.zh-CN.md) · **English** · [繁體中文](USER-GUIDE.zh-Hant.md) · [日本語](USER-GUIDE.ja.md)
 
-> **IR Studio 1.2.0** · Windows x64 · 简体中文 / English / 繁體中文 / 日本語
+> **IR Studio 1.2.1** · Windows x64 · 简体中文 / English / 繁體中文 / 日本語
 
 [What’s new](#new-12)
 
@@ -51,7 +51,7 @@
 - [Backups, migration and cache](#storage)
   - [Update or change locations](#updates)
 - [Troubleshooting and feedback](#help)
-- [What’s new in 1.2.0](#new-12)
+- [What’s new in 1.2.1](#new-12)
 
 <a id="start"></a>
 
@@ -449,7 +449,11 @@ After a disconnection, inspect completed files, scan again and review pending it
 
 ## Generation details and ComfyUI
 
-Select an image with generation metadata and open the inspector’s ComfyUI information. Copy prompts or use a LoRA name to find related images. If details are missing, check the original. Conversion, screen capture and online compression can strip metadata.
+Select an image, video or audio file in your library. IR reads ComfyUI generation data locally, such as nodes in an original PNG or a workflow stored in media tags. The inspector on the right shows the fields it can identify.
+
+Copy either prompt or copy both together. Compare the model, LoRAs, seed, steps, CFG, sampler and scheduler when present. Click Find beside a LoRA name to see other images in your library that use it.
+
+If the section is missing, check the original file. Screenshots, compression, conversion and export options may strip metadata. Ordinary titles, artists and album art do not count as generation data. Some formats and custom nodes are unsupported.
 
 Use the ComfyUI workspace to organize prompts, workflow JSON, LoRAs and base models. Inspect nodes, paths and text before saving a workflow. Remove private information before sharing. The destination environment still needs the corresponding models and nodes.
 
@@ -510,9 +514,15 @@ If a problem persists, note your version, steps, expected result and what happen
 <a id="preview-12"></a>
 <a id="new-12"></a>
 
-## What’s new in 1.2.0
+## What’s new in 1.2.1
 
 > New features and upgrade guide
+
+A white cat with a violet tail now marks the Windows app. The inspector and gallery move together. Scroll through notes and lyrics without moving the gallery.
+
+Open the IR Studio User Guide on the bookshelf. Choose a language or jump to the ComfyUI chapter. Unedited copies of the guide display the revised text. Books with your own edits or annotations are preserved.
+
+Select an image, video or audio file with embedded ComfyUI data. The inspector shows available prompts, models and sampling settings. IR reads the file locally without connecting to ComfyUI.
 
 ### Import files and folders together
 
@@ -542,7 +552,7 @@ Enable the AI assistant and MCP or desktop widgets and the Island separately. Ch
 
 ### Upgrade and uninstall
 
-To upgrade an installed copy of 1.0.0, run the new installer manually. Back up your data and originals, exit IR completely and verify the install location. For a portable copy, extract to a separate folder and keep the old one.
+To upgrade from 1.0.0 or 1.2.0, back up your data and originals, exit IR completely, then run Setup at the existing install location. No uninstall is needed. For Portable, keep the old folder and extract the entire new archive into another writable folder.
 
 Download updates from GitHub for this release. Uninstall keeps data by default. Full removal permanently deletes the entire installation folder. Move personal files out first. External data and cache folders are removed only if explicitly selected.
 

@@ -1,5 +1,14 @@
 # 更新记录 / Changelog
 
+## v1.2.1 · 2026-12-31
+
+- Windows 程序、托盘、安装和卸载图标统一为星尾小白猫，保留原有开场动画。
+- 右侧检视器与画廊同步让位，缩放时复用相同布局。滚轮优先操作便签和歌词，减少大图库的预计算与重复保存。
+- 加快 PNG 元数据读取，重新导入未变更的 PNG 时复用有效索引。右侧检视器只显示可识别的 ComfyUI 生成信息，支持带相应标签的图片、视频和音频。没有增加外部连接。
+- 更新书架中的四语产品说明书，未编辑的原版手册可显示新说明，保留个人编辑与批注。
+
+The Windows app, tray, installer and uninstaller now use the Starlight cat icon. The gallery and inspector move together, scrolling respects nested notes and lyrics, and large libraries reuse layout calculations and PNG metadata. View supported ComfyUI metadata from tagged images, videos and audio locally. The four-language bookshelf guide now explains these features and preserves personal edits.
+
 ## v1.2.0 · 2026-12-31
 
 - 支持繁體中文和日本語，更新 Windows 安装与卸载界面。主窗口关闭行为移至常规设置。

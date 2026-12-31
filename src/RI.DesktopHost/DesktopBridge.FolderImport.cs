@@ -87,7 +87,7 @@ public sealed partial class DesktopBridge
                     : s with { Existing = s.Existing + 1 };
                 try
                 {
-                    if (!FinishIndex(file, row.Id)) throw new InvalidDataException();
+                    if (!FinishIndex(file, row.Id, unchanged: !row.Inserted && !row.Updated)) throw new InvalidDataException();
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
                 {

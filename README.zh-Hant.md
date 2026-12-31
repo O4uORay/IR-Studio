@@ -7,11 +7,11 @@
   把相片、影片和音樂整理在一起，隨手記下靈感，接著動手創作。
 </p>
 
-<p align="center"><strong>穩定版 1.2.0</strong> · Windows x64 · 免費使用 · 原始碼公開可查閱 · 简体中文 / English / 繁體中文 / 日本語</p>
+<p align="center"><strong>穩定版 1.2.1</strong> · Windows x64 · 免費使用 · 原始碼公開可查閱 · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Setup-1.2.0-x64.exe"><strong>安裝版 (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Portable-1.2.0-x64.zip"><strong>免安裝版 (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Setup-1.2.1-x64.exe"><strong>安裝版 (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Portable-1.2.1-x64.zip"><strong>免安裝版 (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=zh-Hant">互動官網</a> ·
   <a href="docs/USER-GUIDE.zh-Hant.md">使用手冊</a> ·
   <a href="#new-12">查看新功能</a>
@@ -22,11 +22,11 @@
 <a id="preview-12"></a>
 <a id="new-12"></a>
 
-## 1.2.0 新功能
+## 1.2.1 新功能
 
-一次選取檔案和資料夾，匯入時繼續瀏覽。用滑鼠中鍵叫出快捷轉盤，在相片牆放大檢視細節，或並排比較相似圖片。
+Windows 版換上了星尾小白貓圖示。開啟右側檢視器時，圖庫會同步移動。捲動長便箋或歌詞時，圖庫會留在原位。
 
-介面新增繁體中文和日文。升級前請備份資料，完全結束舊版，再執行新版安裝程式。 [新版使用與升級說明](docs/USER-GUIDE.zh-Hant.md#new-12)
+在書架開啟 IR Studio 使用手冊，切換語言或從目錄跳到 ComfyUI 章節。未編輯的舊版手冊會顯示更新後的內容。你編輯過的書籍與註記都會保留。 [書架與檢視器](docs/USER-GUIDE.zh-Hant.md#new-12)
 
 _部分畫面沿用舊版簡體中文介面。_
 
@@ -42,6 +42,10 @@ _部分畫面沿用舊版簡體中文介面。_
 </table>
 
 兩部影片各長 50 秒，可在 YouTube 觀看。產品示範包含動畫演出。
+
+## 查看 ComfyUI 生圖資訊
+
+選取圖片、影片或音訊，IR 會在本機讀取檔案內的 ComfyUI 生成資訊，並在右側檢視器顯示可用的欄位。 [查看操作步驟](docs/USER-GUIDE.zh-Hant.md#comfy)
 
 ## 整理與尋找素材
 
@@ -124,7 +128,7 @@ _部分畫面沿用舊版簡體中文介面。_
 
 ## 安裝與使用
 
-支援 Windows 10 版本 2004 以上的 x64 系統。Windows 程式尚未加上數位簽章，開啟時系統可能會顯示未知的發行者。請從[正式發布頁](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.0)下載，並核對 SHA256SUMS.txt。
+支援 Windows 10 版本 2004 以上的 x64 系統。Windows 程式尚未加上數位簽章，開啟時系統可能會顯示未知的發行者。請從[正式發布頁](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.1)下載，並核對 SHA256SUMS.txt。
 
 - **安裝版** · 解除安裝時預設保留資料。完全移除會永久刪除整個安裝資料夾，請先移出個人檔案。
 - **免安裝版** · 完整解壓縮到可寫入的資料夾，保留 IR.Portable.ini 和所有隨附檔案，再執行 IR.exe。首次啟動並同意元件條款後，會在同一層的 Data 資料夾建立素材庫。

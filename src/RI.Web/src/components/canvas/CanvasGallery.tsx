@@ -1,4 +1,4 @@
-import { drawerGate } from '../../utils/drawerGate'
+import { bindGalleryWheel } from '../../utils/galleryWheel'
 import { useSurfaceAwake } from '../../hooks/useSurfaceAwake.ts'
 import { surfaceAwake } from '../../utils/surfaceActivity.ts'
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
@@ -52,6 +52,7 @@ import {
   computeGalleryLayout,
   exchangeSlots,
   createMasonryLayoutCache,
+  drawerWarmWidths,
   computeResizeMetrics,
   gridGeometry,
   inferBentoSize,
@@ -641,9 +642,6 @@ export const CanvasGallery = memo(function CanvasGallery({
     drawerAnimations.current = []
   }
   const drawerMoving = useRef(false)
-  // A cached layout still mounts a new set of thumbnails and creates the
-  // first set of FLIP animations. Keep that work off the initial panel slide.
-  const rightDockShown = useRef(inspectorDocked)
   const reflowTimerRef = useRef(0)
   const drawerReflowHoldTimerRef = useRef(0)
   const pendingScrollAnchorRef = useRef<{ assetId: number; deltaY: number } | null>(null)
@@ -918,86 +916,11 @@ export const CanvasGallery = memo(function CanvasGallery({
     }
   }, [scrollContainerRef, viewKey, listView, assets.length, hoverTilt, clearHoverVideo])
 
-  // Silky rAF damped wheel scrolling ONLY for discrete mouse wheel ticks (precision touchpads stay 100% native)
   useEffect(() => {
     const scroller = scrollContainerRef.current
     if (!awake || !scroller) return
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let animId = 0
-    let targetTop = scroller.scrollTop
-    let currentTop = scroller.scrollTop
-    let wheelAnimating = false
-
-    const stopAnim = () => {
-      wheelAnimating = false
-      if (animId) {
-        window.cancelAnimationFrame(animId)
-        animId = 0
-      }
-    }
-
-    const step = () => {
-      animId = 0
-      const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
-      targetTop = clamp(targetTop, 0, maxScroll)
-      const diff = targetTop - currentTop
-      if (Math.abs(diff) < 0.75) {
-        scroller.scrollTop = targetTop
-        currentTop = targetTop
-        wheelAnimating = false
-        return
-      }
-      currentTop += diff * 0.25
-      scroller.scrollTop = currentTop
-      animId = window.requestAnimationFrame(step)
-    }
-
-    const onWheel = (e: WheelEvent) => {
-      if (reducedMotion.matches || e.ctrlKey || e.metaKey || e.shiftKey) return
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
-      const target = e.target as HTMLElement | null
-      if (target?.closest('.cs-card-lyric-scroll, .cs-context-menu, .cs-toolbar-popup')) return
-
-      // Distinguish discrete stepped mouse wheels (deltaMode === 1 or |deltaY| >= 60) from smooth touchpads
-      const isDiscreteWheel = e.deltaMode === 1 || (e.deltaMode === 0 && Math.abs(e.deltaY) >= 60)
-      if (!isDiscreteWheel) {
-        stopAnim()
-        return
-      }
-
-      e.preventDefault()
-      const linePx = e.deltaMode === 1 ? e.deltaY * 36 : e.deltaY
-      const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
-      if (!wheelAnimating) {
-        currentTop = scroller.scrollTop
-        targetTop = currentTop
-      } else if (Math.sign(linePx) !== Math.sign(targetTop - currentTop)) {
-        // Immediate reversal stop for snappy, non-mushy response
-        currentTop = scroller.scrollTop
-        targetTop = currentTop
-      }
-      targetTop = clamp(targetTop + linePx * 1.05, 0, maxScroll)
-      wheelAnimating = true
-      if (!animId) animId = window.requestAnimationFrame(step)
-    }
-
-    const onManualScroll = () => {
-      if (!wheelAnimating) {
-        currentTop = scroller.scrollTop
-        targetTop = currentTop
-      }
-    }
-
-    scroller.addEventListener('wheel', onWheel, { passive: false })
-    scroller.addEventListener('pointerdown', stopAnim, { passive: true })
-    scroller.addEventListener('scroll', onManualScroll, { passive: true })
-    return () => {
-      stopAnim()
-      scroller.removeEventListener('wheel', onWheel)
-      scroller.removeEventListener('pointerdown', stopAnim)
-      scroller.removeEventListener('scroll', onManualScroll)
-    }
-  }, [awake, scrollContainerRef, viewKey, listView])
+    return bindGalleryWheel(scroller)
+  }, [awake, scrollContainerRef, viewKey, listView, sidebarOpen, inspectorDocked])
 
   // Fallback width prevents 0-column / 0-mounted cards before first ResizeObserver tick
   const effectiveStageWidth = useMemo(() => {
@@ -1022,12 +945,10 @@ export const CanvasGallery = memo(function CanvasGallery({
   const layoutAssets = useMemo(() => listView ? [] : pinLayoutAssets(assets, measuredDimensions.current, pinnedDimensions),
     [assets, listView, pinnedDimensions])
   const layoutCache = useMemo(() => {
-    // Pack the active width before idle prefetch. Reset on workspace resize,
-    // zoom or content changes, never on drawer toggles.
-    const pack = (width: number) => computeGalleryLayout({
+    const pack = (width: number, zoom: number) => computeGalleryLayout({
       assets: layoutAssets,
       stageWidth: width,
-      scale,
+      scale: zoom,
       showCaptions,
       cardSizes,
       mediaDims: {},
@@ -1036,24 +957,19 @@ export const CanvasGallery = memo(function CanvasGallery({
       bentoScope: allowInternalReorder ? bentoScope : undefined,
       fillGaps: true, cardFitModes
     }, allowInternalReorder ? manualSlots : undefined)
-    // One complete packing per destination. The four dock combinations share
-    // the existing bounded LRU, including their spatial lookup indices.
-    return createMasonryLayoutCache(width => {
-      const layout = pack(width)
+    return createMasonryLayoutCache((width, zoom) => {
+      const layout = pack(width, zoom)
       const index = indexViewportItems(layout.ordered)
       return { layout, index, box: (id: string) => layout.positionsById.get(id) }
     })
-  }, [drawerWidths, viewKey, layoutAssets, scale, showCaptions, cardSizes, allowInternalReorder, savedSlotMap, bentoSizes, bentoScope, manualSlots, cardFitModes])
-  const cachedLayout = useMemo(() => layoutCache.warm(effectiveStageWidth), [layoutCache, effectiveStageWidth])
+  }, [drawerWidths, viewKey, layoutAssets, showCaptions, cardSizes, allowInternalReorder, savedSlotMap, bentoSizes, bentoScope, manualSlots, cardFitModes])
+  const cachedLayout = useMemo(() => layoutCache.warm(effectiveStageWidth, scale), [layoutCache, effectiveStageWidth, scale])
   const layout = cachedLayout.layout
 
   useEffect(() => {
     if (!awake || listView || !layoutReady || !layoutAssets.length || drawerWidths.length !== 4) return
     performance.clearMeasures('ir.drawer.layout.warm')
-    // The common first interaction changes only the right dock bit.
-    const here = drawerBucketRef.current
-    const pending = [...new Set([2, 1, 3].map(mask => drawerWidths[here ^ mask]))]
-      .filter(width => width !== stageWidthRef.current)
+    const pending = drawerWarmWidths(drawerWidths, drawerBucket, layoutAssets.length)
     let idle = 0
     let fallback = 0
     const queue = () => {
@@ -1062,11 +978,14 @@ export const CanvasGallery = memo(function CanvasGallery({
       else fallback = window.setTimeout(warm, 32)
     }
     function warm() {
-      if (drawerMoving.current) { queue(); return }
+      if (drawerMoving.current || scrollFreezeRef.current) {
+        fallback = window.setTimeout(queue, 120)
+        return
+      }
       const width = pending.shift()
       if (width !== undefined) {
         const start = performance.now()
-        layoutCache.warm(width)
+        layoutCache.warm(width, scale)
         performance.measure('ir.drawer.layout.warm', { start, end: performance.now() })
       }
       queue()
@@ -1076,7 +995,7 @@ export const CanvasGallery = memo(function CanvasGallery({
       if (idle) window.cancelIdleCallback(idle)
       window.clearTimeout(fallback)
     }
-  }, [awake, drawerWidths, layoutAssets.length, layoutCache, layoutReady, listView])
+  }, [awake, drawerWidths, drawerBucket, layoutAssets.length, layoutCache, layoutReady, listView, scale])
 
   useLayoutEffect(() => {
     const prev = prevDrawerStateRef.current
@@ -1100,7 +1019,6 @@ export const CanvasGallery = memo(function CanvasGallery({
       drawerMoving.current=false
       stage?.classList.remove('is-reflowing')
     }
-    let cancelCold: (()=>void) | undefined
     const captureDrawerFirstRects = (targetWidth: number) => {
       if (!duration || !stage) {
         cancelDrawerAnimations()
@@ -1144,9 +1062,6 @@ export const CanvasGallery = memo(function CanvasGallery({
 
     const commit = (cachedLayoutEntry: typeof cachedLayout) => {
       if (destination === stageWidthRef.current) return
-      // The layout can arrive after an idle callback on a cold large grid.
-      // Start the motion guard at commit, not at the original click.
-      if(inspectorDocked)rightDockShown.current=true
       settle = window.setTimeout(stop, duration)
       deferThumbnailOverscan(duration)
       // Keep currently mounted cards alive through drawer width transition so virtualization
@@ -1181,35 +1096,27 @@ export const CanvasGallery = memo(function CanvasGallery({
     }
     if (destination !== stageWidthRef.current) {
       const start = performance.now()
-      const cached = layoutCache.get(destination)
+      const cached = layoutCache.get(destination, scale)
       const end = performance.now()
       const measure = cached ? 'ir.drawer.layout.hit' : 'ir.drawer.layout.miss'
       performance.clearMeasures(measure)
       performance.measure(measure, { start, end })
-      const ready = cached ?? (layoutAssets.length <= 512 ? layoutCache.warm(destination) : undefined)
-      const firstDock = inspectorDocked && !rightDockShown.current && layoutAssets.length > 512 && duration > 0
-      if (ready && !firstDock) commit(ready)
+      // Read the destination once, before paint. The normal idle pass warms
+      // the inspector width first. On a miss, build just this width now so
+      // the shell and FLIP cards still start in the same visual frame.
+      if (cached) commit(cached)
       else {
-        // A first click before idle warmup must never build a 20k-item layout inside the input event.
-        const finish = () => {
-          const started = performance.now()
-          const built = ready ?? layoutCache.warm(destination)
-          const name=ready?'ir.drawer.layout.activate':'ir.drawer.layout.build'
-          performance.clearMeasures(name)
-          performance.measure(name,{start:started,end:performance.now()})
-          commit(built)
-        }
-        // requestIdleCallback can run inside the compositor transition.
-        // Let the shell finish travel before packing a large cold grid.
-        cancelCold=drawerGate.after(finish)
+        const built = layoutCache.warm(destination, scale)
+        performance.clearMeasures('ir.drawer.layout.build')
+        performance.measure('ir.drawer.layout.build', { start: end, end: performance.now() })
+        commit(built)
       }
     }
     return () => {
-      cancelCold?.()
       window.clearTimeout(settle)
       stop()
     }
-  }, [sidebarOpen, inspectorDocked, inspectorOpen, drawerBucket, drawerWidths, layoutCache, listView, scrollContainerRef, hoverTilt])
+  }, [sidebarOpen, inspectorDocked, inspectorOpen, drawerBucket, drawerWidths, layoutCache, listView, scale, scrollContainerRef, hoverTilt])
 
   const resizeTarget = liveResizeOverride?.target
   const resizingId = liveResizeOverride?.assetId
@@ -2596,8 +2503,7 @@ export const CanvasGallery = memo(function CanvasGallery({
   const lastDock = prevDrawerStateRef.current
   const measuringDrawer = !!lastDock && drawerWidths.length === 4 &&
     (lastDock.sidebarOpen !== sidebarOpen || lastDock.inspectorDocked !== inspectorDocked) &&
-    drawerWidths[drawerBucket] !== stageWidth && renderedLayout === layout &&
-    (layoutAssets.length <= 512 || (inspectorDocked && !rightDockShown.current) || !!layoutCache.get(drawerWidths[drawerBucket]))
+    drawerWidths[drawerBucket] !== stageWidth && renderedLayout === layout
   const stageHeight = Math.max(renderedLayout.totalHeight, scrollWindow.height)
   const placeholder = resizePreview?.placeholder ?? (draggingPath ? dragPreview?.placeholder : undefined)
 

@@ -7,11 +7,11 @@
   Organize photos, videos and music. Write, draw and edit where you keep your collection.
 </p>
 
-<p align="center"><strong>Stable 1.2.0</strong> · Windows x64 · Free · Source-available · 简体中文 / English / 繁體中文 / 日本語</p>
+<p align="center"><strong>Stable 1.2.1</strong> · Windows x64 · Free · Source-available · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Setup-1.2.0-x64.exe"><strong>Installer (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Portable-1.2.0-x64.zip"><strong>Portable (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Setup-1.2.1-x64.exe"><strong>Installer (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Portable-1.2.1-x64.zip"><strong>Portable (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=en">Interactive site</a> ·
   <a href="docs/USER-GUIDE.en.md">User guide</a> ·
   <a href="#new-12">What’s new</a>
@@ -22,11 +22,11 @@
 <a id="preview-12"></a>
 <a id="new-12"></a>
 
-## What’s new in 1.2.0
+## What’s new in 1.2.1
 
-Select files and folders together, then keep browsing while they import. Use the radial menu for quick actions, zoom in on the photo wall and compare similar images side by side.
+A white cat with a violet tail now marks the Windows app. The inspector and gallery move together. Scroll through notes and lyrics without moving the gallery.
 
-The interface now includes Traditional Chinese and Japanese. Back up your data and exit IR before running the installer. [New features and upgrade guide](docs/USER-GUIDE.en.md#new-12)
+Open the IR Studio User Guide on the bookshelf. Choose a language or jump to the ComfyUI chapter. Unedited copies of the guide display the revised text. Books with your own edits or annotations are preserved. [Bookshelf and inspector](docs/USER-GUIDE.en.md#new-12)
 
 _Some screenshots show earlier versions._
 
@@ -42,6 +42,10 @@ _Some screenshots show earlier versions._
 </table>
 
 Watch both 50-second films on YouTube. The product demo includes animated sequences.
+
+## Inspect ComfyUI generation settings
+
+Select an image, video or audio file to inspect embedded ComfyUI metadata locally. The inspector shows the available fields. [Read the guide](docs/USER-GUIDE.en.md#comfy)
 
 ## Organize and find your media
 
@@ -124,7 +128,7 @@ Manage local tracks and the play queue, or switch between the mini player and tu
 
 ## Installation and usage
 
-Requires Windows 10 version 2004 or newer on x64. Windows binaries are unsigned and may trigger an unknown publisher warning. Download from the [release page](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.0) and check SHA256SUMS.txt.
+Requires Windows 10 version 2004 or newer on x64. Windows binaries are unsigned and may trigger an unknown publisher warning. Download from the [release page](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.1) and check SHA256SUMS.txt.
 
 - **Setup** · Uninstall keeps data by default. Full removal permanently deletes the entire installation folder. Move personal files out first.
 - **Portable** · Extract all files to a writable folder, keep `IR.Portable.ini` and run `IR.exe`. After you accept the component terms, the first launch creates the library in `Data`.

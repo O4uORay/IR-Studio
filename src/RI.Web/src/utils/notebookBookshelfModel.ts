@@ -1,3 +1,4 @@
+import manifest from '../../package.json' with { type: 'json' }
 import { manualParts } from './irOfficialManualContent.ts'
 export const manualId = 'ir-official-manual-book'
 export type Photo = { assetId:number } | { key:string }
@@ -34,8 +35,16 @@ export const newSketchbook = (title:string):Book => ({
   id:uid(),kind:'sketchbook',title,subtitle:'空白画册',tone:3,updated:Date.now(),blocks:[],
   sketchPages:[createSketchPageMeta()]
 })
+// Store a stable label, then render the current app version in the chosen
+// language. Old covers remain untouched on disk, as do custom subtitles.
+const guideLabel = '使用指南'
+export function guideSubtitle(book:Pick<Book,'id'|'subtitle'>, label:string) {
+  if (book.id !== manualId || (book.subtitle !== guideLabel && book.subtitle !== '使用指南  ·  V1.0')) return book.subtitle
+  return label + ' · V' + manifest.version
+}
+
 export function official():Book {
-  return {...newBook('IR Studio 产品说明书'),id:manualId,tone:0,subtitle:'使用指南  ·  V1.0',
+  return {...newBook('IR Studio 产品说明书'),id:manualId,tone:0,subtitle:guideLabel,
     blocks:manualParts.map(({id,zh,diagram}):Block=>diagram===undefined
       ? {kind:'text',id,text:zh}
       : {kind:'image',id,source:{diagram},caption:zh,width:2})}

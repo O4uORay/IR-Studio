@@ -28,12 +28,17 @@ export function clearRenderedCardThumb(sourceUrl: string): void {
   renderedCardThumbs.delete(viewportThumbnailIdentity(sourceUrl))
 }
 
+export function matchesDetailRevision(asset: Asset, cached?: AssetDetail): cached is AssetDetail {
+  return !!cached && cached.path === asset.path && cached.id === asset.id &&
+    cached.modifiedAt === asset.modifiedAt && cached.sizeBytes === asset.sizeBytes
+}
+
 /**
  * Synchronously derive an immediate AssetDetail from a gallery Asset so InspectorDrawer
  * updates on the exact same render frame as the click without waiting for host IPC.
  */
 export function assetToImmediateDetail(asset: Asset, cached?: AssetDetail): AssetDetail {
-  if (cached && cached.path === asset.path) {
+  if (matchesDetailRevision(asset, cached)) {
     return {
       ...cached,
       ...asset,
@@ -43,7 +48,7 @@ export function assetToImmediateDetail(asset: Asset, cached?: AssetDetail): Asse
       takenAt: asset.takenAt ?? cached.takenAt,
       width: asset.width ?? cached.width,
       height: asset.height ?? cached.height,
-      hasAi: asset.hasAi || cached.hasAi,
+      hasAi: cached.comfyAnalysis === undefined ? asset.hasAi || cached.hasAi : cached.hasAi,
       thumbUrl: asset.thumbUrl ?? cached.thumbUrl,
       previewUrl: cached.previewUrl ?? asset.thumbUrl
     }

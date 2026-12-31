@@ -323,7 +323,9 @@ public static class DatabaseFactory
             }
         }
 
-        var metadataColumns = new Dictionary<string, string> { ["vae"] = "TEXT", ["scheduler"] = "TEXT", ["denoise"] = "TEXT", ["width"] = "TEXT", ["height"] = "TEXT", ["parse_status"] = "TEXT", ["parse_error"] = "TEXT" };
+        var metadataColumns = new Dictionary<string, string> { ["vae"] = "TEXT", ["scheduler"] = "TEXT", ["denoise"] = "TEXT", ["width"] = "TEXT", ["height"] = "TEXT", ["parse_status"] = "TEXT", ["parse_error"] = "TEXT",
+            // Old, unstamped rows are reparsed once, on their next import.
+            ["source_mtime"] = "INTEGER", ["source_size"] = "INTEGER" };
         foreach (var pair in metadataColumns)
         {
             using var checkMeta = connection.CreateCommand();

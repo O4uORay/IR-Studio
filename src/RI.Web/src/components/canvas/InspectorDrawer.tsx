@@ -1,3 +1,4 @@
+import { hasComfyInfo } from '../../utils/comfyVisibility'
 import { ImageAssistant } from '../../assistant/ImageAssistant'
 import type { ImageActions } from '../../assistant/imageTypes'
 import {ImageAnnotations} from './ImageAnnotations'
@@ -135,8 +136,9 @@ export function ComfyParamsPanel({
     detail.prompt ? `Prompt: ${detail.prompt}` : ''
   ].filter(Boolean).join('\n')
 
-  if (analysisLoading) {
-    if (hideWhenEmpty && !detail.hasAi) return null
+  if (hideWhenEmpty && !hasComfyInfo(detail, analysis)) return null
+
+  if (analysisLoading && !hideWhenEmpty) {
     return (
       <section className="cs-info-section">
         <div className="cs-comfy-card" style={{ color: 'var(--text-muted)', fontSize: 'var(--text-sm)' }}>
@@ -146,8 +148,7 @@ export function ComfyParamsPanel({
     )
   }
 
-  if (analysisError) {
-    if (hideWhenEmpty && !detail.hasAi) return null
+  if (analysisError && !hideWhenEmpty) {
     return (
       <section className="cs-info-section">
         <div className="cs-comfy-card" style={{ color: 'var(--semantic-danger)', fontSize: 'var(--text-sm)' }}>
@@ -1352,7 +1353,7 @@ export const InspectorDrawer = memo(function InspectorDrawer({
 
           </div>
 
-          {detail.hasAi && (
+          {detail.workflowJson && hasComfyInfo(detail, analysis) && (
             <div className="cs-inspector-footer">
               <button className="cs-ghost-btn" style={{ justifyContent: 'center' }} disabled={!detail.workflowJson} onClick={onSaveWorkflow}>
                 <FileJson size={13} />{ui("保存工作流")}

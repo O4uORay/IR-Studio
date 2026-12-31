@@ -12,6 +12,14 @@ if (args is ["--bridge-domains"]) return RunWithReporting(BridgeDomainSmoke.Run)
 if (args is ["--asset-picker"]) return RunWithReporting(AssetPickerSmoke.Run);
 if (args is ["--mixed-import"]) return RunWithReporting(MixedImportSmoke.Run);
 if (args is ["--folder-import"]) return RunWithReporting(FolderImportSmoke.Run);
+if (args is ["--png-import-qa"]) return RunWithReporting(() =>
+{
+    PngImportSmoke.Run();
+    ComfyMediaSmoke.Run();
+    ComfyAudioSmoke.Run();
+    ComfyImageSmoke.Run();
+    return 0;
+});
 if (args is ["--updates"]) return UpdatesSmoke.Run();
 if (args is ["--native-languages"]) return RunWithReporting(NativeLanguageSmoke.Run);
 if (args is ["--upgrade-window"]) return RunWithReporting(UpdateFlowSmoke.RunWindow);

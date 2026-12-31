@@ -48,6 +48,7 @@ export interface AssetDetail extends Asset {
   aiWidth?: string
   aiHeight?: string
   parseStatus?: string
+  comfyAnalysis?: ComfyWorkflowAnalysis | null
 }
 
 export type ComfyModelKind = 'checkpoint' | 'unet' | 'clip' | 'vae'

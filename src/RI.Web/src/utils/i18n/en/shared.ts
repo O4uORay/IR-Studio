@@ -286,7 +286,7 @@ export default function shared(): Record<string, string> {
     "搜索素材": "Search assets",
     "空白画册": "Blank sketchbook",
     "IR Studio 产品说明书": "IR Studio User Guide",
-    "使用指南  ·  V1.0": "User guide · V1.0",
+    "使用指南": "User guide",
     "随手记": "Quick notes",
     "参考图": "References",
     "画册": "Sketchbook",

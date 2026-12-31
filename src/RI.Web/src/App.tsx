@@ -1,3 +1,4 @@
+import { shouldYieldGalleryWheel } from './utils/galleryWheel'
 import { isAddMode, normalizePickerView, type AddMode, type PickerView } from './utils/importSelection'
 import { drawerGate } from './utils/drawerGate'
 import { changeBackground, savedBackground } from './utils/backgroundSettings.ts'
@@ -230,7 +231,9 @@ import { releaseMediaElement } from './utils/releaseMediaElement.ts'
 import { PhotoWall3D } from './components/canvas/PhotoWall3D'
 import { normalizeWallEffects, type WallEffects } from './utils/photoWall/effects.ts'
 import { createInspectorGridSource, InspectorDrawer } from './components/canvas/InspectorDrawer'
-import { assetToImmediateDetail } from './utils/inspectorInstant'
+import { assetToImmediateDetail, matchesDetailRevision } from './utils/inspectorInstant'
+import { resolveComfyAnalysis, shareDetailRead } from './utils/assetComfy'
+import { createLayoutWriter, layoutKey, viewKey as savedViewKey, restoreView } from './utils/layoutPersistence'
 import { EmbeddedViewer } from './components/StandaloneViewerApp'
 import { ViewerLightbox } from './components/canvas/ViewerLightbox'
 import { MusicCollections } from './components/canvas/MusicCollections'
@@ -318,7 +321,6 @@ function hasExplicitInitialView(): boolean {
 }
 
 const BG_STORAGE_KEY = 'ir-studio-bg-v1'
-const LAYOUT_STORAGE_KEY = 'ir-studio-layout-v1'
 const FOLDERS_STORAGE_KEY = 'ir-studio-folders-v1'
 const PRIVACY_STORAGE_KEY = 'ir-studio-privacy-v1'
 const CARD_SIZES_STORAGE_KEY = 'ir-studio-card-sizes-v1'
@@ -618,7 +620,12 @@ type BrowserEditors = {
 export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
   const interfaceLanguage = useUiLocale()
 
-  const initialLayout = useMemo(() => normalizeLayout(safeGetJson(LAYOUT_STORAGE_KEY, DEFAULT_LAYOUT)), [])
+  const initialLayout = useMemo(() => normalizeLayout(restoreView(
+    safeGetJson(layoutKey, DEFAULT_LAYOUT), safeGetJson(savedViewKey, {})
+  )), [])
+  const [writeLayout] = useState(() => createLayoutWriter<PersistedLayout>(
+    safeSetJson, layout => saveHostUiSettings({ layout })
+  ))
   const explicitInitialView = useMemo(() => hasExplicitInitialView(), [])
 
   // Core data from real DesktopBridge + SQLite
@@ -656,6 +663,8 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
   const lastScrollTopRef = useRef<number>(0)
   const scrollSaveTimerRef = useRef<number | null>(null)
   const [scale, setScale] = useState(170)
+  const requestedScale = useRef(scale)
+  useLayoutEffect(() => { requestedScale.current = scale }, [scale])
   const [windowFocused, setWindowActive] = useState(true)
   const surfaceAwake = useSurfaceAwake()
   const assistantEnabled = useStudioFeature('assistant')
@@ -933,15 +942,16 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
 
   // Selection, detail, ComfyUI analysis & viewer
   const [selectedPath, setSelectedPath] = useState<string | undefined>()
+  const currentSelection = useRef(selectedPath)
+  currentSelection.current = selectedPath
   const [selectedPaths, setSelectedPaths] = useState<Set<string>>(() => new Set())
   const [selectedDetail, setSelectedDetail] = useState<AssetDetail | undefined>()
   const [selectedColor, setSelectedColor] = useState<string | undefined>()
-  const [selectedAnalysis, setSelectedAnalysis] = useState<ComfyWorkflowAnalysis | undefined>()
   const [analysisLoading, setAnalysisLoading] = useState(false)
   const [analysisError, setAnalysisError] = useState('')
   const [locateRequest, setLocateRequest] = useState<{ assetPath: string; assetId: number; nonce: number } | null>(null)
   const detailCacheRef = useRef<Map<string, AssetDetail>>(new Map())
-  const analysisCacheRef = useRef<Map<string, ComfyWorkflowAnalysis>>(new Map())
+  const [readOpeningDetail] = useState(() => shareDetailRead(path => invoke<AssetDetail>('getAsset', { path })))
   const [viewer, setViewer] = useState<AssetDetail | undefined>()
   const [promptGroupId, setPromptGroupId] = useState<number | undefined>()
 
@@ -1322,26 +1332,16 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
     return base
   }, [sidebarOpen, inspectorPinned, showCaptions, viewMode, sortMode, sortDirection, recentSortMode, toolbarPosition, toolbarCollapsed, topBannersCollapsed, customOrder, slotMapsByScope, floatingPillLayout, startupViewValidated])
 
+  // The builder identity changes only with structural preferences. View changes
+  // and trailing scroll saves can therefore persist just the current view.
   const persistCurrentLayoutNow = useCallback((scrollTopOverride?: number) => {
     if (!settingsHydratedRef.current || !startupViewValidated) return
-    const payload = buildLiveLayoutPayload(scrollTopOverride)
-    safeSetJson(LAYOUT_STORAGE_KEY, payload)
-    const livePreferences = { ...payload }
-    delete livePreferences.slotMapsByScope
-    delete livePreferences.columnMap
-    saveHostUiSettings({ layout: livePreferences as unknown as Record<string, unknown> })
-  }, [buildLiveLayoutPayload, startupViewValidated])
+    writeLayout(buildLiveLayoutPayload(scrollTopOverride), buildLiveLayoutPayload, currentViewSnapshotRef.current)
+  }, [buildLiveLayoutPayload, startupViewValidated, writeLayout])
 
-  // Persist layout preferences & active view context
   useEffect(() => {
-    const payload = buildLiveLayoutPayload()
-    safeSetJson(LAYOUT_STORAGE_KEY, payload)
-    if (!settingsHydratedRef.current) return
-    const livePreferences = { ...payload }
-    delete livePreferences.slotMapsByScope
-    delete livePreferences.columnMap
-    saveHostUiSettings({ layout: livePreferences as unknown as Record<string, unknown> })
-  }, [buildLiveLayoutPayload, currentViewSnapshot])
+    if (settingsReady) persistCurrentLayoutNow()
+  }, [settingsReady, persistCurrentLayoutNow, currentViewSnapshot])
 
   useEffect(() => {
     const flushBeforeExit = () => {
@@ -1867,6 +1867,8 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
 
   const handleScaleChange = useCallback((next: number) => {
     const clamped = Math.max(150, Math.min(270, Math.round(next)))
+    if (clamped === requestedScale.current) return
+    requestedScale.current = clamped
     setScale(clamped)
     if (scaleSaveTimerRef.current) window.clearTimeout(scaleSaveTimerRef.current)
     scaleSaveTimerRef.current = window.setTimeout(() => {
@@ -1874,23 +1876,19 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
     }, 260)
   }, [])
 
-  // Ctrl + Wheel thumbnail zoom
+  // Only the gallery under the pointer owns thumbnail zoom.
   useEffect(() => {
+    if (viewMode !== 'masonry') return
     const onWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey || viewMode === 'wall3d') return
+      const scroller = galleryScrollRef.current
+      if (!scroller || !e.ctrlKey || !e.deltaY || !e.cancelable ||
+          e.altKey || e.shiftKey || e.metaKey || shouldYieldGalleryWheel(e, scroller)) return
       e.preventDefault()
-      setScale(prev => {
-        const next = Math.max(150, Math.min(270, prev + (e.deltaY < 0 ? 10 : -10)))
-        if (scaleSaveTimerRef.current) window.clearTimeout(scaleSaveTimerRef.current)
-        scaleSaveTimerRef.current = window.setTimeout(() => {
-          void invoke('setUiPreferences', { thumbnailSize: next }).catch(() => {})
-        }, 260)
-        return next
-      })
+      handleScaleChange(requestedScale.current + (e.deltaY < 0 ? 10 : -10))
     }
     window.addEventListener('wheel', onWheel, { passive: false })
     return () => window.removeEventListener('wheel', onWheel)
-  }, [viewMode])
+  }, [viewMode, handleScaleChange])
 
   const [tagRevision, refreshGalleryTags] = useState(0)
   const searchMatchedIds = useGallerySearch(deferredSearch, people, data.assets, tagRevision)
@@ -1906,112 +1904,103 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
     }
   }, [])
 
-  const rememberAnalysis = useCallback((path: string, analysis: ComfyWorkflowAnalysis) => {
-    const cache = analysisCacheRef.current
-    cache.delete(path)
-    cache.set(path, analysis)
-    if (cache.size > 128) {
-      const oldest = cache.keys().next().value
-      if (oldest !== undefined) cache.delete(oldest)
-    }
-  }, [])
-
-  const refreshSelectedDetail = useCallback(async (path: string, active?: () => boolean) => {
+  const refreshSelectedDetail = useCallback(async (path: string, active?: () => boolean, opening = false) => {
     try {
-      const detail = await invoke<AssetDetail>('getAsset', { path })
+      // Edits require a fresh host read; opening a viewer may share the
+      // gallery's pending read of this same path.
+      const detail = await (opening ? readOpeningDetail(path) : invoke<AssetDetail>('getAsset', { path }))
       if (active && !active()) return undefined
-      rememberDetail(detail)
-      setSelectedDetail(detail)
-      setSelectedColor(detail.color ?? undefined)
-      return detail
+      const cached = detailCacheRef.current.get(path)
+      const fresh = detail.hasAi && detail.comfyAnalysis === undefined && matchesDetailRevision(detail, cached)
+        ? { ...detail, comfyAnalysis: cached.comfyAnalysis } : detail
+      rememberDetail(fresh)
+      if (currentSelection.current === path) {
+        setSelectedDetail(fresh)
+        setSelectedColor(fresh.color ?? undefined)
+      }
+      return fresh
     } catch {
       return undefined
     }
-  }, [rememberDetail])
+  }, [rememberDetail, readOpeningDetail])
 
+  const selectedAsset = selectedPath ? indexedAssetsByPath.get(selectedPath) : undefined
   useEffect(() => {
     if (!selectedPath) {
       setSelectedDetail(undefined)
       setSelectedColor(undefined)
-      setSelectedAnalysis(undefined)
       setAnalysisLoading(false)
       setAnalysisError('')
       return
     }
     let cancelled = false
-    const cachedDetail = detailCacheRef.current.get(selectedPath)
-    const fallbackAsset = indexedAssetsByPath.get(selectedPath)
-    if (fallbackAsset) {
-      const immediate = assetToImmediateDetail(fallbackAsset, cachedDetail)
-      setSelectedDetail(prev => (prev?.path === selectedPath && prev.tags.length >= immediate.tags.length && prev.previewUrl ? prev : immediate))
-      setSelectedColor(immediate.color ?? undefined)
-    } else if (cachedDetail) {
-      setSelectedDetail(cachedDetail)
-      setSelectedColor(cachedDetail.color ?? undefined)
-    }
-
-    const cachedAnalysis = analysisCacheRef.current.get(selectedPath)
-    if (cachedAnalysis) {
-      setSelectedAnalysis(cachedAnalysis)
-      setAnalysisLoading(false)
-      setAnalysisError('')
-    } else {
-      setSelectedAnalysis(undefined)
-      setAnalysisLoading(Boolean(fallbackAsset?.hasAi ?? cachedDetail?.hasAi))
-      setAnalysisError('')
-    }
+    const cached = detailCacheRef.current.get(selectedPath)
+    const cachedDetail = !selectedAsset || matchesDetailRevision(selectedAsset, cached) ? cached : undefined
+    const initial = selectedAsset ? assetToImmediateDetail(selectedAsset, cachedDetail) : cachedDetail
+    setSelectedDetail(initial)
+    setSelectedColor(initial?.color ?? undefined)
+    setAnalysisLoading(Boolean(initial?.hasAi && initial.comfyAnalysis === undefined))
+    setAnalysisError('')
 
     let fetchTimer = 0
-    const runFetch = () => {
-      if (cancelled) return
-      void invoke<AssetDetail>('getAsset', { path: selectedPath })
-        .then(detail => {
-          if (cancelled) return
-          rememberDetail(detail)
-          startTransition(() => {
-            setSelectedDetail(detail)
-            setSelectedColor(detail.color ?? undefined)
-          })
-        })
-        .catch(() => {
-          if (!cancelled && !fallbackAsset && !cachedDetail) {
-            setSelectedDetail(undefined)
-            setSelectedColor(undefined)
-          }
-        })
-
-      void invoke<ComfyWorkflowAnalysis>('getComfyAnalysis', { path: selectedPath })
-        .then(res => {
-          if (cancelled) return
-          rememberAnalysis(selectedPath, res)
-          startTransition(() => {
-            setSelectedAnalysis(res)
-            setAnalysisLoading(false)
-          })
-        })
-        .catch(err => {
-          if (cancelled) return
-          startTransition(() => {
-            if (!cachedAnalysis) setSelectedAnalysis(undefined)
-            setAnalysisLoading(false)
-            if (fallbackAsset?.hasAi || cachedDetail?.hasAi) {
-              setAnalysisError(err instanceof Error ? err.message : String(err))
-            }
-          })
-        })
+    const active = () => !cancelled && currentSelection.current === selectedPath
+    const runFetch = async () => {
+      if (!active()) return
+      let detail: AssetDetail
+      try {
+        detail = await readOpeningDetail(selectedPath)
+      } catch {
+        if (active()) setAnalysisLoading(false)
+        return
+      }
+      if (!active()) return
+      rememberDetail(detail)
+      const needsLegacyRead = detail.hasAi && detail.comfyAnalysis === undefined
+      startTransition(() => {
+        setSelectedDetail(detail)
+        setSelectedColor(detail.color ?? undefined)
+        setAnalysisLoading(needsLegacyRead)
+        setAnalysisError('')
+      })
+      if (!needsLegacyRead) return
+      // Only older versions of the bridge require a second call. A newer
+      // authoritative result (including null) always supersedes the cache.
+      try {
+        const analysis = await resolveComfyAnalysis(detail,
+          path => invoke<ComfyWorkflowAnalysis>('getComfyAnalysis', { path }))
+        if (!active()) return
+        const latest = detailCacheRef.current.get(selectedPath)
+        if (matchesDetailRevision(detail, latest) && latest.hasAi && latest.comfyAnalysis === undefined) {
+          const enriched = { ...latest, comfyAnalysis: analysis ?? null }
+          rememberDetail(enriched)
+          startTransition(() => setSelectedDetail(prev =>
+            prev && matchesDetailRevision(prev, enriched) && prev.hasAi && prev.comfyAnalysis === undefined
+              ? { ...prev, comfyAnalysis: enriched.comfyAnalysis } : prev))
+        }
+      } catch (err) {
+        if (!active()) return
+        if (cachedDetail?.comfyAnalysis && matchesDetailRevision(detail, cachedDetail)) {
+          const restored = { ...detail, comfyAnalysis: cachedDetail.comfyAnalysis }
+          rememberDetail(restored)
+          setSelectedDetail(prev => prev === detail ? restored : prev)
+        }
+        setAnalysisError(err instanceof Error ? err.message : String(err))
+      } finally {
+        if (active()) setAnalysisLoading(false)
+      }
     }
 
     const waitMs = Math.max(0, deferInspectorIpcUntilRef.current - Date.now())
     let cancelFetch: (()=>void)|undefined
     if (waitMs > 0) fetchTimer = window.setTimeout(()=>{cancelFetch=drawerGate.after(runFetch)}, waitMs)
-    else runFetch()
+    else void runFetch()
 
     return () => {
       cancelled = true
       cancelFetch?.()
       if (fetchTimer) window.clearTimeout(fetchTimer)
     }
-  }, [selectedPath, rememberDetail, rememberAnalysis]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selectedPath, selectedAsset?.id, selectedAsset?.modifiedAt, selectedAsset?.sizeBytes, selectedAsset?.hasAi, rememberDetail, readOpeningDetail])
 
   const effectiveSelectedDetail = useMemo<AssetDetail | undefined>(() => {
     if (!selectedPath) return undefined
@@ -2020,6 +2009,10 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
     const cached = detailCacheRef.current.get(selectedPath)
     return found ? assetToImmediateDetail(found, cached) : cached
   }, [selectedPath, selectedDetail, indexedAssetsByPath])
+  const selectedAnalysis = effectiveSelectedDetail?.comfyAnalysis ?? undefined
+  const viewerAnalysis = viewer?.comfyAnalysis === undefined
+    ? (viewer?.path === selectedPath ? selectedAnalysis : undefined)
+    : viewer.comfyAnalysis ?? undefined
 
   useEffect(() => {
     if (viewer && selectedDetail && viewer.path === selectedDetail.path) {
@@ -2787,9 +2780,7 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
     setSelectedPath(asset.path)
     setSelectedDetail(immediate)
     setSelectedColor(immediate.color ?? undefined)
-    const cachedAnalysis = analysisCacheRef.current.get(asset.path)
-    setSelectedAnalysis(cachedAnalysis)
-    setAnalysisLoading(!cachedAnalysis && Boolean(asset.hasAi))
+    setAnalysisLoading(Boolean(immediate.hasAi && immediate.comfyAnalysis === undefined))
     setAnalysisError('')
     const openingInspector = inspect && !inspectorOpenRef.current
     if (openingInspector) {
@@ -2859,9 +2850,9 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
     const detail = assetToImmediateDetail(asset, detailCacheRef.current.get(asset.path))
     detail.previewUrl = toRawMediaUrl(asset.thumbUrl) ?? detail.previewUrl
     recordAssetView(asset.path)
-    void refreshSelectedDetail(asset.path)
+    void refreshSelectedDetail(asset.path, undefined, true)
     if (window.chrome?.webview) {
-      const analysis = analysisCacheRef.current.get(asset.path)
+      const analysis = detail.comfyAnalysis ?? undefined
       const mediaList = viewerSequence.current ?? []
       const idx = mediaList.findIndex(a => a.path === detail.path)
       const dims = mediaDims[String(detail.id)]
@@ -2933,7 +2924,7 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
     )
     setViewer(immediate)
 
-    const detail = await refreshSelectedDetail(asset.path)
+    const detail = await refreshSelectedDetail(asset.path, undefined, true)
     if (!detail) return
     recordAssetView(detail.path)
     setViewer(prev => (prev && prev.path === detail.path ? detail : prev))
@@ -4460,8 +4451,6 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
     saveHostUiSettings({ addFlowV1: { mode: next } })
   }, [])
 
-  const currentSelection = useRef(selectedPath)
-  currentSelection.current = selectedPath
   const importRef = useRef<ImportHandle>(null)
   const addFolder = useCallback(() => importRef.current?.start(), [])
   const handleAddResourceClick = useCallback(() => {
@@ -5837,8 +5826,7 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
         )}
 
         {/* Right Inspector Drawer */}
-        <DrawerShell side="right" overlay={!effectiveInspectorPinned} open={effectiveInspectorOpen}
-          deferFirstDock={isLibrarySection && viewMode==='masonry' && visibleAssets.length>512 && !artLayout.active}>
+        <DrawerShell side="right" overlay={!effectiveInspectorPinned} open={effectiveInspectorOpen}>
         <InspectorDrawer
           imageActions={imageActions}
           preparePreview={workbenchVisible && initialGalleryMounted && isLibrarySection && !zenMode && viewMode !== 'wall3d'}
@@ -6022,7 +6010,7 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
           Keep the lightweight legacy fallback for browser previews and audio. */}
       {viewer&&isDesktopHost()&&(viewer.kind==='image'||viewer.kind==='video')?
         <EmbeddedViewer hotkeys={hotkeys} initial={{
-          asset:viewer,analysis:selectedAnalysis,hasPrev:viewerIndex>0,hasNext:viewerIndex>=0&&viewerIndex<viewerMediaAssets.length-1,
+          asset:viewer,analysis:viewerAnalysis,hasPrev:viewerIndex>0,hasNext:viewerIndex>=0&&viewerIndex<viewerMediaAssets.length-1,
           episodeQueue:viewerEpisodeQueue,mediaPlayer:{volume:audioVolume,muted:audioMuted}
         }} actions={{
           close:()=>setViewer(undefined),detach:()=>void openAssetInStandaloneWindow(viewer,undefined,true),
@@ -6033,7 +6021,7 @@ export function App({ ImageEditor, VideoStudio }:BrowserEditors = {}) {
       <ViewerLightbox
         hotkeys={hotkeys}
         viewer={viewer}
-        analysis={selectedAnalysis}
+        analysis={viewerAnalysis}
         analysisLoading={analysisLoading}
         analysisError={analysisError}
         hasPrev={viewerIndex > 0}

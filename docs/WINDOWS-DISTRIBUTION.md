@@ -1,6 +1,6 @@
 # Windows 组件分发核对 / Windows distribution
 
-IR Studio 1.2.0 · Windows x64
+IR Studio 1.2.1 · Windows x64
 
 [随附组件条件 / Component terms](WINDOWS-COMPONENTS.txt) · [微软 Windows SDK 许可](https://aka.ms/WinSDKLicenseURL) · [可分发清单](https://learn.microsoft.com/en-us/legal/windows-sdk/redist#microsoftwindowssdknetref)
 

@@ -1,15 +1,9 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Executable,[Alias('PreviewIcon')][switch]$CrystalIcon)
+param([Parameter(Mandatory)][string]$Executable)
 $ErrorActionPreference='Stop'
-$source=Join-Path $PSScriptRoot '../src/RI.DesktopHost/Assets/Ray.ico'
-if((Get-FileHash -LiteralPath $source).Hash -ne '35703CF63083A1D081C4BCEF2D5D3730D4B1E359280B13854E5A2CBBB25EDE41'){
-    throw 'Unverified original Ray icon'
-}
-if($CrystalIcon){
-    $source=Join-Path $PSScriptRoot '../src/RI.DesktopHost/Assets/C-Crystal.ico'
-    if((Get-FileHash -LiteralPath $source).Hash -ne 'EC35EB2ECDC17FD8089D5A5973F126172F774FBF17A5A77AE7FE486C41046236'){
-        throw 'Unverified Crystal icon'
-    }
+$source=Join-Path $PSScriptRoot '../src/RI.DesktopHost/Assets/Starlight.ico'
+if((Get-FileHash -LiteralPath $source).Hash -ne '7C2739A9A57AE5CC7BC7DA9D7F6D4E592EF47A737FBFC92EF5F6B13727FB854A'){
+    throw 'Unverified Starlight icon'
 }
 Add-Type -AssemblyName System.Drawing
 if(!('IRReleaseIcon' -as [type])){
@@ -38,7 +32,7 @@ function Read-IRIconPixels([string]$File,[int]$Size){
         }finally{$buffer.Dispose();$bitmap.Dispose()}
     }finally{[void][IRReleaseIcon]::DestroyIcon($images[0])}
 }
-$sizes=if($CrystalIcon){16,20,24,32,40,48,64,96,128,256}else{16,24,32,48,64,128,256}
+$sizes=16,20,24,32,40,48,64,96,128,256
 foreach($size in $sizes){
     if((Read-IRIconPixels $Executable $size) -ne (Read-IRIconPixels $source $size)){
         throw "Application icon mismatch at $size px: $Executable"

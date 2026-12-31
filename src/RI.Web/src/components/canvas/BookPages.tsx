@@ -1,7 +1,7 @@
 import {useReaderIndex} from './useReaderIndex'
 import { uiLanguages } from '../../utils/i18n/languages'
 import {ManualLanguage, useManualLocale, useReadingBlocks} from './ManualLanguage'
-import {manualId} from '../../utils/notebookBookshelfModel'
+import {manualId, guideSubtitle} from '../../utils/notebookBookshelfModel'
 import { tr as ui, useInterfaceLanguage as useUiLocale } from '../../utils/uiLanguage.ts'
 import {ExportBook} from './NotebookProjects'
 import {BookContents} from './BookContents'
@@ -91,7 +91,7 @@ export function BookPages({book,phase,cover,save,media,rename,back,toast}:{
   const guide = book.id === manualId && !edit
   const guideLabels = guide ? uiLanguages[manualLocale].catalog() : undefined
   const bookTitle = guideLabels && book.title === 'IR Studio 产品说明书' ? guideLabels[book.title] ?? book.title : book.title
-  const subtitle = guideLabels && book.subtitle === '使用指南  ·  V1.0' ? guideLabels[book.subtitle] ?? book.subtitle : book.subtitle
+  const subtitle = guide ? guideSubtitle(book, guideLabels?.['使用指南'] ?? '使用指南') : book.subtitle
   const readingBlocks = useReadingBlocks(book,guide,manualLocale)
   const hasRead=useRef(false)
   const hasJournal=useRef(false)

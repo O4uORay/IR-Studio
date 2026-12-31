@@ -57,7 +57,7 @@ test('both bracket keys are ignored inside form controls and editable regions', 
   }
 })
 
-import { createMasonryLayoutCache } from '../src/utils/masonryEngine.ts'
+import { createMasonryLayoutCache, drawerWarmWidths, computeGalleryLayout as packGallery } from '../src/utils/masonryEngine.ts'
 
 test('four rounded drawer widths share a bounded, version-scoped LRU', () => {
   const built = []
@@ -73,4 +73,31 @@ test('four rounded drawer widths share a bounded, version-scoped LRU', () => {
   assert.equal(cache.get(976), undefined)
   assert.equal(cache.get(1232).width, 1232)
   assert.equal(createMasonryLayoutCache(width => ({ width })).get(1232), undefined)
+})
+
+test('large galleries preheat just the inspector; visited sidebar widths remain usable',()=>{
+  const widths=[1380,1174,1128,922]
+  for(let i=0;i<4;i++) {
+    assert.deepEqual(drawerWarmWidths(widths,i,22581),[widths[i^2]])
+    assert.equal(drawerWarmWidths(widths,i,512).length,3)
+  }
+})
+test('zoom caches only equivalent full geometry for each width, including manual layouts',()=>{
+  const assets=Array.from({length:90},(_,i)=>({id:i+1,path:'asset'+i,kind:i%7?'image':'video',width:300+i*30,height:640}))
+  for (const stageWidth of [1174,922,1380,1128]) {
+    for(const showCaptions of [false,true]){
+      const pack=(width,scale)=>packGallery({assets,stageWidth:width,scale,showCaptions,fillGaps:true,
+          cardSizes:{5:{customHeight:360}},bentoSizes:{1:{rowSpan:3,colSpan:2}},mediaDims:{},cardFitModes:{}},
+          {slots:[1,2,3],occupants:[3,2,1]})
+      let calls=0
+      const cache=createMasonryLayoutCache((w,z)=>{calls++;return pack(w,z)})
+      for(let scale=150;scale<=270;scale+=10){
+        const current=cache.warm(stageWidth,scale)
+        assert.deepEqual(current.ordered,pack(stageWidth,scale).ordered)
+      }
+      assert.ok(calls<=5)
+      assert.equal(cache.get(stageWidth,150),undefined)
+      assert.equal(cache.get(stageWidth+1,270),undefined)
+    }
+  }
 })

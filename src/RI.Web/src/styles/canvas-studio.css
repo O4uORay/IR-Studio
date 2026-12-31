@@ -5398,8 +5398,16 @@ input[type="range"]::-webkit-slider-runnable-track {
   transform: none !important;
 }
 
+/* Do not rasterize a fading radial highlight on the first scroll.
+   Leave the card hit target, selection and existing favorites intact. */
 .cs-masonry-stage.is-scrolling .cs-card-sheen {
-  opacity: 0 !important;
+  display: none;
+}
+
+.cs-masonry-stage.is-scrolling .cs-gallery-card:not(.selected) .cs-card-fav:not(.on),
+.cs-masonry-stage.is-scrolling .cs-gallery-card:not(.selected) .cs-card-resize-handle::after {
+  opacity: 0;
+  transition: none;
 }
 
 /* Eliminate expensive backdrop-filter inside high-frequency gallery cards; isolate top-level frosted shells on GPU layers */
@@ -7809,14 +7817,6 @@ html[data-window-resize="1"] * {
 
 .cs-drawer-shell.right.open {
   width: calc(var(--size-inspector) + var(--drawer-float-gap));
-}
-
-.cs-drawer-shell.right.docked.open[data-initial-dock] {
-  width: 0;
-}
-
-.cs-drawer-shell.right.docked.open[data-initial-dock] > .cs-inspector {
-  transition: none;
 }
 
 .cs-drawer-shell.right.overlay.open {

@@ -430,28 +430,39 @@ function defaultMediaSize(asset: Asset, aspect: number, grid: GridGeometry, capt
   return { colSpan, rowSpan: clamp(rows, floor, MAX_AUTOMATIC_ROW_SPAN) }
 }
 
-// Each instance is scoped to one set of assets and layout inputs.
-export function createMasonryLayoutCache<T>(build: (width: number) => T) {
-  const buckets = new Map<number, T>()
-  function get(width: number) {
+// Warm the inspector pair first. With a large library the less common
+// sidebar combinations only enter the LRU after the user visits them.
+export function drawerWarmWidths(widths: readonly number[], current: number, count: number) {
+  const masks = count > 512 ? [2] : [2, 1, 3]
+  return [...new Set(masks.map(mask => widths[current ^ mask]))]
+    .filter(width => width > 0 && width !== widths[current])
+}
+
+// In one generation assets, saved slots, fit, captions and dimensions are fixed.
+// At a given stage width the slider only changes the initial column count:
+// inferBentoSize uses the actual grid, including for manual span overrides.
+// Keep a single column variant per width, never 13 full slider snapshots.
+export function createMasonryLayoutCache<T>(build: (width: number, scale: number) => T) {
+  const buckets = new Map<number, { columns: number; value: T }>()
+  function get(width: number, scale = width) {
     const key = Math.round(width)
-    const result = buckets.get(key)
-    if (result !== undefined) {
-      buckets.delete(key)
-      buckets.set(key, result)
-    }
-    return result
+    const hit = buckets.get(key)
+    if (!hit || hit.columns !== gridGeometry(key, scale).colCount) return
+    buckets.delete(key)
+    buckets.set(key, hit)
+    return hit.value
   }
   return {
     get,
-    warm(width: number) {
+    warm(width: number, scale = width) {
       const key = Math.round(width)
-      const existing = get(key)
+      const existing = get(key, scale)
       if (existing !== undefined) return existing
-      const result = build(key)
+      const value = build(key, scale)
+      buckets.delete(key)
       if (buckets.size === 4) buckets.delete(buckets.keys().next().value!)
-      buckets.set(key, result)
-      return result
+      buckets.set(key, { columns: gridGeometry(key, scale).colCount, value })
+      return value
     }
   }
 }

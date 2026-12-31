@@ -7,11 +7,11 @@
   整理照片、视频和音乐，随手记录灵感，动手创作。
 </p>
 
-<p align="center"><strong>稳定版 1.2.0</strong> · Windows x64 · 免费使用 · 源码可见 · 简体中文 / English / 繁體中文 / 日本語</p>
+<p align="center"><strong>稳定版 1.2.1</strong> · Windows x64 · 免费使用 · 源码可见 · 简体中文 / English / 繁體中文 / 日本語</p>
 
 <p align="center">
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Setup-1.2.0-x64.exe"><strong>安装版 (.exe)</strong></a> ·
-  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.0/IR-Studio-Portable-1.2.0-x64.zip"><strong>便携版 (.zip)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Setup-1.2.1-x64.exe"><strong>安装版 (.exe)</strong></a> ·
+  <a href="https://github.com/O4uORay/IR-Studio/releases/download/v1.2.1/IR-Studio-Portable-1.2.1-x64.zip"><strong>便携版 (.zip)</strong></a> ·
   <a href="https://o4uoray.github.io/IR-Studio/?lang=zh">互动官网</a> ·
   <a href="docs/USER-GUIDE.zh-CN.md">产品使用说明书</a> ·
   <a href="#new-12">查看新功能</a>
@@ -22,11 +22,11 @@
 <a id="preview-12"></a>
 <a id="new-12"></a>
 
-## 1.2.0 新功能
+## 1.2.1 新功能
 
-混选文件和文件夹，边导入边浏览。用中键轮盘快速操作，在新版照片墙里放大细看，或把两张相似图并排复核。
+星尾小白猫成为 Windows 程序图标。打开右侧检视器时，画廊和面板一起移动。滚动长便签、歌词时，图库留在原位。
 
-界面新增繁体中文和日语。升级前请备份资料，完全退出旧版，再运行新版安装程序。 [新版使用与升级说明](docs/USER-GUIDE.zh-CN.md#new-12)
+在书架上打开《IR Studio 产品使用说明书》，切换语言或从目录跳到「生成信息与 ComfyUI 工作区」。未编辑的旧版说明书会显示更新后的内容。你写过的笔记和批注不会被替换。 [书架和检视器](docs/USER-GUIDE.zh-CN.md#new-12)
 
 _部分截图取自早期版本，界面以当前版本为准。_
 
@@ -42,6 +42,10 @@ _部分截图取自早期版本，界面以当前版本为准。_
 </table>
 
 点击封面在 YouTube 观看。两部影片各 50 秒，产品演示含动画呈现。
+
+## 查看 ComfyUI 生图信息
+
+选中图片、视频或音频，IR 会在本机读取文件中保留的 ComfyUI 生图信息。可用字段会显示在右侧检视器。 [查看操作步骤](docs/USER-GUIDE.zh-CN.md#comfy)
 
 ## 整理与查找素材
 
@@ -124,7 +128,7 @@ _部分截图取自早期版本，界面以当前版本为准。_
 
 ## 安装与使用
 
-支持 Windows 10 版本 2004 及以上的 x64 系统。Windows 程序未做数字签名，系统可能提示未知发布者。请从[正式发行页](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.0)下载，并核对 SHA256SUMS.txt。
+支持 Windows 10 版本 2004 及以上的 x64 系统。Windows 程序未做数字签名，系统可能提示未知发布者。请从[正式发行页](https://github.com/O4uORay/IR-Studio/releases/tag/v1.2.1)下载，并核对 SHA256SUMS.txt。
 
 - **安装版** · 卸载默认保留资料。彻底卸载会永久删除整个安装目录，请先移走个人文件。
 - **便携版** · 完整解压到可写目录，保留 `IR.Portable.ini` 和配套文件，再运行 `IR.exe`。首次同意组件条款后，程序在同级 `Data` 目录创建资料库。

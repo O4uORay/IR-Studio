@@ -30,25 +30,25 @@ export function projectManual(blocks:Block[], language:UiLanguage = 'en') {
   })
 }
 
-// A 1.0.0 copy has the same stable IDs and diagrams as the current edition.
+// Older editions have the same stable IDs and diagrams.
 // Only change the reading view of a complete match. Edits keep the stored text.
 export function readCloseUpdate(book:Pick<Book,'blocks'|'artwork'|'toc'>):Block[] {
   const {blocks}=book
   if (blocks.length!==manualParts.length || book.artwork?.length || book.toc?.length) return blocks
-  // Published 1.0 and the early 1.2 build have different tray instructions.
-  // Recognize a whole edition at once, never a mixture of edited paragraphs.
-  const matchesEdition = (legacyTray:boolean) => blocks.every((block,index)=>{
+  // Require a full match of one known edition before projecting updated text.
+  const matchesEdition = (edition:'1.0'|'early-1.2'|'1.2.0') => blocks.every((block,index)=>{
     const part=manualParts[index]
     if (block.id!==part.id || block.sheet) return false
     if (block.kind==='text') {
-      const changedTray = part.id==='ir-guide-audio-body' || part.id==='ir-guide-island-body'
-      const expected = changedTray && !legacyTray ? part.zh : previousCloseChapters.get(part.id)?.zh ?? part.zh
+      const oldText = edition==='1.0' || part.id==='ir-guide-comfy-body' ||
+        (edition==='early-1.2' && (part.id==='ir-guide-start-body' || part.id==='ir-guide-setup-body'))
+      const expected = oldText ? previousCloseChapters.get(part.id)?.zh ?? part.zh : part.zh
       return part.diagram===undefined && block.text===expected
     }
     return 'diagram' in block.source && block.source.diagram===part.diagram && block.width===2 &&
       block.percent===undefined && !block.rotation && block.caption===part.zh
   })
-  if (!matchesEdition(true) && !matchesEdition(false)) return blocks
+  if (!matchesEdition('1.2.0') && !matchesEdition('1.0') && !matchesEdition('early-1.2')) return blocks
   return blocks.map((block,index)=>block.kind==='text' && previousCloseChapters.has(block.id)
     ? {...block,text:manualParts[index].zh} : block)
 }
